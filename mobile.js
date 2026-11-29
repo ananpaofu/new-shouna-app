@@ -6,7 +6,7 @@
   'use strict';
 
   /* ---------------- 常量 ---------------- */
-  var APP_VERSION = '2.86';
+  var APP_VERSION = '2.87';
   var DB_KEY = 'organizer_local_v2';
   var PREF_KEY = 'organizer_pref_v2';
   var HISTORY_KEY = 'organizer_search_history_v2';
@@ -26,6 +26,11 @@
   var DEFAULT_MAP_POINT = { lat: 39.9087, lng: 116.3975 };
 
   var APP_VERSION_CHANGELOG = [
+    { version: '2.87', date: '2026-11-29', title: '双标记坐标规则修正', items: [
+      '定位距离不为 0 米时，手机与物品标记按各自 GPS 坐标显示，不再人为偏移',
+      '距离为 0 米时，物品标记上移一点，与手机标记部分重叠',
+      '版本号更新到 2.87'
+    ] },
     { version: '2.86', date: '2026-11-29', title: '地图标记与逐物品声音自定义', items: [
       '隐藏地图 POI 蓝色文字，保留手机与设备自定义标签',
       '定位距离不为 0 米时自动分离两个标记，避免图标重叠',
@@ -2927,8 +2932,8 @@
     return '电量 ' + String(raw);
   }
   function linkHTML() {
-    var separated = state.locatorDistance !== 0;
-    var mapInner = '<div class="leaflet-map' + (separated ? ' map-separated' : '') + '" id="leaflet-map"></div>' + mapLayerSwitchHTML();
+    var overlap = state.locatorDistance === 0;
+    var mapInner = '<div class="leaflet-map' + (overlap ? ' map-overlap' : '') + '" id="leaflet-map"></div>' + mapLayerSwitchHTML();
     return '<div class="page link-page">' +
       '<div class="link-map-full">' +
         mapInner +

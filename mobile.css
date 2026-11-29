@@ -732,8 +732,7 @@ body.overlay-open .link-map-full .map-layer-switch, body.overlay-open .link-map-
 .tencent-html-marker { position: absolute; top: 0; left: 0; pointer-events: none; }
 .tencent-html-marker .amap-item-marker { position: relative; }
 .map-item-pin, .map-phone-pin { width: 44px; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
-.map-separated .map-phone-pin { transform: translateY(-30px); }
-.map-separated .map-item-pin { transform: translateY(10px); }
+.map-overlap .map-item-pin { transform: translateY(-38px); }
 .map-item-photo, .map-phone-photo {
   width: 38px; height: 38px; flex: 0 0 auto; border-radius: 50%; background: #fff; border: 2px solid #fff;
   box-shadow: 0 2px 8px rgba(0,0,0,.22); display: flex; align-items: center; justify-content: center;
