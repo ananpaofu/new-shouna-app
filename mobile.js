@@ -6,7 +6,7 @@
   'use strict';
 
   /* ---------------- 常量 ---------------- */
-  var APP_VERSION = '2.85';
+  var APP_VERSION = '2.86';
   var DB_KEY = 'organizer_local_v2';
   var PREF_KEY = 'organizer_pref_v2';
   var HISTORY_KEY = 'organizer_search_history_v2';
@@ -26,6 +26,12 @@
   var DEFAULT_MAP_POINT = { lat: 39.9087, lng: 116.3975 };
 
   var APP_VERSION_CHANGELOG = [
+    { version: '2.86', date: '2026-11-29', title: '地图标记与逐物品声音自定义', items: [
+      '隐藏地图 POI 蓝色文字，保留手机与设备自定义标签',
+      '定位距离不为 0 米时自动分离两个标记，避免图标重叠',
+      '已保存物品逐项支持独立自定义唤醒词、回复、音色、欢迎与退出语音',
+      '声音自定义页增加返回入口与当前物品提示'
+    ] },
     { version: '2.85', date: '2026-11-26', title: '百度原图与声音交互优化', items: [
       '百度地图保持原地图，不再自动跳高德；失败时提示检查 Referer 白名单并可重试',
       '跨端地图显示手机与设备双定位，苹果/安卓/PC 使用浏览器定位权限',
@@ -578,6 +584,8 @@
     language: 'system',
     soundReply: '我在这里，{物品}，请来找我',
     lastCallItem: '',
+    soundItemNames: [],
+    soundItems: {},
     soundWakeWord: '寻迹',
     soundWakeWords: ['寻迹', '小寻', '喂寻迹'],
     soundReplies: ['我在这里，{物品}，请来找我', '来了，请稍等', '我马上到'],
@@ -965,6 +973,7 @@
     crop: null,
     mapLayerKind: 'road',
     soundSettingKey: 'wake',
+    soundScopeItem: '',
     baiduFailed: false,
     mapProvider: (function () {
       try {
@@ -1125,10 +1134,15 @@
         var p = JSON.parse(raw);
         var merged = Object.assign({}, DEFAULT_PREF, p);
         merged.meSettings = Object.assign({}, DEFAULT_PREF.meSettings, p.meSettings || {});
+        merged.soundItemNames = Array.isArray(p.soundItemNames) ? p.soundItemNames.slice() : DEFAULT_PREF.soundItemNames.slice();
+        merged.soundItems = Object.assign({}, DEFAULT_PREF.soundItems, p.soundItems || {});
         return merged;
       }
     } catch (e) {}
-    return Object.assign({}, DEFAULT_PREF);
+    var fresh = Object.assign({}, DEFAULT_PREF);
+    fresh.soundItemNames = DEFAULT_PREF.soundItemNames.slice();
+    fresh.soundItems = Object.assign({}, DEFAULT_PREF.soundItems);
+    return fresh;
   }
   function savePref() { try { localStorage.setItem(PREF_KEY, JSON.stringify(state.pref)); } catch (e) {} }
   function loadSearchHistory() {
@@ -1302,13 +1316,13 @@
     }
 
     var titles = {
-      me: '我的', sound: '声音', soundSettings: '声音自定义', prefs: '显示偏好', categoryManage: '分类管理', categoryGroup: state.groupCategory || '分类',
+      me: '我的', sound: '声音', soundSettings: state.soundScopeItem ? '自定义 · ' + state.soundScopeItem : '声音自定义', prefs: '显示偏好', categoryManage: '分类管理', categoryGroup: state.groupCategory || '分类',
       form: state.editingId ? '编辑物品' : '新增物品', itemDetail: '物品详情',
       tutorial: '新手教程', password: '修改密码', achievement: '成就等级', register: '注册',
       notifications: '通知中心', alerts: '到期提醒'
     };
     var title = titles[state.view] || '寻迹';
-    var showBack = ['prefs', 'categoryManage', 'categoryGroup', 'itemDetail', 'tutorial', 'password', 'achievement', 'register', 'notifications', 'alerts'].indexOf(state.view) >= 0;
+    var showBack = ['prefs', 'categoryManage', 'categoryGroup', 'itemDetail', 'tutorial', 'password', 'achievement', 'register', 'notifications', 'alerts', 'soundSettings'].indexOf(state.view) >= 0;
     var headerClass = state.view === 'me' ? 'header-row me-header' : 'header-row';
     header.innerHTML = status +
       '<div class="' + headerClass + '">' +
@@ -2765,15 +2779,23 @@
       var nodes = el.querySelectorAll('div,span,p,canvas');
       Array.prototype.forEach.call(nodes, function (n) {
         if (n === el) return;
+        var inPin = n.closest && n.closest('.map-phone-pin, .map-item-pin');
+        if (inPin) return;
         var cls = String(n.className || '');
-        if (/zoom|scale|compass|copyright|logo|anchorBL|ctrl/i.test(cls)) {
+        var isPoiClass = /(amap-marker-label|BMap_label|qmap-label|qmap-marker-text|TMap-label|poi-label|map-poi)/i.test(cls);
+        if (isPoiClass || /zoom|scale|compass|copyright|logo|anchorBL|ctrl/i.test(cls)) {
           n.style.setProperty('display', 'none', 'important');
           return;
         }
         if (n.children.length) return;
         var t = (n.textContent || '').trim();
         if (!t) return;
-        if (t === 'undefined' || /腾讯地图|Tencent|GS\(20\d{2}\)|百度地图|Baidu|米\b|英尺\b/i.test(t)) {
+        var style = window.getComputedStyle ? window.getComputedStyle(n) : null;
+        var color = style ? String(style.color || '') : '';
+        var rgb = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+        var isBlue = rgb && Number(rgb[3]) > Number(rgb[1]) + 25 && Number(rgb[3]) > Number(rgb[2]) + 10;
+        if (t === 'undefined' || /腾讯地图|Tencent|GS\(20\d{2}\)|百度地图|Baidu|米\b|英尺\b/i.test(t) ||
+            (isBlue && /号楼|楼|栋|路|街|号|室|小区|花园|店|大厦|park|road|street/i.test(t))) {
           n.style.setProperty('display', 'none', 'important');
         }
       });
@@ -2905,7 +2927,8 @@
     return '电量 ' + String(raw);
   }
   function linkHTML() {
-    var mapInner = '<div class="leaflet-map" id="leaflet-map"></div>' + mapLayerSwitchHTML();
+    var separated = state.locatorDistance !== 0;
+    var mapInner = '<div class="leaflet-map' + (separated ? ' map-separated' : '') + '" id="leaflet-map"></div>' + mapLayerSwitchHTML();
     return '<div class="page link-page">' +
       '<div class="link-map-full">' +
         mapInner +
@@ -2975,8 +2998,45 @@
   }
 
   /* ---------------- 声音 ---------------- */
+  function soundScopePref(name, ensure) {
+    var n = String(name == null ? (state.soundScopeItem || '') : name).trim();
+    if (!n) return null;
+    var p = state.pref || DEFAULT_PREF;
+    if (!p.soundItems) p.soundItems = {};
+    if (!p.soundItems[n] && ensure) p.soundItems[n] = {};
+    return p.soundItems[n] || null;
+  }
+  function soundField(key) {
+    return ({ wake: 'soundWakeWord', reply: 'soundReply', welcome: 'soundWelcome',
+      exit: 'soundExit', voice: 'soundVoice', lang: 'soundLang' })[key] || '';
+  }
+  function soundListField(key) {
+    return key === 'wake' ? 'soundWakeWords' : (key === 'reply' ? 'soundReplies' : '');
+  }
+  function soundScopedValue(key, fallback, name) {
+    var sp = soundScopePref(name, false);
+    if (sp && sp[key] != null && String(sp[key]).trim() !== '') return sp[key];
+    var p = state.pref || DEFAULT_PREF;
+    if (p[key] != null && String(p[key]).trim() !== '') return p[key];
+    return fallback;
+  }
+  function soundScopedList(key, fallback, name) {
+    var sp = soundScopePref(name, false);
+    if (sp && Array.isArray(sp[key]) && sp[key].length) return sp[key];
+    var p = state.pref || DEFAULT_PREF;
+    if (Array.isArray(p[key]) && p[key].length) return p[key];
+    return fallback || [];
+  }
   function soundHTML() {
     var last = String((state.pref && state.pref.lastCallItem) || '');
+    var names = (state.pref && state.pref.soundItemNames) || [];
+    var savedRows = names.length ? '<div class="link-card sound-card sound-items">' +
+      '<div class="sound-preset-title">' + tr('已保存物品 · 可独立自定义') + '</div>' +
+      names.map(function (n) {
+        return '<div class="sound-item-row"><span class="sound-item-name">' + escapeHTML(n) + '</span>' +
+          '<button class="link-btn small ghost" data-action="call-item-by-name" data-name="' + escapeHTML(n) + '">' + tr('呼唤') + '</button>' +
+          '<button class="link-btn small ghost" data-action="customize-sound-item" data-name="' + escapeHTML(n) + '">' + tr('自定义') + '</button></div>';
+      }).join('') + '</div>' : '';
     return '<div class="page sound-page">' +
       '<div class="link-card sound-card">' +
         '<div class="sound-card-title">' + tr('呼唤物品') + '</div>' +
@@ -2991,6 +3051,7 @@
         '</div>' +
         '<div class="sound-status" id="sound-status">' + tr('说出唤醒词和物品名称即可呼唤，也可问手机在哪里') + '</div>' +
       '</div>' +
+      savedRows +
     '</div>';
   }
   function saveCallItem() {
@@ -2998,6 +3059,9 @@
     var v = input ? String(input.value || '').trim() : '';
     if (!v) { toast('请先输入物品名称'); return; }
     state.pref.lastCallItem = v;
+    if (!state.pref.soundItemNames) state.pref.soundItemNames = [];
+    if (!state.pref.soundItems) state.pref.soundItems = {};
+    if (state.pref.soundItemNames.indexOf(v) < 0) state.pref.soundItemNames.push(v);
     savePref();
     setSoundStatus('已保存：' + v);
     toast('已保存物品名称');
@@ -3007,7 +3071,7 @@
     if (el) el.textContent = msg;
   }
   function soundReplyText(name) {
-    var tpl = String((state.pref && state.pref.soundReply) || DEFAULT_PREF.soundReply);
+    var tpl = String(soundScopedValue('soundReply', DEFAULT_PREF.soundReply, name) || DEFAULT_PREF.soundReply);
     return tpl.replace(/\{物品\}/g, name || '物品');
   }
   function playBeepFallback(name, reply) {
@@ -3031,17 +3095,17 @@
       setSoundStatus('发声失败，请检查浏览器声音权限');
     }
   }
-  function soundLangValue() {
-    var v = state.pref && state.pref.soundLang;
+  function soundLangValue(name) {
+    var v = soundScopedValue('soundLang', DEFAULT_PREF.soundLang, name);
     if (v === 'en-US') return 'en-US';
     if (v === 'zh-TW') return 'zh-TW';
     if (v === 'auto') return '';
     return 'zh-CN';
   }
-  function voiceForTone(lang) {
+  function voiceForTone(lang, name) {
     try {
       var voices = window.speechSynthesis && window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      var tone = (state.pref && state.pref.soundVoice) || 'default';
+      var tone = soundScopedValue('soundVoice', DEFAULT_PREF.soundVoice, name) || 'default';
       if (tone === 'default' || !voices.length) return null;
       var prefix = (lang || 'zh').slice(0, 2).toLowerCase();
       var list = voices.filter(function (v) { return (v.lang || '').toLowerCase().indexOf(prefix) === 0; });
@@ -3052,16 +3116,16 @@
       return list.filter(function (v) { return re.test(v.name || ''); })[0] || list[0] || null;
     } catch (e) { return null; }
   }
-  function speakText(text, onDone) {
+  function speakText(text, onDone, name) {
     try {
       if ('speechSynthesis' in window && window.SpeechSynthesisUtterance) {
         window.speechSynthesis.cancel();
-        var lang = soundLangValue() || 'zh-CN';
+        var lang = soundLangValue(name) || 'zh-CN';
         var u = new window.SpeechSynthesisUtterance(text);
         u.lang = lang;
         u.rate = 1;
         u.pitch = 1;
-        var voice = voiceForTone(lang);
+        var voice = voiceForTone(lang, name);
         if (voice) u.voice = voice;
         if (onDone) u.onend = onDone;
         window.speechSynthesis.speak(u);
@@ -3074,17 +3138,16 @@
     setSoundStatus('正在回应：' + reply);
     function done() {
       setSoundStatus('已发出声音回应：' + reply);
-      if (String((state.pref && state.pref.soundExit) || '').trim()) {
-        setTimeout(function () { speakSystem(state.pref.soundExit); }, 250);
-      }
+      var exitText = String(soundScopedValue('soundExit', DEFAULT_PREF.soundExit, name) || '').trim();
+      if (exitText) setTimeout(function () { speakSystem(exitText, null, name); }, 250);
     }
-    if (speakText(reply, done)) return;
+    if (speakText(reply, done, name)) return;
     playBeepFallback(name, reply);
   }
-  function speakSystem(text, onDone) {
+  function speakSystem(text, onDone, name) {
     var t = String(text || '').trim();
     if (!t) { if (onDone) onDone(); return false; }
-    return speakText(t, onDone);
+    return speakText(t, onDone, name);
   }
   function callItemByName(name) {
     name = String(name || '').trim();
@@ -3092,9 +3155,9 @@
     var input = $('#sound-item-name');
     if (input) input.value = name;
     setSoundStatus('正在唤醒…');
-    var welcome = (state.pref && state.pref.soundWelcome) || '';
-    if (String(welcome).trim()) {
-      if (speakSystem(welcome, function () { speakReply(soundReplyText(name), name); })) return;
+    var welcome = String(soundScopedValue('soundWelcome', DEFAULT_PREF.soundWelcome, name) || '').trim();
+    if (welcome) {
+      if (speakSystem(welcome, function () { speakReply(soundReplyText(name), name); }, name)) return;
     }
     speakReply(soundReplyText(name), name);
   }
@@ -3102,10 +3165,19 @@
     var input = $('#sound-item-name');
     callItemByName(input ? input.value : '');
   }
-  function stripWakeWord(text) {
-    var p = state.pref || DEFAULT_PREF;
-    var words = (p.soundWakeWords || []).slice();
-    var custom = String(p.soundWakeWord || '').trim();
+  function detectSoundItem(text) {
+    var t = String(text || '').trim();
+    var names = ((state.pref && state.pref.soundItemNames) || []).slice()
+      .sort(function (a, b) { return String(b).length - String(a).length; });
+    for (var i = 0; i < names.length; i++) {
+      var n = String(names[i] || '').trim();
+      if (n && t.indexOf(n) >= 0) return n;
+    }
+    return '';
+  }
+  function stripWakeWord(text, name) {
+    var words = soundScopedList('soundWakeWords', DEFAULT_PREF.soundWakeWords, name).slice();
+    var custom = String(soundScopedValue('soundWakeWord', DEFAULT_PREF.soundWakeWord, name) || '').trim();
     if (custom && words.indexOf(custom) < 0) words.unshift(custom);
     var t = String(text || '').trim();
     for (var i = 0; i < words.length; i++) {
@@ -3141,7 +3213,10 @@
     recognition.onresult = function (e) {
       var raw = e.results && e.results[0] && e.results[0][0] ? String(e.results[0][0].transcript || '') : '';
       if (handleAssistantQuery(raw)) return;
-      var text = stripWakeWord(raw.replace(/[。！？!?]/g, '').trim());
+      var clean = raw.replace(/[。！？!?]/g, '').trim();
+      var item = detectSoundItem(clean);
+      if (item) { callItemByName(item); return; }
+      var text = stripWakeWord(clean);
       if (text) callItemByName(text);
       else setSoundStatus('没有听清，请再说一次');
     };
@@ -3152,29 +3227,31 @@
     };
     try { recognition.start(); } catch (e) { setSoundStatus('无法启动语音识别'); }
   }
+  function saveSoundOption(field, value) {
+    var sp = soundScopePref(state.soundScopeItem, true);
+    if (sp) sp[field] = value;
+    else state.pref[field] = value;
+    savePref();
+  }
   function syncSoundSetting() {
     var input = $('#sound-setting-value');
     if (!input) return;
     var v = String(input.value || '').trim();
     if (!v) return;
-    var key = state.soundSettingKey;
-    if (key === 'wake') state.pref.soundWakeWord = v;
-    else if (key === 'reply') state.pref.soundReply = v;
-    else if (key === 'welcome') state.pref.soundWelcome = v;
-    else if (key === 'exit') state.pref.soundExit = v;
-    savePref();
+    var field = soundField(state.soundSettingKey);
+    if (field) saveSoundOption(field, v);
   }
-  function soundSettingValue() {
-    var p = state.pref || DEFAULT_PREF;
-    var key = state.soundSettingKey;
-    if (key === 'wake') return String(p.soundWakeWord || DEFAULT_PREF.soundWakeWord);
-    if (key === 'reply') return String(p.soundReply || DEFAULT_PREF.soundReply);
-    if (key === 'welcome') return String(p.soundWelcome || DEFAULT_PREF.soundWelcome);
-    if (key === 'exit') return String(p.soundExit || DEFAULT_PREF.soundExit);
-    return '';
+  function soundSettingValue(key, name) {
+    var field = soundField(key == null ? state.soundSettingKey : key);
+    if (!field) return '';
+    return String(soundScopedValue(field, DEFAULT_PREF[field], name) || '');
+  }
+  function soundSettingList(key, name) {
+    var field = soundListField(key == null ? state.soundSettingKey : key);
+    if (!field) return [];
+    return soundScopedList(field, DEFAULT_PREF[field], name);
   }
   function soundSettingsSheetHTML() {
-    var p = state.pref || DEFAULT_PREF;
     var key = state.soundSettingKey;
     var tabs = [
       { key: 'wake', label: '唤醒词' }, { key: 'reply', label: '回复内容' }, { key: 'voice', label: '音色' },
@@ -3188,15 +3265,15 @@
       editor = '<div class="sound-option-row">' +
         ['default', 'female', 'male'].map(function (v, i) {
           var labels = ['默认', '女声', '男声'];
-          return '<button class="' + ((p.soundVoice || 'default') === v ? 'active' : '') + '" data-action="sound-voice" data-value="' + v + '">' + tr(labels[i]) + '</button>';
+          return '<button class="' + ((soundSettingValue('voice') || 'default') === v ? 'active' : '') + '" data-action="sound-voice" data-value="' + v + '">' + tr(labels[i]) + '</button>';
         }).join('') + '</div>';
     } else if (key === 'lang') {
       editor = '<div class="sound-option-row">' +
         [['auto', '中英自动'], ['zh-CN', '中文'], ['en-US', '英文']].map(function (o) {
-          return '<button class="' + ((p.soundLang || 'auto') === o[0] ? 'active' : '') + '" data-action="sound-lang" data-value="' + o[0] + '">' + tr(o[1]) + '</button>';
+          return '<button class="' + ((soundSettingValue('lang') || 'auto') === o[0] ? 'active' : '') + '" data-action="sound-lang" data-value="' + o[0] + '">' + tr(o[1]) + '</button>';
         }).join('') + '</div>';
     } else {
-      var presets = key === 'wake' ? (p.soundWakeWords || DEFAULT_PREF.soundWakeWords) : (key === 'reply' ? (p.soundReplies || DEFAULT_PREF.soundReplies) : []);
+      var presets = soundSettingList(key);
       var chips = presets.length ? '<div class="sound-preset-title">' + tr((key === 'wake' ? '常用唤醒词' : '常用回复')) + '</div><div class="sound-chips">' + presets.map(function (v) {
         var active = v === soundSettingValue() ? ' active' : '';
         return '<button class="sound-chip' + active + '" data-action="sound-preset" data-value="' + escapeHTML(v) + '">' + escapeHTML(v) + '</button>';
@@ -3213,7 +3290,10 @@
   }
 
   function soundSettingsPageHTML() {
-    var p = state.pref || DEFAULT_PREF;
+    var scopeName = String(state.soundScopeItem || '').trim();
+    var scope = scopeName
+      ? '<div class="sound-scope">' + tr('正在自定义：') + escapeHTML(scopeName) + '</div>'
+      : '<div class="sound-scope muted">' + tr('通用设置：新物品默认使用') + '</div>';
     var key = state.soundSettingKey;
     var tabs = [
       { key: 'wake', label: '唤醒词' }, { key: 'reply', label: '回复内容' }, { key: 'voice', label: '音色' },
@@ -3227,16 +3307,15 @@
       editor = '<div class="sound-option-row">' +
         ['default', 'female', 'male'].map(function (v, i) {
           var labels = ['默认', '女声', '男声'];
-          return '<button class="' + ((p.soundVoice || 'default') === v ? 'active' : '') + '" data-action="sound-voice" data-value="' + v + '">' + tr(labels[i]) + '</button>';
+          return '<button class="' + ((soundSettingValue('voice') || 'default') === v ? 'active' : '') + '" data-action="sound-voice" data-value="' + v + '">' + tr(labels[i]) + '</button>';
         }).join('') + '</div>';
     } else if (key === 'lang') {
       editor = '<div class="sound-option-row">' +
         [['auto', '中英自动'], ['zh-CN', '中文'], ['en-US', '英文']].map(function (o) {
-          return '<button class="' + ((p.soundLang || 'auto') === o[0] ? 'active' : '') + '" data-action="sound-lang" data-value="' + o[0] + '">' + tr(o[1]) + '</button>';
+          return '<button class="' + ((soundSettingValue('lang') || 'auto') === o[0] ? 'active' : '') + '" data-action="sound-lang" data-value="' + o[0] + '">' + tr(o[1]) + '</button>';
         }).join('') + '</div>';
     } else {
-      var presets = key === 'wake' ? (p.soundWakeWords || DEFAULT_PREF.soundWakeWords)
-        : (key === 'reply' ? (p.soundReplies || DEFAULT_PREF.soundReplies) : []);
+      var presets = soundSettingList(key);
       var chips = presets.length ? '<div class="sound-preset-title">' + tr((key === 'wake' ? '常用唤醒词' : '常用回复')) + '</div><div class="sound-chips">' + presets.map(function (v) {
         var active = v === soundSettingValue() ? ' active' : '';
         return '<button class="sound-chip' + active + '" data-action="sound-preset" data-value="' + escapeHTML(v) + '">' + escapeHTML(v) + '</button>';
@@ -3244,7 +3323,7 @@
       editor = '<label class="form-label">' + tr(key === 'wake' ? '唤醒词' : (key === 'reply' ? '回复内容' : (key === 'welcome' ? '欢迎语音' : '退出语音'))) + '</label>' +
         '<textarea class="form-input sound-textarea" id="sound-setting-value" rows="3">' + escapeHTML(soundSettingValue()) + '</textarea>' + chips;
     }
-    return '<div class="page sound-settings-page"><div class="sound-settings">' + grid + editor +
+    return '<div class="page sound-settings-page"><div class="sound-settings">' + scope + grid + editor +
       '<div class="sound-btn-row"><button class="link-btn ghost" data-action="preview-sound-setting">' + tr('试听') + '</button>' +
       '<button class="link-btn" data-action="save-sound-setting">' + tr('保存') + '</button></div></div></div>';
   }
@@ -4128,7 +4207,18 @@
       case 'call-item': callItem(); break;
       case 'call-item-by-name': callItemByName(el.getAttribute('data-name')); break;
       case 'voice-call': startVoiceCall(); break;
-      case 'open-sound-settings': openView('soundSettings'); break;
+      case 'open-sound-settings':
+        state.soundScopeItem = '';
+        state.soundSettingKey = 'wake';
+        openView('soundSettings');
+        break;
+      case 'customize-sound-item':
+        var itemName = String(el.getAttribute('data-name') || '').trim();
+        if (!itemName) break;
+        state.soundScopeItem = itemName;
+        state.soundSettingKey = 'reply';
+        openView('soundSettings');
+        break;
       case 'open-device-sheet': state.sheet = 'device'; renderSheet(); break;
       case 'sound-setting-tab': syncSoundSetting(); state.soundSettingKey = key; render(); break;
       case 'sound-preset': var pv = el.getAttribute('data-value'); var pi = $('#sound-setting-value'); if (pi && pv) { pi.value = pv; syncSoundSetting(); render(); } break;
@@ -4136,22 +4226,33 @@
         var addInput = $('#sound-setting-value');
         var addValue = addInput ? String(addInput.value || '').trim() : '';
         if (!addValue) { toast('请先输入要新建的内容'); break; }
-        var addListKey = state.soundSettingKey === 'wake' ? 'soundWakeWords' : 'soundReplies';
-        var addList = (state.pref[addListKey] || []).slice();
+        var addListKey = soundListField(state.soundSettingKey);
+        if (!addListKey) break;
+        var addList = soundSettingList(state.soundSettingKey).slice();
         if (addList.indexOf(addValue) < 0) addList.push(addValue);
-        state.pref[addListKey] = addList;
+        var addScope = soundScopePref(state.soundScopeItem, true);
+        if (addScope) addScope[addListKey] = addList;
+        else state.pref[addListKey] = addList;
         savePref();
         render();
         toast('已新建并保存');
         break;
       case 'save-call-item': saveCallItem(); break;
-      case 'sound-voice': state.pref.soundVoice = el.getAttribute('data-value') || 'default'; savePref(); render(); toast('音色已保存'); break;
-      case 'sound-lang': state.pref.soundLang = el.getAttribute('data-value') || 'auto'; savePref(); render(); toast('识别语言已保存'); break;
+      case 'sound-voice': saveSoundOption('soundVoice', el.getAttribute('data-value') || 'default'); render(); toast('音色已保存'); break;
+      case 'sound-lang': saveSoundOption('soundLang', el.getAttribute('data-value') || 'auto'); render(); toast('识别语言已保存'); break;
       case 'save-sound-setting': syncSoundSetting(); render(); toast('声音设置已保存'); break;
       case 'preview-sound-setting':
         syncSoundSetting();
         var pkey = state.soundSettingKey;
-        speakSystem(pkey === 'welcome' ? state.pref.soundWelcome : (pkey === 'exit' ? state.pref.soundExit : (pkey === 'reply' ? soundReplyText($('#sound-item-name') ? $('#sound-item-name').value : '物品') : soundSettingValue())));
+        var scopeName = state.soundScopeItem;
+        var previewText = pkey === 'welcome'
+          ? soundScopedValue('soundWelcome', DEFAULT_PREF.soundWelcome, scopeName)
+          : (pkey === 'exit'
+            ? soundScopedValue('soundExit', DEFAULT_PREF.soundExit, scopeName)
+            : (pkey === 'reply'
+              ? soundReplyText(scopeName || ($('#sound-item-name') ? $('#sound-item-name').value : '物品'))
+              : soundSettingValue(pkey, scopeName)));
+        speakSystem(previewText, null, scopeName);
         break;
       case 'go-search': openView('search'); break;
       case 'focus-home-search': focusHomeSearch(); break;

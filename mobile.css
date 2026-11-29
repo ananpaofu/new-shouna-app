@@ -681,6 +681,14 @@ body.overlay-open .app-view .map-layer-switch { display: none; }
 .leaflet-map .qt-copyright, .leaflet-map .TMap-logo, .leaflet-map .TMap-copyright,
 .leaflet-map .BMap_logo, .leaflet-map .BMap_cpyCtrl, .leaflet-map .BMap_copyright { display: none !important; }
 .leaflet-map .anchorBL { display: none !important; }
+.leaflet-map .amap-marker-label,
+.leaflet-map .BMap_label,
+.leaflet-map .BMap_Marker:not(.baidu-html-marker),
+.leaflet-map .BMap_pop .BMap_Marker,
+.leaflet-map .qmap-label,
+.leaflet-map .qmap-marker-text,
+.leaflet-map .qmap-marker:not(.tencent-html-marker),
+.leaflet-map .TMap-label { display: none !important; }
 
 /* 全屏地图 + 设备底部面板 */
 .link-page { display: block; height: 100%; padding: 0; overflow: hidden; }
@@ -724,6 +732,8 @@ body.overlay-open .link-map-full .map-layer-switch, body.overlay-open .link-map-
 .tencent-html-marker { position: absolute; top: 0; left: 0; pointer-events: none; }
 .tencent-html-marker .amap-item-marker { position: relative; }
 .map-item-pin, .map-phone-pin { width: 44px; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.map-separated .map-phone-pin { transform: translateY(-30px); }
+.map-separated .map-item-pin { transform: translateY(10px); }
 .map-item-photo, .map-phone-photo {
   width: 38px; height: 38px; flex: 0 0 auto; border-radius: 50%; background: #fff; border: 2px solid #fff;
   box-shadow: 0 2px 8px rgba(0,0,0,.22); display: flex; align-items: center; justify-content: center;
@@ -977,6 +987,13 @@ input[type='time'], input[type='date'] { accent-color: var(--green); color-schem
 .sound-btn-row .link-btn { flex: 1; margin: 0; }
 .sound-btn-row .link-btn.ghost { background: var(--bg-soft); color: var(--green); border: 1px solid rgba(31,157,85,.22); box-shadow: none; }
 .sound-status { min-height: 20px; font-size: 12px; color: var(--ink-3); line-height: 1.5; text-align: left; }
+.sound-items { gap: 8px; }
+.sound-item-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+.sound-item-row:first-of-type { border-top: 0; }
+.sound-item-name { flex: 1; min-width: 0; font-size: 14px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sound-item-row .link-btn.small { width: auto; margin: 0; padding: 7px 10px; white-space: nowrap; }
+.sound-scope { margin-bottom: 14px; padding: 10px 12px; border-radius: 10px; background: var(--green-soft); color: var(--green); font-size: 13px; font-weight: 600; text-align: left; }
+.sound-scope.muted { background: var(--bg-soft); color: var(--ink-3); font-weight: 400; }
 .sound-settings-page { padding: 12px 14px 26px; text-align: left; }
 .sound-textarea { width: 100%; min-height: 96px; resize: vertical; text-align: left; line-height: 1.6; }
 .sound-settings { padding: 0 16px 18px; }
