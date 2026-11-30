@@ -6,7 +6,7 @@
   'use strict';
 
   /* ---------------- 常量 ---------------- */
-  var APP_VERSION = '2.87';
+  var APP_VERSION = '2.88';
   var DB_KEY = 'organizer_local_v2';
   var PREF_KEY = 'organizer_pref_v2';
   var HISTORY_KEY = 'organizer_search_history_v2';
@@ -26,6 +26,10 @@
   var DEFAULT_MAP_POINT = { lat: 39.9087, lng: 116.3975 };
 
   var APP_VERSION_CHANGELOG = [
+    { version: '2.88', date: '2026-11-30', title: '英文界面地图按钮翻译', items: [
+      '英文界面右上角的“地图 / 卫星”切换改为 Map / Satellite',
+      '版本号更新到 2.88'
+    ] },
     { version: '2.87', date: '2026-11-29', title: '双标记坐标规则修正', items: [
       '定位距离不为 0 米时，手机与物品标记按各自 GPS 坐标显示，不再人为偏移',
       '距离为 0 米时，物品标记上移一点，与手机标记部分重叠',
@@ -917,6 +921,7 @@
       '定位失败，请允许浏览器定位或开启系统定位服务': 'Location failed. Allow browser location or enable system location service.',
       '开启我的定位': 'Enable my location', '重新开启定位': 'Retry location',
       '刷新位置': 'Refresh', '物品导航': 'Item navigation', '全屏地图': 'Fullscreen map', '选择地图': 'Map options',
+      '地图': 'Map', '卫星': 'Satellite',
       '查找位置': 'Find me', '选择图案': 'Choose icon', '修改绑定': 'Edit binding', '离开提醒': 'Away alert', '删除绑定': 'Remove binding', '已绑定': 'Bound',
       '打开地图，按你当前位置到物品位置规划路线。': 'Open the map and plan a route from your location to the item.',
       '一键打开地图，直接导航到物品当前位置。': 'Open the map with one tap and navigate to the item.',
