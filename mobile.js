@@ -6,7 +6,7 @@
   'use strict';
 
   /* ---------------- 常量 ---------------- */
-  var APP_VERSION = '2.94';
+  var APP_VERSION = '2.95';
   var DB_KEY = 'organizer_local_v2';
   var PREF_KEY = 'organizer_pref_v2';
   var HISTORY_KEY = 'organizer_search_history_v2';
@@ -28,6 +28,14 @@
   var DEFAULT_MAP_POINT = { lat: 39.9087, lng: 116.3975 };
 
   var APP_VERSION_CHANGELOG = [
+    { version: '2.95', date: '2026-11-30', title: '英文补全、退出登录与绑定流程完善', items: [
+      '英文界面剩余中文全部补全，提示音状态与呼叫弹窗同步显示英文',
+      '设置页退出登录改为真正清除登录状态并返回登录页',
+      '新建绑定与修改绑定拆分为两个独立流程，修改绑定可选物品并保留原信息，按钮改为更新绑定',
+      '唤醒词新增懒羊羊、花花、乐乐，声音预设新建支持输入并保存，呼唤提示音增大并增加呼叫弹窗',
+      '拍照图片点击可放大查看，桌面图标统一使用 App 图标',
+      '版本号更新到 2.95'
+    ] },
     { version: '2.94', date: '2026-11-30', title: '英文文案补全与主题默认调整', items: [
       '设备面板、绑定弹窗、设置选项、通知中心全部补全英文文案',
       '系统更新日志英文界面改为完整英文显示',
@@ -491,6 +499,14 @@
   ];
 
   var CHANGELOG_EN = {
+    '2.95': { title: 'English cleanup, sign-out and binding flow update', items: [
+      'Completed the remaining English copy, including sound status messages and the calling popup',
+      'Sign out now clears the local session and returns to the sign-in page',
+      'New binding and edit binding are separate flows; editing lets you pick an existing item and keeps its original details, with an Update binding button',
+      'Added Lazy Sheep, Huahua and Lele wake words; new presets can be typed and saved; call tone is louder with a visible calling popup',
+      'Camera photos can be tapped to enlarge; desktop shortcut uses the App icon',
+      'Version updated to 2.95'
+    ] },
     '2.94': { title: 'English copy completion and theme defaults', items: [
       'Completed English copy for the device sheet, binding sheet, settings options and notification center',
       'Changelog now shows full English text when the English language is selected',
@@ -1098,7 +1114,7 @@
     soundItemNames: [],
     soundItems: {},
     soundWakeWord: '寻迹',
-    soundWakeWords: ['寻迹', '小寻', '喂寻迹'],
+    soundWakeWords: ['寻迹', '小寻', '喂寻迹', '懒羊羊', '花花', '乐乐'],
     soundReplies: ['我在这里，{物品}，请来找我', '来了，请稍等', '我马上到'],
     soundVoice: 'default',
     soundWelcome: '你好，寻迹已就绪',
@@ -1475,6 +1491,74 @@
     }
   };
 
+  Object.assign(I18N.en, {
+    '刚刚': 'Just now', ' 分钟前': ' min ago', ' 小时前': ' hr ago', ' 天前': ' days ago', ' 个月前': ' months ago',
+    ' 米': ' m', ' 公里': ' km', '约 ': 'about ', '我到物品约 ': 'About ', '距你': 'About ', '获取中': 'Locating',
+    '等待刷新定位': 'Waiting for location refresh', '距离手机已超过 60 米': ' is more than 60 m from your phone',
+    '⚠ 离开提醒': '⚠ Away alert', '电量 --': 'Battery --',
+    '语音搜索': 'Voice search', '多选': 'Select', '知道了': 'Got it', '关闭': 'Close', '添加照片': 'Add photo',
+    '请输入原密码': 'Enter old password', '请输入新密码': 'Enter a new password', '请再次输入新密码': 'Confirm new password',
+    '请粘贴正确的设备定位分享链接（含 id 参数）': 'Paste a valid device location link with an id parameter',
+    '定位器设置已保存': 'Locator settings saved', '分享链接无效': 'Invalid share link',
+    '读取位置失败：': 'Failed to read location: ', '网络错误': 'Network error', '位置已更新': 'Location updated',
+    '当前浏览器不支持获取位置': 'This browser does not support location access',
+    '离开提醒定位已开启': 'Away alert location enabled', '离开提醒已关闭': 'Away alert disabled',
+    '百度地图未能加载': 'Baidu Maps failed to load', '重试百度地图': 'Retry Baidu Maps', '改用高德地图': 'Use Amap instead',
+    '请检查地图域名 Referer 白名单后重试，或改用高德地图。': 'Check the map Referer whitelist and retry, or switch to Amap.',
+    '百度地图瓦片加载失败，请检查 Referer 白名单': 'Baidu map tiles failed to load; check the Referer whitelist',
+    '绑定已删除': 'Binding removed', '请先输入物品名称': 'Enter an item name first',
+    '已保存物品名称': 'Item name saved', '请输入要呼唤的物品名称': 'Enter the item name to call',
+    '请先拍照或选择物品照片': 'Take or choose an item photo first', '请选择物品或填写物品名称': 'Select an item or enter its name',
+    '请输入设备编号': 'Enter the device ID', '请输入设备密码': 'Enter the device password',
+    '设备号或密码不正确': 'Incorrect device ID or password', '设备已保存到本机': 'Device saved on this device',
+    '正在同步云端…': 'Syncing to cloud…', '云端绑定成功，分享码：': 'Cloud binding saved. Share code: ',
+    '本机已保存，云端失败：': 'Saved locally; cloud failed: ', '请输入分享码，或设备号和密码': 'Enter a share code, or device ID and password',
+    '正在连接设备…': 'Connecting to device…', '已连接：': 'Connected: ', '连接失败：': 'Connection failed: ',
+    ' 张图片': ' images', ' 项': ' items', '图片加载中，请稍后重试': 'Image is loading, please retry',
+    '裁剪失败，请重试': 'Crop failed, please retry', '头像已裁剪更新': 'Avatar cropped and updated',
+    '物品照片已裁剪': 'Item photo cropped', '已裁剪并添加照片': 'Cropped and added photo',
+    '已移入回收站': 'Moved to trash', '已彻底删除': 'Deleted permanently', '已恢复': 'Restored',
+    '当前浏览器不支持语音搜索，请用 Chrome 或 Safari 打开': 'Voice search is unavailable here; open in Chrome or Safari',
+    '请允许浏览器使用麦克风权限': 'Allow microphone access in your browser',
+    '没有听到声音，请靠近麦克风再试': 'No speech heard; move closer to the microphone and retry',
+    '语音识别需要联网，请检查网络': 'Speech recognition needs internet; check your connection',
+    '未识别到内容，请再试一次': 'Nothing recognized, please try again',
+    '无法启动麦克风，请检查权限': 'Could not start the microphone; check permissions',
+    '请先输入要新建的内容': 'Type the new preset first', '请输入新内容': 'Enter new text', '已新建并保存': 'Created and saved',
+    '音色已保存': 'Voice tone saved', '识别语言已保存': 'Recognition language saved', '声音设置已保存': 'Sound settings saved',
+    '请先刷新设备位置': 'Refresh the device location first', '请先绑定并刷新物品位置': 'Bind and refresh the item location first',
+    '请先保存并刷新位置': 'Save and refresh the location first', '已清除定位器链接': 'Locator link cleared',
+    '请先选择要删除的设备': 'Select the device to remove first', '已退出登录': 'Signed out',
+    '头像已更新': 'Avatar updated', '已添加物品照片': 'Item photo added', '已清空搜索历史': 'Search history cleared',
+    '提醒已删除，物品已保留': 'Alert dismissed; the item was kept', '正在检查更新…': 'Checking for updates…',
+    '已保存：': 'Saved: ', '当前浏览器不支持发声，请换用手机浏览器': 'Audio is unavailable; use a mobile browser',
+    '已发出提示音：': 'Played tone: ', '发声失败，请检查浏览器声音权限': 'Audio failed; check browser sound permissions',
+    '正在回应：': 'Replying: ', '已发出声音回应：': 'Voice reply played: ', '正在唤醒…': 'Waking up…',
+    '手机在这里，请来找我': 'Your phone is here, come find me',
+    '当前浏览器不支持语音识别，请用 Chrome 或 Safari 打开': 'Voice recognition is unavailable; use Chrome or Safari',
+    '正在聆听，请说出唤醒词和物品名称…': 'Listening… say the wake word and item name',
+    '没有听清，请再说一次': 'Could not hear that, please try again', '语音识别失败：': 'Recognition failed: ',
+    '未知错误': 'Unknown error', '已结束聆听': 'Stopped listening', '无法启动语音识别': 'Could not start speech recognition',
+    '正在呼叫：': 'Calling: ', '响铃中…': 'Ringing…', '呼唤中': 'Calling', '呼叫': 'Call', '取消呼叫': 'Cancel call',
+    '新建绑定': 'New binding', '更新绑定': 'Update binding', '选择要修改的物品': 'Select the item to edit',
+    '物品信息': 'Item info', '连接别人的设备': 'Connect another device',
+    '推荐：输入机主给你的分享码': 'Recommended: enter the share code from the owner', '分享码': 'Share code',
+    '或者输入设备号和密码': 'Or enter the device ID and password',
+    '连接成功后，刷新位置会直接读取这台设备的实时位置，并显示你到设备的距离。': 'Once connected, refreshing reads this device location and shows your distance to it.',
+    '连接设备': 'Connect device', '未识别物品': 'Unrecognized item',
+    '本地识别未匹配，请手动填写名称': 'No local match; enter the name manually', 'AI 识别为：': 'AI recognized: ',
+    '懒羊羊': 'Lazy Sheep', '花花': 'Huahua', '乐乐': 'Lele',
+    '小寻': 'Xiao Xun', '喂寻迹': 'Hey Xunji', '我在这里，{物品}，请来找我': 'I am here, {item}, come find me',
+    '来了，请稍等': 'Coming, please wait', '我马上到': 'I am on my way',
+    '你好，寻迹已就绪': 'Hello, Xunji is ready', '再见，已退出寻迹': 'Goodbye, Xunji is off',
+    '定位接口返回异常': 'Location service returned an error', '分享已过期或参数无效': 'Share link expired or invalid',
+    '设备暂无定位数据': 'No location data for this device', '暂无到期提醒': 'No expiry alerts',
+    '清除搜索': 'Clear search', '找到': 'Found', '自定义 ·': 'Custom ·',
+    '按状态快速查看物品': 'Quickly filter items by status',
+    '欢迎使用寻迹，所有数据仅保存在本机': 'Welcome to Xunji. All data stays on this device.',
+    '绑定后地图按你手机当前位置规划到物品位置的路线，并可全屏查看；距离按当前位置计算。当前支持高德 / 腾讯地图；直接打开导航不需要额外密钥，如果要内嵌或调用对应路线 API，才需要申请密钥。': 'After binding, the map plans a route from your phone to the item and supports fullscreen view. Distance is calculated from your current location. Amap and Tencent Maps are supported; opening navigation needs no key, while embedded maps or routing APIs require one.'
+  });
+
   /* ---------------- 状态 ---------------- */
   var state = {
     view: 'link',            // link / sound / me / form / prefs / categoryManage / itemDetail
@@ -1525,12 +1609,16 @@
     deviceBind: null,
     deviceVerified: false,
     bindDraft: null,
+    bindMode: 'new',
     deviceApi: DEFAULT_DEVICE_API,
     deviceShareCode: '',
     crop: null,
     mapLayerKind: 'road',
     soundSettingKey: 'wake',
     soundScopeItem: '',
+    soundAddingPreset: false,
+    callPopup: null,
+    callPopupTimer: null,
     baiduFailed: false,
     mapProvider: (function () {
       try {
@@ -1584,13 +1672,13 @@
   function timeAgo(ts) {
     if (!ts) return '';
     var diff = Math.max(0, Math.floor((Date.now() - Number(ts)) / 60000));
-    if (diff < 1) return '刚刚';
-    if (diff < 60) return diff + ' 分钟前';
+    if (diff < 1) return tr('刚刚');
+    if (diff < 60) return tr(diff + ' 分钟前');
     var h = Math.floor(diff / 60);
-    if (h < 24) return h + ' 小时前';
+    if (h < 24) return tr(h + ' 小时前');
     var d = Math.floor(h / 24);
-    if (d < 30) return d + ' 天前';
-    return Math.floor(d / 30) + ' 个月前';
+    if (d < 30) return tr(d + ' 天前');
+    return tr(Math.floor(d / 30) + ' 个月前');
   }
   function weekdayCN(str) {
     if (!str) return '';
@@ -1697,6 +1785,11 @@
     try { return localStorage.getItem(TUTORIAL_KEY) === '1'; } catch (e) { return false; }
   }
   function saveTutorialDone() { try { localStorage.setItem(TUTORIAL_KEY, state.tutorialDone ? '1' : '0'); } catch (e) {} }
+  function withDefaultWakeWords(list) {
+    var arr = Array.isArray(list) ? list.slice() : [];
+    DEFAULT_PREF.soundWakeWords.forEach(function (w) { if (arr.indexOf(w) < 0) arr.push(w); });
+    return arr;
+  }
   function loadPref() {
     try {
       var raw = localStorage.getItem(PREF_KEY);
@@ -1705,12 +1798,14 @@
         var merged = Object.assign({}, DEFAULT_PREF, p);
         merged.meSettings = Object.assign({}, DEFAULT_PREF.meSettings, p.meSettings || {});
         merged.soundItemNames = Array.isArray(p.soundItemNames) ? p.soundItemNames.slice() : DEFAULT_PREF.soundItemNames.slice();
+        merged.soundWakeWords = withDefaultWakeWords(p.soundWakeWords);
         merged.soundItems = Object.assign({}, DEFAULT_PREF.soundItems, p.soundItems || {});
         return merged;
       }
     } catch (e) {}
     var fresh = Object.assign({}, DEFAULT_PREF);
     fresh.soundItemNames = DEFAULT_PREF.soundItemNames.slice();
+    fresh.soundWakeWords = withDefaultWakeWords(DEFAULT_PREF.soundWakeWords);
     fresh.soundItems = Object.assign({}, DEFAULT_PREF.soundItems);
     return fresh;
   }
@@ -2369,7 +2464,7 @@
         optionRow('go-tutorial', '📖', '使用指南', '按当前版本整理')) +
       '<div class="me-card me-version" data-action="show-version"><span class="me-icon">📄</span><div class="me-row-main"><div class="me-row-title">版本与更新</div><div class="me-row-sub">查看历史更新内容</div></div><span class="me-badge">v' + APP_VERSION + '</span><span class="me-arrow">›</span></div>' +
       '<div class="me-foot">注册于 2026-11-19 · 已收纳 ' + count + ' 件物品</div>' +
-      '<button class="me-logout" data-action="logout-hint">退出登录</button>' +
+      '<button class="me-logout" data-action="logout">' + tr('退出登录') + '</button>' +
       '<input type="file" id="profile-image-file" accept="image/*" style="display:none">' +
     '</div>';
   }
@@ -2484,11 +2579,11 @@
   function passwordHTML() {
     return '<div class="page">' +
       '<div class="form-group">' +
-        '<div class="form-row"><div class="form-label">原密码</div><input class="form-input" id="pw-old" type="password" placeholder="请输入原密码"></div>' +
-        '<div class="form-row"><div class="form-label">新密码</div><input class="form-input" id="pw-new" type="password" placeholder="请输入新密码"></div>' +
-        '<div class="form-row"><div class="form-label">确认密码</div><input class="form-input" id="pw-confirm" type="password" placeholder="请再次输入新密码"></div>' +
+        '<div class="form-row"><div class="form-label">' + tr('原密码') + '</div><input class="form-input" id="pw-old" type="password" placeholder="' + tr('请输入原密码') + '"></div>' +
+        '<div class="form-row"><div class="form-label">' + tr('新密码') + '</div><input class="form-input" id="pw-new" type="password" placeholder="' + tr('请输入新密码') + '"></div>' +
+        '<div class="form-row"><div class="form-label">' + tr('确认密码') + '</div><input class="form-input" id="pw-confirm" type="password" placeholder="' + tr('请再次输入新密码') + '"></div>' +
       '</div>' +
-      '<div class="form-actions"><button class="btn btn-primary" data-action="save-password">保存</button></div>' +
+      '<div class="form-actions"><button class="btn btn-primary" data-action="save-password">' + tr('保存') + '</button></div>' +
     '</div>';
   }
 
@@ -2575,10 +2670,10 @@
     return '<div class="page">' +
       '<div class="form-group">' +
         '<div class="form-row"><div class="form-label">' + tr('手机号或邮箱') + '</div><input class="form-input" id="reg-user" placeholder="' + tr('请输入手机号或邮箱') + '"></div>' +
-        '<div class="form-row"><div class="form-label">密码</div><input class="form-input" id="reg-pass" type="password" placeholder="请输入密码"></div>' +
-        '<div class="form-row"><div class="form-label">确认密码</div><input class="form-input" id="reg-pass2" type="password" placeholder="请再次输入密码"></div>' +
+        '<div class="form-row"><div class="form-label">' + tr('密码') + '</div><input class="form-input" id="reg-pass" type="password" placeholder="' + tr('请输入密码') + '"></div>' +
+        '<div class="form-row"><div class="form-label">' + tr('确认密码') + '</div><input class="form-input" id="reg-pass2" type="password" placeholder="' + tr('请再次输入密码') + '"></div>' +
       '</div>' +
-      '<div class="form-actions"><button class="btn btn-primary" data-action="register-submit">注册</button></div>' +
+      '<div class="form-actions"><button class="btn btn-primary" data-action="register-submit">' + tr('注册') + '</button></div>' +
     '</div>';
   }
 
@@ -2921,7 +3016,7 @@
     return 2 * r * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
   function distanceText(m) {
-    return m < 1000 ? Math.round(m) + ' 米' : (m / 1000).toFixed(1) + ' 公里';
+    return tr(m < 1000 ? Math.round(m) + ' 米' : (m / 1000).toFixed(1) + ' 公里');
   }
   function locationStatusText() {
     if (state.locatingMe) return '正在请求定位权限…';
@@ -2996,13 +3091,13 @@
   }
   function locatorLiveText(fullTime) {
     var f = state.locatorFix;
-    if (!f) return fullTime ? '等待刷新定位' : '等待刷新定位';
+    if (!f) return tr('等待刷新定位');
     var speed = Number(f.speed) || 0;
-    var status = speed > 0 ? '移动中' : '静止';
-    var dist = state.locatorDistance != null ? '约 ' + distanceText(state.locatorDistance) : '获取中';
+    var status = tr(speed > 0 ? '移动中' : '静止');
+    var dist = state.locatorDistance != null ? tr(distanceText(state.locatorDistance)) : tr('获取中');
     var time = locatorTimeText(f.time);
     if (!fullTime && time.length >= 8) time = time.slice(-8);
-    return '距你' + dist + ' · ' + status + (time ? ' · ' + time : '');
+    return tr('距你') + dist + ' · ' + status + (time ? ' · ' + time : '');
   }
   function locatorEmbedURL() {
     var f = state.locatorFix;
@@ -3656,16 +3751,16 @@
         '<div class="device-actions">' +
           '<button data-action="find-me">查找位置</button>' +
           '<button data-action="pick-device-icon">选择图案</button>' +
-          '<button data-action="bind-device">修改绑定</button>' +
+          '<button data-action="edit-bind">' + tr('修改绑定') + '</button>' +
           '<button class="leave-alert-btn' + (state.leaveAlertEnabled ? ' active' : '') + '" data-action="toggle-leave-alert">' + tr('离开提醒') + '</button>' +
         '</div>' +
       '</div>';
     var bindCardHTML = bound ? '' : '<div class="link-card bind-card">' +
       '<div class="muted small">' + tr('绑定后显示物品实时位置和距离') + '</div>' +
-      '<button class="link-btn" data-action="bind-device">' + tr('物品绑定') + '</button>' +
+      '<button class="link-btn" data-action="new-bind">' + tr('新建绑定') + '</button>' +
     '</div>';
     var leaveBanner = state.leaveAlertTriggered
-      ? '<div class="leave-alert-banner">⚠ 离开提醒：' + escapeHTML(deviceName) + ' 距离手机已超过 60 米</div>'
+      ? '<div class="leave-alert-banner">' + tr('⚠ 离开提醒') + ': ' + escapeHTML(deviceName) + tr(' 距离手机已超过 60 米') + '</div>'
       : '';
     return '<div class="sheet-mask show" data-action="close-sheet"></div>' +
       '<div class="sheet show device-sheet"><div class="sheet-handle"></div>' +
@@ -3740,34 +3835,71 @@
     if (!state.pref.soundItems) state.pref.soundItems = {};
     if (state.pref.soundItemNames.indexOf(v) < 0) state.pref.soundItemNames.push(v);
     savePref();
-    setSoundStatus('已保存：' + v);
+    setSoundStatus(tr('已保存') + ': ' + v);
     toast('已保存物品名称');
   }
   function setSoundStatus(msg) {
     var el = $('#sound-status');
-    if (el) el.textContent = msg;
+    if (el) el.textContent = tr(msg);
+    if (state.callPopup) {
+      state.callPopup.status = String(msg || '');
+      renderCallPopup();
+    }
+  }
+  function renderCallPopup() {
+    var root = $('#overlay-root');
+    if (!root) return;
+    var old = $('#call-popup');
+    if (old) old.remove();
+    if (!state.callPopup) return;
+    var p = state.callPopup;
+    var box = document.createElement('div');
+    box.className = 'call-popup';
+    box.id = 'call-popup';
+    box.innerHTML = '<div class="call-popup-ring"><span>📞</span></div>' +
+      '<div class="call-popup-main"><div class="call-popup-title">' + escapeHTML(tr('呼唤中')) + '</div>' +
+      '<div class="call-popup-name">' + escapeHTML(tr(p.name || tr('物品'))) + '</div>' +
+      '<div class="call-popup-status">' + escapeHTML(tr(p.status || tr('响铃中…'))) + '</div></div>' +
+      '<button class="call-popup-close" data-action="close-call-popup" aria-label="' + escapeHTML(tr('取消呼叫')) + '">✕</button>';
+    root.appendChild(box);
+    applyI18n(box);
+  }
+  function showCallPopup(name, status) {
+    if (state.callPopupTimer) { clearTimeout(state.callPopupTimer); state.callPopupTimer = null; }
+    state.callPopup = { name: String(name || ''), status: String(status || tr('响铃中…')) };
+    renderCallPopup();
+    state.callPopupTimer = setTimeout(hideCallPopup, 6500);
+  }
+  function hideCallPopup() {
+    if (state.callPopupTimer) { clearTimeout(state.callPopupTimer); state.callPopupTimer = null; }
+    state.callPopup = null;
+    renderCallPopup();
   }
   function soundReplyText(name) {
-    var tpl = String(soundScopedValue('soundReply', DEFAULT_PREF.soundReply, name) || DEFAULT_PREF.soundReply);
-    return tpl.replace(/\{物品\}/g, name || '物品');
+    var tpl = tr(String(soundScopedValue('soundReply', DEFAULT_PREF.soundReply, name) || DEFAULT_PREF.soundReply));
+    return tpl.replace(/\{物品\}/g, name || tr('物品')).replace(/\{item\}/g, name || tr('物品'));
   }
   function playBeepFallback(name, reply) {
     try {
       var AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) { setSoundStatus('当前浏览器不支持发声，请换用手机浏览器'); return; }
       var ctx = new AudioCtx();
-      var osc = ctx.createOscillator();
-      var gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(880, ctx.currentTime);
-      osc.frequency.setValueAtTime(1180, ctx.currentTime + 0.15);
-      gain.gain.setValueAtTime(0.18, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.6);
-      setSoundStatus('已发出提示音：' + (reply || name));
+      if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
+      var start = ctx.currentTime + 0.02;
+      [0, 0.28, 0.56].forEach(function (offset, i) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(i === 1 ? 1180 : 880, start + offset);
+        gain.gain.setValueAtTime(0.0001, start + offset);
+        gain.gain.exponentialRampToValueAtTime(0.55, start + offset + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + offset + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start + offset);
+        osc.stop(start + offset + 0.24);
+      });
+      setSoundStatus(tr('已发出提示音：') + (reply || name));
     } catch (e) {
       setSoundStatus('发声失败，请检查浏览器声音权限');
     }
@@ -3815,7 +3947,7 @@
     setSoundStatus('正在回应：' + reply);
     function done() {
       setSoundStatus('已发出声音回应：' + reply);
-      var exitText = String(soundScopedValue('soundExit', DEFAULT_PREF.soundExit, name) || '').trim();
+      var exitText = tr(String(soundScopedValue('soundExit', DEFAULT_PREF.soundExit, name) || '').trim());
       if (exitText) setTimeout(function () { speakSystem(exitText, null, name); }, 250);
     }
     if (speakText(reply, done, name)) return;
@@ -3832,7 +3964,8 @@
     var input = $('#sound-item-name');
     if (input) input.value = name;
     setSoundStatus('正在唤醒…');
-    var welcome = String(soundScopedValue('soundWelcome', DEFAULT_PREF.soundWelcome, name) || '').trim();
+    showCallPopup(name, '正在唤醒…');
+    var welcome = tr(String(soundScopedValue('soundWelcome', DEFAULT_PREF.soundWelcome, name) || '').trim());
     if (welcome) {
       if (speakSystem(welcome, function () { speakReply(soundReplyText(name), name); }, name)) return;
     }
@@ -3868,7 +4001,7 @@
     var isPhone = /手机|phone|iphone|安卓机/.test(t);
     var isWhere = /在哪里|在哪儿|在哪|哪里|哪儿|where/.test(t);
     if (!isPhone || !isWhere) return false;
-    var reply = /where/i.test(t) ? 'Your phone is right here.' : '手机在这里，请来找我';
+    var reply = /where/i.test(t) ? 'Your phone is right here.' : tr('手机在这里，请来找我');
     setSoundStatus(reply);
     speakText(reply);
     return true;
@@ -3887,6 +4020,7 @@
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
     setSoundStatus('正在聆听，请说出唤醒词和物品名称…');
+    showCallPopup(tr('语音呼唤'), '正在聆听，请说出唤醒词和物品名称…');
     recognition.onresult = function (e) {
       var raw = e.results && e.results[0] && e.results[0][0] ? String(e.results[0][0].transcript || '') : '';
       if (handleAssistantQuery(raw)) return;
@@ -3921,7 +4055,7 @@
   function soundSettingValue(key, name) {
     var field = soundField(key == null ? state.soundSettingKey : key);
     if (!field) return '';
-    return String(soundScopedValue(field, DEFAULT_PREF[field], name) || '');
+    return tr(String(soundScopedValue(field, DEFAULT_PREF[field], name) || ''));
   }
   function soundSettingList(key, name) {
     var field = soundListField(key == null ? state.soundSettingKey : key);
@@ -3953,7 +4087,7 @@
       var presets = soundSettingList(key);
       var chips = presets.length ? '<div class="sound-preset-title">' + tr((key === 'wake' ? '常用唤醒词' : '常用回复')) + '</div><div class="sound-chips">' + presets.map(function (v) {
         var active = v === soundSettingValue() ? ' active' : '';
-        return '<button class="sound-chip' + active + '" data-action="sound-preset" data-value="' + escapeHTML(v) + '">' + escapeHTML(v) + '</button>';
+        return '<button class="sound-chip' + active + '" data-action="sound-preset" data-value="' + escapeHTML(v) + '">' + escapeHTML(tr(v)) + '</button>';
       }).join('') + '</div>' : '';
       editor = '<input class="form-input" id="sound-setting-value" value="' + escapeHTML(soundSettingValue()) + '">' + chips;
     }
@@ -3993,12 +4127,22 @@
         }).join('') + '</div>';
     } else {
       var presets = soundSettingList(key);
-      var chips = presets.length ? '<div class="sound-preset-title">' + tr((key === 'wake' ? '常用唤醒词' : '常用回复')) + '</div><div class="sound-chips">' + presets.map(function (v) {
+      var canAddPreset = !!soundListField(key);
+      var chipList = presets.map(function (v) {
         var active = v === soundSettingValue() ? ' active' : '';
-        return '<button class="sound-chip' + active + '" data-action="sound-preset" data-value="' + escapeHTML(v) + '">' + escapeHTML(v) + '</button>';
-      }).join('') + '<button class="sound-chip add" data-action="sound-add-preset">＋ ' + tr('新建') + '</button></div>' : '';
+        return '<button class="sound-chip' + active + '" data-action="sound-preset" data-value="' + escapeHTML(v) + '">' + escapeHTML(tr(v)) + '</button>';
+      }).join('');
+      var chips = canAddPreset
+        ? '<div class="sound-preset-title">' + tr(key === 'wake' ? '常用唤醒词' : '常用回复') + '</div>' +
+          '<div class="sound-chips">' + chipList + '<button class="sound-chip add" data-action="sound-add-preset">＋ ' + tr('新建') + '</button></div>'
+        : '';
+      var newPreset = canAddPreset && state.soundAddingPreset
+        ? '<div class="sound-new-preset"><input class="form-input" id="sound-new-preset-input" placeholder="' + tr('请输入新内容') + '">' +
+          '<button class="btn btn-primary" data-action="sound-add-preset-save">' + tr('保存') + '</button>' +
+          '<button class="btn" data-action="sound-add-preset-cancel">' + tr('取消') + '</button></div>'
+        : '';
       editor = '<label class="form-label">' + tr(key === 'wake' ? '唤醒词' : (key === 'reply' ? '回复内容' : (key === 'welcome' ? '欢迎语音' : '退出语音'))) + '</label>' +
-        '<textarea class="form-input sound-textarea" id="sound-setting-value" rows="3">' + escapeHTML(soundSettingValue()) + '</textarea>' + chips;
+        '<textarea class="form-input sound-textarea" id="sound-setting-value" rows="3">' + escapeHTML(soundSettingValue()) + '</textarea>' + chips + newPreset;
     }
     return '<div class="page sound-settings-page"><div class="sound-settings">' + scope + grid + editor +
       '<div class="sound-btn-row"><button class="link-btn ghost" data-action="preview-sound-setting">' + tr('试听') + '</button>' +
@@ -4092,30 +4236,46 @@
     if (pw) d.devicePwd = pw.value;
     return d;
   }
-  function openBindSheet() {
+  function openBindSheet(mode) {
     var b = state.deviceBind || {};
-    var d = state.bindDraft || (state.bindDraft = {});
-    d.selectedId = d.selectedId || '';
-    d.name = d.name || b.itemName || '';
-    d.photo = d.photo || b.photo || '';
-    d.deviceNo = d.deviceNo || '';
-    d.devicePwd = d.devicePwd || '';
-    d.api = state.deviceApi || DEFAULT_DEVICE_API;
+    var edit = mode === 'edit';
+    var d = {
+      mode: edit ? 'edit' : 'new',
+      selectedId: edit ? (b.itemId || '') : '',
+      name: edit ? (b.itemName || '') : '',
+      photo: edit ? (b.photo || '') : '',
+      deviceNo: edit ? (b.deviceNo || '') : '',
+      devicePwd: edit ? (b.devicePwd || '') : '',
+      api: state.deviceApi || DEFAULT_DEVICE_API,
+      aiFileName: ''
+    };
+    state.bindDraft = d;
+    state.bindMode = d.mode;
     state.overlay = { type: 'deviceBind' };
     renderOverlay();
   }
   function deviceBindHTML() {
     var d = state.bindDraft || {};
+    var edit = (d.mode || state.bindMode) === 'edit';
     var items = getItems().filter(function (it) { return !it.trashed; });
-    var opts = '<option value="">＋ ' + tr('新建物品') + '</option>' + items.map(function (it) {
-      return '<option value="' + escapeHTML(it.id) + '"' + (d.selectedId === it.id ? ' selected' : '') + '>' + escapeHTML(it.name || tr('未命名')) + '</option>';
-    }).join('');
-    return sheetShell(tr('绑定设备'),
+    var selectHTML = '';
+    if (edit) {
+      var opts = items.map(function (it) {
+        return '<option value="' + escapeHTML(it.id) + '"' + (d.selectedId === it.id ? ' selected' : '') + '>' + escapeHTML(it.name || tr('未命名')) + '</option>';
+      }).join('');
+      selectHTML = '<div class="bind-step">1. ' + tr('选择要修改的物品') + '</div>' +
+        '<select id="bind-item-select" class="bind-input">' + opts + '</select>';
+    } else {
+      selectHTML = '<div class="bind-step">1. ' + tr('物品信息') + '</div>';
+    }
+    var photoPreview = d.photo
+      ? '<div class="bind-photo-preview zoomable" data-action="view-photo" data-src="' + escapeHTML(d.photo) + '"><img src="' + escapeHTML(d.photo) + '" alt=""></div>'
+      : '<div class="bind-photo-preview">📷</div>';
+    return sheetShell(edit ? tr('修改绑定') : tr('新建绑定'),
       '<div class="bind-sheet">' +
-        '<div class="bind-step">1. ' + tr('选择或新建要绑定的物品') + '</div>' +
-        '<select id="bind-item-select" class="bind-input">' + opts + '</select>' +
-        '<input id="bind-item-name" class="bind-input" placeholder="' + tr('物品名称（新建时填写）') + '" value="' + escapeHTML(d.name || '') + '">' +
-        '<div class="bind-photo-row"><div class="bind-photo-preview">' + (d.photo ? '<img src="' + escapeHTML(d.photo) + '" alt="">' : '📷') + '</div>' +
+        selectHTML +
+        '<input id="bind-item-name" class="bind-input" placeholder="' + tr(edit ? '物品名称' : '请输入物品名称') + '" value="' + escapeHTML(d.name || '') + '">' +
+        '<div class="bind-photo-row">' + photoPreview +
           '<button type="button" class="btn" data-action="bind-pick-photo">' + tr('拍照 / 从相册选择（可裁剪）') + '</button></div>' +
         '<div class="bind-photo-tip">' + tr('选好照片后可选择“直接使用”或“自定义裁剪”，裁剪后会显示在物品定位旁边。') + '</div>' +
         '<button type="button" class="btn bind-ai-btn" data-action="ai-recognize-item">' + tr('AI 识别物品名称') + '</button>' +
@@ -4125,7 +4285,7 @@
         '<input id="bind-device-pwd" class="bind-input" type="password" placeholder="' + tr('设备密码') + '" value="' + escapeHTML(d.devicePwd || '') + '">' +
         '<div class="bind-tip">' + tr('云端服务地址已内置，只需填写设备号和密码。验证正确后会显示定位地图，并自动生成分享码。') + '</div>' +
         '<div class="bind-foot"><button class="btn" data-action="close-overlay">' + tr('取消') + '</button>' +
-          '<button class="btn btn-primary" data-action="save-device-bind">' + tr('完成绑定') + '</button></div>' +
+          '<button class="btn btn-primary" data-action="save-device-bind">' + tr(edit ? '更新绑定' : '完成绑定') + '</button></div>' +
       '</div>');
   }
   function aiRecognizeItem() {
@@ -4164,6 +4324,8 @@
     if (!shareUrl) shareUrl = DEFAULT_LOCATOR_LINK;
 
     var api = normalizeDeviceApi(d.api || state.deviceApi || DEFAULT_DEVICE_API);
+    var previous = state.deviceBind || {};
+    var isEdit = (d.mode || state.bindMode) === 'edit';
     var local = {
       itemId: d.selectedId || '',
       itemName: name,
@@ -4172,7 +4334,7 @@
       devicePwd: String(d.devicePwd || ''),
       shareUrl: shareUrl,
       verified: true,
-      boundAt: Date.now()
+      boundAt: isEdit && previous.boundAt ? previous.boundAt : Date.now()
     };
     state.deviceBind = local;
     state.deviceVerified = true;
@@ -4212,16 +4374,16 @@
     renderOverlay();
   }
   function deviceAccessHTML() {
-    return sheetShell('连接别人的设备',
+    return sheetShell(tr('连接别人的设备'),
       '<div class="bind-sheet">' +
-        '<div class="bind-step">推荐：输入机主给你的分享码</div>' +
-        '<input id="access-code" class="bind-input" placeholder="分享码" value="' + escapeHTML(state.deviceShareCode || '') + '">' +
-        '<div class="bind-step">或者输入设备号和密码</div>' +
-        '<input id="access-no" class="bind-input" placeholder="设备编号">' +
-        '<input id="access-pwd" class="bind-input" type="password" placeholder="设备密码">' +
-        '<div class="bind-tip">连接成功后，刷新位置会直接读取这台设备的实时位置，并显示你到设备的距离。</div>' +
-        '<div class="bind-foot"><button class="btn" data-action="close-overlay">取消</button>' +
-          '<button class="btn btn-primary" data-action="save-device-access">连接设备</button></div>' +
+        '<div class="bind-step">' + tr('推荐：输入机主给你的分享码') + '</div>' +
+        '<input id="access-code" class="bind-input" placeholder="' + tr('分享码') + '" value="' + escapeHTML(state.deviceShareCode || '') + '">' +
+        '<div class="bind-step">' + tr('或者输入设备号和密码') + '</div>' +
+        '<input id="access-no" class="bind-input" placeholder="' + tr('设备编号') + '">' +
+        '<input id="access-pwd" class="bind-input" type="password" placeholder="' + tr('设备密码') + '">' +
+        '<div class="bind-tip">' + tr('连接成功后，刷新位置会直接读取这台设备的实时位置，并显示你到设备的距离。') + '</div>' +
+        '<div class="bind-foot"><button class="btn" data-action="close-overlay">' + tr('取消') + '</button>' +
+          '<button class="btn btn-primary" data-action="save-device-access">' + tr('连接设备') + '</button></div>' +
       '</div>');
   }
   function saveDeviceAccess() {
@@ -4313,7 +4475,7 @@
     if (o.type === 'input') {
       return sheetShell(o.title || '编辑',
         '<div class="input-sheet"><input id="me-input" value="' + escapeHTML(o.value || '') + '" placeholder="' + escapeHTML(o.title || '') + '">' +
-        '<button class="btn btn-primary" data-action="save-profile-input">保存</button></div>');
+        '<button class="btn btn-primary" data-action="save-profile-input">' + tr('保存') + '</button></div>');
     }
     if (o.type === 'time') { return '<div class="sheet-mask show" data-action="close-overlay"></div><div class="sheet show">' + timePickerHTML(o) + '</div>'; }
     if (o.type === 'deviceBind') { return deviceBindHTML(); }
@@ -4350,8 +4512,8 @@
         '<img src="' + escapeHTML(o.src || '') + '" alt="' + tr('查看照片') + '"></div>';
     }
     if (o.type === 'photoChoice') {
-      return sheetShell('添加照片',
-        '<div class="photo-choice"><img src="' + escapeHTML(o.src) + '" alt="">' +
+      return sheetShell(tr('添加照片'),
+        '<div class="photo-choice"><img class="zoomable" data-action="view-photo" data-src="' + escapeHTML(o.src) + '" src="' + escapeHTML(o.src) + '" alt="">' +
         '<div class="photo-choice-tip">' + tr('直接使用原图，或自定义裁剪后添加') + '</div>' +
         '<div class="photo-choice-btns">' +
           '<button class="btn" data-action="use-photo-direct">' + tr('直接使用') + '</button>' +
@@ -4391,7 +4553,7 @@
     }
     return sheetShell(o.title || '提示',
       '<p class="sheet-tip" style="line-height:1.8;white-space:pre-line">' + escapeHTML(o.body || '') + '</p>' +
-      '<button class="sheet-cancel" data-action="close-overlay">知道了</button>');
+      '<button class="sheet-cancel" data-action="close-overlay">' + tr('知道了') + '</button>');
   }
   function renderOverlay() {
     var root = $('#overlay-root');
@@ -4408,6 +4570,7 @@
     root.innerHTML = overlayHTML();
     applyI18n(root);
     fixRenderedText(root);
+    renderCallPopup();
     if (state.overlay && state.overlay.type === 'mapFull') setTimeout(function () { syncLeafletMap('leaflet-map-full'); }, 0);
     if (state.overlay && state.overlay.type === 'coach') setTimeout(positionCoachSpot, 0);
   }
@@ -4600,6 +4763,7 @@
     state.multiSelect = false;
     state.selectedIds = [];
     state.searchFocused = false;
+    state.soundAddingPreset = false;
     render();
   }
   function openFromMe(view) {
@@ -4614,6 +4778,7 @@
     state.overlay = null;
     state.multiSelect = false;
     state.selectedIds = [];
+    state.soundAddingPreset = false;
     render();
   }
   function goBack() {
@@ -4900,10 +5065,18 @@
         openView('soundSettings');
         break;
       case 'open-device-sheet': state.sheet = 'device'; renderSheet(); break;
-      case 'sound-setting-tab': syncSoundSetting(); state.soundSettingKey = key; render(); break;
+      case 'sound-setting-tab': syncSoundSetting(); state.soundSettingKey = key; state.soundAddingPreset = false; render(); break;
       case 'sound-preset': var pv = el.getAttribute('data-value'); var pi = $('#sound-setting-value'); if (pi && pv) { pi.value = pv; syncSoundSetting(); render(); } break;
       case 'sound-add-preset':
-        var addInput = $('#sound-setting-value');
+        state.soundAddingPreset = true;
+        render();
+        setTimeout(function () {
+          var newInput = $('#sound-new-preset-input');
+          if (newInput) { newInput.focus(); newInput.select(); }
+        }, 0);
+        break;
+      case 'sound-add-preset-save':
+        var addInput = $('#sound-new-preset-input');
         var addValue = addInput ? String(addInput.value || '').trim() : '';
         if (!addValue) { toast('请先输入要新建的内容'); break; }
         var addListKey = soundListField(state.soundSettingKey);
@@ -4913,9 +5086,17 @@
         var addScope = soundScopePref(state.soundScopeItem, true);
         if (addScope) addScope[addListKey] = addList;
         else state.pref[addListKey] = addList;
+        var addField = soundField(state.soundSettingKey);
+        if (addScope && addField) addScope[addField] = addValue;
+        else if (addField) state.pref[addField] = addValue;
+        state.soundAddingPreset = false;
         savePref();
         render();
         toast('已新建并保存');
+        break;
+      case 'sound-add-preset-cancel':
+        state.soundAddingPreset = false;
+        render();
         break;
       case 'save-call-item': saveCallItem(); break;
       case 'sound-voice': saveSoundOption('soundVoice', el.getAttribute('data-value') || 'default'); render(); toast('音色已保存'); break;
@@ -4926,9 +5107,9 @@
         var pkey = state.soundSettingKey;
         var scopeName = state.soundScopeItem;
         var previewText = pkey === 'welcome'
-          ? soundScopedValue('soundWelcome', DEFAULT_PREF.soundWelcome, scopeName)
+          ? tr(String(soundScopedValue('soundWelcome', DEFAULT_PREF.soundWelcome, scopeName) || ''))
           : (pkey === 'exit'
-            ? soundScopedValue('soundExit', DEFAULT_PREF.soundExit, scopeName)
+            ? tr(String(soundScopedValue('soundExit', DEFAULT_PREF.soundExit, scopeName) || ''))
             : (pkey === 'reply'
               ? soundReplyText(scopeName || ($('#sound-item-name') ? $('#sound-item-name').value : '物品'))
               : soundSettingValue(pkey, scopeName)));
@@ -5029,16 +5210,15 @@
         break;
       case 'set-map-provider':
         var provider = el.getAttribute('data-map');
-        if (['amap', 'baidu', 'qq'].indexOf(provider) >= 0) {
+        if (['amap', 'qq'].indexOf(provider) >= 0) {
           state.mapProvider = provider;
-          if (provider === 'baidu') state.baiduFailed = false;
           destroyLeafletMap('small'); destroyLeafletMap('full');
           state.leaflet = { small: {}, full: {} };
           try { localStorage.setItem(MAP_PROVIDER_KEY, provider); } catch (e) {}
           state.overlay = null;
           renderOverlay();
           render();
-          toast(provider === 'baidu' ? '正在加载百度地图…' : (tr('已切换地图') + '：' + mapProviderLabel(provider)));
+          toast(tr('已切换地图') + ': ' + mapProviderLabel(provider));
         }
         break;
       case 'item-navigation': state.overlay = { type: 'itemNav' }; renderOverlay(); break;
@@ -5058,7 +5238,7 @@
         applyMapLayer();
         break;
       case 'map-plan':
-        openInfo('地图方案', '绑定后地图按你手机当前位置规划到物品位置的路线，并可全屏查看；距离按当前位置计算。当前支持高德 / 百度 / 腾讯地图；直接打开导航不需要额外密钥，如果要内嵌或调用对应路线 API，才需要申请密钥。');
+        openInfo('地图方案', '绑定后地图按你手机当前位置规划到物品位置的路线，并可全屏查看；距离按当前位置计算。当前支持高德 / 腾讯地图；直接打开导航不需要额外密钥，如果要内嵌或调用对应路线 API，才需要申请密钥。');
         break;
       case 'save-locator-link':
         saveLocatorLink(($('#locator-link') || {}).value || '', ($('#locator-api') || {}).value || '');
@@ -5099,7 +5279,8 @@
         break;
       case 'toggle-device-collapse': state.deviceCollapsed = !state.deviceCollapsed; render(); break;
       case 'toggle-leave-alert': toggleLeaveAlert(); break;
-      case 'add-device-hint': case 'bind-device': openBindSheet(); break;
+      case 'add-device-hint': case 'new-bind': case 'bind-device': openBindSheet('new'); break;
+      case 'edit-bind': openBindSheet('edit'); break;
       case 'bind-access': openAccessSheet(); break;
       case 'bind-pick-photo': var bindFile = $('#bind-photo-file'); if (bindFile) bindFile.click(); break;
       case 'ai-recognize-item': aiRecognizeItem(); break;
@@ -5110,7 +5291,18 @@
       case 'toggle-me-setting':
         state.pref.meSettings[key] = !state.pref.meSettings[key];
         savePref(); render(); break;
-      case 'logout-hint': toast('本机版无需登录'); break;
+      case 'logout': case 'logout-hint':
+        try { localStorage.removeItem(AUTH_KEY); } catch (e) {}
+        state.auth = null;
+        state.authMode = 'login';
+        state.view = 'auth';
+        state.overlay = null;
+        state.sheet = null;
+        hideCallPopup();
+        render();
+        toast('已退出登录');
+        break;
+      case 'close-call-popup': hideCallPopup(); break;
       case 'save-profile-input':
         var inp = $('#me-input');
         var field = state.overlay ? state.overlay.field : null;
@@ -5450,8 +5642,10 @@
       if (e.target && e.target.id === 'bind-item-select') {
         var bindDraft = syncBindDraft();
         var picked = findItem(bindDraft.selectedId);
-        bindDraft.name = picked ? (picked.name || '') : '';
-        bindDraft.photo = picked ? (picked.image || '') : '';
+        if (picked) {
+          bindDraft.name = picked.name || bindDraft.name || '';
+          bindDraft.photo = picked.image || bindDraft.photo || '';
+        }
         renderOverlay();
       }
       if (e.target && e.target.id === 'bind-photo-file' && e.target.files && e.target.files[0]) {

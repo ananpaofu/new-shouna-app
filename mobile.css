@@ -1092,3 +1092,37 @@ input[type='time'], input[type='date'] { accent-color: var(--green); color-schem
 .bold { font-weight: 600; }
 .center { text-align: center; }
 .divider { height: 1px; background: var(--line); margin: 12px 0; }
+
+/* 可点击放大的照片 */
+.zoomable, .bind-photo-preview.zoomable, .photo-thumb[data-action='view-photo'] { cursor: pointer; }
+
+/* 声音预设新建 */
+.sound-new-preset { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 12px; }
+.sound-new-preset .form-input { flex: 1 1 100%; width: 100%; margin-bottom: 0; }
+.sound-new-preset .btn { flex: 1; min-width: 92px; }
+
+/* 呼唤呼叫弹窗 */
+.call-popup {
+  position: absolute; left: 14px; right: 14px; bottom: 96px; z-index: 2147483646;
+  display: flex; align-items: center; gap: 12px; padding: 14px 14px;
+  border-radius: 16px; background: rgba(70,61,49,.96); color: #fff;
+  box-shadow: 0 12px 34px rgba(0,0,0,.28); pointer-events: auto;
+  animation: callPopupIn .22s ease-out;
+}
+.call-popup-ring {
+  width: 52px; height: 52px; flex: 0 0 52px; border-radius: 50%;
+  background: var(--accent-purple); display: flex; align-items: center; justify-content: center;
+  font-size: 24px; position: relative;
+}
+.call-popup-ring::before, .call-popup-ring::after {
+  content: ''; position: absolute; inset: -7px; border-radius: 50%;
+  border: 2px solid var(--accent-purple); opacity: 0; animation: callRing 1.6s ease-out infinite;
+}
+.call-popup-ring::after { animation-delay: .8s; }
+.call-popup-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; text-align: left; }
+.call-popup-title { font-size: 11px; letter-spacing: .08em; opacity: .78; text-transform: uppercase; }
+.call-popup-name { font-size: 17px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.call-popup-status { font-size: 12px; opacity: .86; }
+.call-popup-close { width: 30px; height: 30px; border-radius: 9px; background: rgba(255,255,255,.14); color: #fff; font-size: 14px; flex: 0 0 30px; }
+@keyframes callPopupIn { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes callRing { 0% { transform: scale(.82); opacity: .7; } 100% { transform: scale(1.35); opacity: 0; } }
