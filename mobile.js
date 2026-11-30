@@ -6,7 +6,7 @@
   'use strict';
 
   /* ---------------- 常量 ---------------- */
-  var APP_VERSION = '2.96';
+  var APP_VERSION = '2.97';
   var DB_KEY = 'organizer_local_v2';
   var PREF_KEY = 'organizer_pref_v2';
   var HISTORY_KEY = 'organizer_search_history_v2';
@@ -28,6 +28,12 @@
   var DEFAULT_MAP_POINT = { lat: 39.9087, lng: 116.3975 };
 
   var APP_VERSION_CHANGELOG = [
+    { version: '2.97', date: '2026-11-30', title: '中文界面语言统一', items: [
+      '中文模式下英文唤醒词显示为对应中文，英文模式仍显示英文说法',
+      '语音识别错误码改为中文说明，不再直接显示 service-not-allowed 等英文代码',
+      '语音搜索与呼唤失败的提示统一使用中文本地化文案',
+      '版本号更新到 2.97'
+    ] },
     { version: '2.96', date: '2026-11-30', title: '真实 AI 识别与呼叫手机增强', items: [
       'AI 识别物品名称改为浏览器端图像识别模型，可识别照片中的常见物品，失败时回退文件名识别',
       '声音页新增呼叫手机按钮，点击或说“手机在哪里”即大声回应并显示呼叫弹窗',
@@ -506,6 +512,12 @@
   ];
 
   var CHANGELOG_EN = {
+    '2.97': { title: 'Chinese interface consistency', items: [
+      'English wake words now display their Chinese equivalents in Chinese mode while staying English in English mode',
+      'Speech recognition error codes are shown as Chinese descriptions instead of raw codes such as service-not-allowed',
+      'Voice search and calling failures use consistent localized messages',
+      'Version updated to 2.97'
+    ] },
     '2.96': { title: 'Real AI recognition and call-my-phone upgrade', items: [
       'AI item recognition now uses an in-browser image model for common objects in photos, with filename matching as fallback',
       'Sound page adds a Call my phone button; tapping it or asking "Where is my phone?" replies out loud with a calling popup',
@@ -1538,6 +1550,10 @@
     '语音识别需要联网，请检查网络': 'Speech recognition needs internet; check your connection',
     '未识别到内容，请再试一次': 'Nothing recognized, please try again',
     '无法启动麦克风，请检查权限': 'Could not start the microphone; check permissions',
+    '语音识别已取消': 'Speech recognition cancelled', '没有找到麦克风，请检查设备': 'No microphone found; check your device',
+    '语音识别语法错误': 'Speech recognition grammar error', '不支持该识别语言': 'This recognition language is not supported',
+    '浏览器拒绝了麦克风权限，请在网站设置中允许麦克风': 'Microphone access was denied; allow it in site settings',
+    '语音识别繁忙，请稍后再试': 'Speech recognition is busy; try again later', '语音识别失败，请重试': 'Recognition failed; please try again',
     '请先输入要新建的内容': 'Type the new preset first', '请输入新内容': 'Enter new text', '已新建并保存': 'Created and saved',
     '音色已保存': 'Voice tone saved', '识别语言已保存': 'Recognition language saved', '声音设置已保存': 'Sound settings saved',
     '请先刷新设备位置': 'Refresh the device location first', '请先绑定并刷新物品位置': 'Bind and refresh the item location first',
@@ -1741,6 +1757,22 @@
       if (k.length > 1) value = value.split(k).join(dict[k]);
     });
     return value;
+  }
+  var SPEECH_ERROR_CN = {
+    'aborted': '语音识别已取消',
+    'audio-capture': '没有找到麦克风，请检查设备',
+    'bad-grammar': '语音识别语法错误',
+    'language-not-supported': '不支持该识别语言',
+    'network': '语音识别需要联网，请检查网络',
+    'no-speech': '没有听到声音，请靠近麦克风再试',
+    'not-allowed': '请允许浏览器使用麦克风权限',
+    'service-not-allowed': '浏览器拒绝了麦克风权限，请在网站设置中允许麦克风',
+    'busy': '语音识别繁忙，请稍后再试',
+    'unknown': '未知错误'
+  };
+  function speechErrorText(code) {
+    var c = String(code || 'unknown');
+    return tr(SPEECH_ERROR_CN[c] || c);
   }
   function applyI18n(root) {
     var lang = currentLang();
@@ -4056,7 +4088,7 @@
       if (text) callItemByName(text);
       else setSoundStatus('没有听清，请再说一次');
     };
-    recognition.onerror = function (e) { setSoundStatus('语音识别失败：' + (e.error || '未知错误')); };
+    recognition.onerror = function (e) { setSoundStatus('语音识别失败：' + speechErrorText(e.error)); };
     recognition.onend = function () {
       var el = $('#sound-status');
       if (el && el.textContent.indexOf('正在聆听') === 0) setSoundStatus('已结束聆听');
@@ -4077,10 +4109,28 @@
     var field = soundField(state.soundSettingKey);
     if (field) saveSoundOption(field, v);
   }
+  var WAKE_WORD_CN = {
+    'Xunji': '寻迹', 'Hey Xunji': '喂寻迹', 'Hello Xunji': '你好寻迹',
+    'Little Xun': '小寻', 'Xiao Xun': '小寻',
+    'Lazy Sheep': '懒羊羊', 'Huahua': '花花', 'Lele': '乐乐'
+  };
+  function displayWakeWord(value) {
+    var v = String(value == null ? '' : value);
+    if (currentLang() !== 'en' && WAKE_WORD_CN[v]) return tr(WAKE_WORD_CN[v]);
+    return tr(v);
+  }
+  function displaySoundValue(key, value) {
+    var k = key == null ? state.soundSettingKey : key;
+    return k === 'wake' ? displayWakeWord(value) : tr(value);
+  }
+  function soundRawValue(key, name) {
+    var field = soundField(key == null ? state.soundSettingKey : key);
+    return field ? String(soundScopedValue(field, DEFAULT_PREF[field], name) || '') : '';
+  }
   function soundSettingValue(key, name) {
     var field = soundField(key == null ? state.soundSettingKey : key);
     if (!field) return '';
-    return tr(String(soundScopedValue(field, DEFAULT_PREF[field], name) || ''));
+    return displaySoundValue(key, String(soundScopedValue(field, DEFAULT_PREF[field], name) || ''));
   }
   function soundSettingList(key, name) {
     var field = soundListField(key == null ? state.soundSettingKey : key);
@@ -4111,8 +4161,8 @@
     } else {
       var presets = soundSettingList(key);
       var chips = presets.length ? '<div class="sound-preset-title">' + tr((key === 'wake' ? '常用唤醒词' : '常用回复')) + '</div><div class="sound-chips">' + presets.map(function (v) {
-        var active = v === soundSettingValue() ? ' active' : '';
-        return '<button class="sound-chip' + active + '" data-action="sound-preset" data-value="' + escapeHTML(v) + '">' + escapeHTML(tr(v)) + '</button>';
+        var active = v === soundRawValue(key) ? ' active' : '';
+        return '<button class="sound-chip' + active + '" data-action="sound-preset" data-value="' + escapeHTML(v) + '">' + escapeHTML(displaySoundValue(key, v)) + '</button>';
       }).join('') + '</div>' : '';
       editor = '<input class="form-input" id="sound-setting-value" value="' + escapeHTML(soundSettingValue()) + '">' + chips;
     }
@@ -4154,8 +4204,8 @@
       var presets = soundSettingList(key);
       var canAddPreset = !!soundListField(key);
       var chipList = presets.map(function (v) {
-        var active = v === soundSettingValue() ? ' active' : '';
-        return '<button class="sound-chip' + active + '" data-action="sound-preset" data-value="' + escapeHTML(v) + '">' + escapeHTML(tr(v)) + '</button>';
+        var active = v === soundRawValue(key) ? ' active' : '';
+        return '<button class="sound-chip' + active + '" data-action="sound-preset" data-value="' + escapeHTML(v) + '">' + escapeHTML(displaySoundValue(key, v)) + '</button>';
       }).join('');
       var chips = canAddPreset
         ? '<div class="sound-preset-title">' + tr(key === 'wake' ? '常用唤醒词' : '常用回复') + '</div>' +
@@ -5078,11 +5128,7 @@
     recognition.onerror = function (e) {
       state.recognizing = false;
       render();
-      var err = e && e.error;
-      if (err === 'not-allowed' || err === 'service-not-allowed') toast('请允许浏览器使用麦克风权限');
-      else if (err === 'no-speech') toast('没有听到声音，请靠近麦克风再试');
-      else if (err === 'network') toast('语音识别需要联网，请检查网络');
-      else toast('语音识别失败，请重试');
+      toast(speechErrorText(e && e.error));
     };
     recognition.onend = function () {
       state.recognizing = false;
