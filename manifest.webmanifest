@@ -1,13 +1,13 @@
 {
   "name": "寻迹 · 收纳保质期记录",
   "short_name": "寻迹",
-  "description": "黑白极简的单机收纳保质期记录",
+  "description": "物品定位与声音呼唤助手",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#fffdf5",
+  "theme_color": "#fffdf5",
   "lang": "zh-CN",
   "icons": [
     {

@@ -6,7 +6,7 @@
   'use strict';
 
   /* ---------------- 常量 ---------------- */
-  var APP_VERSION = '2.91';
+  var APP_VERSION = '2.92';
   var DB_KEY = 'organizer_local_v2';
   var PREF_KEY = 'organizer_pref_v2';
   var HISTORY_KEY = 'organizer_search_history_v2';
@@ -28,6 +28,12 @@
   var DEFAULT_MAP_POINT = { lat: 39.9087, lng: 116.3975 };
 
   var APP_VERSION_CHANGELOG = [
+    { version: '2.92', date: '2026-11-30', title: '图标与配色更新', items: [
+      '“选择地图”移除百度地图，只保留高德地图与腾讯地图',
+      '应用图标、PWA 图标与登录页 Logo 改为新的定位麦克风图案',
+      '整体配色改为奶油底色、暖棕文字与青绿 / 紫色点缀，适配新图标',
+      '本地版本更新到 2.92（暂未上传）'
+    ] },
     { version: '2.91', date: '2026-11-30', title: '账号输入调整', items: [
       '删除登录注册页所有人都会看到的演示账号提示',
       '账号输入改为手机号或邮箱，并增加格式校验',
@@ -775,7 +781,7 @@
       '物品定位与声音呼唤助手': '物品定位與聲音呼喚助手', '跳过': '跳過', '两次密码不一致': '兩次密碼不一致', '注册成功': '註冊成功', '登录成功': '登入成功',
       '欢迎使用寻迹': '歡迎使用尋跡', '底部只有设备 / 声音 / 设置三个入口。先停在设备页，学会看定位。': '底部只有設備 / 聲音 / 設定三個入口。先停在設備頁，學會看定位。',
       '地图与双定位': '地圖與雙定位', '进入设备页就显示地图。手机气泡是您的 GPS 位置，小猫气泡是设备位置；距离不为 0 米时按各自坐标显示，距离 0 米时部分重叠。': '進入設備頁就顯示地圖。手機氣泡是您的 GPS 位置，小貓氣泡是設備位置；距離不為 0 公尺時按各自座標顯示，距離 0 公尺時部分重疊。',
-      '地图与卫星': '地圖與衛星', '右上角切换地图 / 卫星底图；点“选择地图”可切换高德、百度或腾讯地图。': '右上角切換地圖 / 衛星底圖；點「選擇地圖」可切換高德、百度或騰訊地圖。',
+      '地图与卫星': '地圖與衛星', '右上角切换地图 / 卫星底图；点“选择地图”可切换高德或腾讯地图。': '右上角切換地圖 / 衛星底圖；點「選擇地圖」可切換高德或騰訊地圖。',
       '刷新与导航': '重新整理與導航', '刷新位置会更新手机 GPS；物品导航会按当前地图打开到设备位置。': '重新整理位置會更新手機 GPS；物品導航會按目前地圖開啟到設備位置。',
       '设备面板': '設備面板', '从底部设备上拉，可绑定或修改绑定，查看电量、在线状态和定位时间。': '從底部設備上拉，可綁定或修改綁定，查看電量、上線狀態和定位時間。',
       '声音 · 呼唤物品': '聲音 · 呼喚物品', '输入物品名并保存，再用点击呼唤或语音呼唤让它发声；也可以直接问“手机在哪里”。': '輸入物品名稱並儲存，再用點擊呼喚或語音呼喚讓它發聲；也可以直接問「手機在哪裡」。',
@@ -929,7 +935,7 @@
       '物品定位与声音呼唤助手': 'Item locator and voice caller', '跳过': 'Skip', '两次密码不一致': 'Passwords do not match', '注册成功': 'Account created', '登录成功': 'Signed in',
       '欢迎使用寻迹': 'Welcome to Xunji', '底部只有设备 / 声音 / 设置三个入口。先停在设备页，学会看定位。': 'There are only three tabs: Devices, Sound and Settings. Stay on Devices first to learn the map.',
       '地图与双定位': 'Map and two locations', '进入设备页就显示地图。手机气泡是您的 GPS 位置，小猫气泡是设备位置；距离不为 0 米时按各自坐标显示，距离 0 米时部分重叠。': 'The map opens immediately. The phone bubble is your GPS location and the cat bubble is the device. At non-zero distance each marker stays at its own coordinates; at 0 m they partly overlap.',
-      '地图与卫星': 'Map and satellite', '右上角切换地图 / 卫星底图；点“选择地图”可切换高德、百度或腾讯地图。': 'Use the top-right switch for Map / Satellite. Tap Map options to choose Amap, Baidu or Tencent.',
+      '地图与卫星': 'Map and satellite', '右上角切换地图 / 卫星底图；点“选择地图”可切换高德或腾讯地图。': 'Use the top-right switch for Map / Satellite. Tap Map options to choose Amap or Tencent.',
       '刷新与导航': 'Refresh and navigate', '刷新位置会更新手机 GPS；物品导航会按当前地图打开到设备位置。': 'Refresh updates your phone GPS; Item navigation opens the current map to the device.',
       '设备面板': 'Device panel', '从底部设备上拉，可绑定或修改绑定，查看电量、在线状态和定位时间。': 'Pull up the bottom device panel to bind or edit a device, check battery, online status and location time.',
       '声音 · 呼唤物品': 'Sound · Call an item', '输入物品名并保存，再用点击呼唤或语音呼唤让它发声；也可以直接问“手机在哪里”。': 'Save an item name, then tap Call or use Voice call to make it sound. You can also ask "Where is my phone?".',
@@ -1032,7 +1038,8 @@
     mapProvider: (function () {
       try {
         var v = localStorage.getItem(MAP_PROVIDER_KEY);
-        if (['amap', 'baidu', 'qq'].indexOf(v) >= 0) return v;
+        if (v === 'baidu') { localStorage.setItem(MAP_PROVIDER_KEY, 'amap'); return 'amap'; }
+        if (v === 'amap' || v === 'qq') return v;
         localStorage.setItem(MAP_PROVIDER_KEY, 'amap');
         return 'amap';
       } catch (e) { return 'amap'; }
@@ -1875,7 +1882,7 @@
     return [
       { view: 'link', target: '.bottom-nav [data-view="link"]', title: '欢迎使用寻迹', body: '底部只有设备 / 声音 / 设置三个入口。先停在设备页，学会看定位。' },
       { view: 'link', target: '.link-map-full', title: '地图与双定位', body: '进入设备页就显示地图。手机气泡是您的 GPS 位置，小猫气泡是设备位置；距离不为 0 米时按各自坐标显示，距离 0 米时部分重叠。' },
-      { view: 'link', target: '.map-layer-switch', title: '地图与卫星', body: '右上角切换地图 / 卫星底图；点“选择地图”可切换高德、百度或腾讯地图。' },
+      { view: 'link', target: '.map-layer-switch', title: '地图与卫星', body: '右上角切换地图 / 卫星底图；点“选择地图”可切换高德或腾讯地图。' },
       { view: 'link', target: '.map-actions', title: '刷新与导航', body: '刷新位置会更新手机 GPS；物品导航会按当前地图打开到设备位置。' },
       { view: 'link', target: '.device-drawer-handle', title: '设备面板', body: '从底部设备上拉，可绑定或修改绑定，查看电量、在线状态和定位时间。' },
       { view: 'sound', target: '.sound-page .sound-card', title: '呼唤物品', body: '输入物品名并保存，再用点击呼唤或语音呼唤让它发声；也可以直接问“手机在哪里”。' },
@@ -2052,7 +2059,7 @@
   function authHTML() {
     var reg = state.authMode === 'register';
     return '<div class="page auth-page">' +
-      '<div class="auth-brand"><div class="auth-logo">寻</div><h1>' + tr('寻迹') + '</h1><p>' + tr('物品定位与声音呼唤助手') + '</p></div>' +
+      '<div class="auth-brand"><div class="auth-logo" role="img" aria-label="' + tr('寻迹') + '"></div><h1>' + tr('寻迹') + '</h1><p>' + tr('物品定位与声音呼唤助手') + '</p></div>' +
       '<div class="auth-card">' +
         '<div class="auth-tabs">' +
           '<button class="' + (reg ? '' : 'active') + '" data-action="auth-mode" data-mode="login">' + tr('登录') + '</button>' +
@@ -3831,8 +3838,7 @@
           '" data-action="set-map-provider" data-map="' + kind + '">' + mapProviderLabel(kind) + '</button>';
       }
       return sheetShell(tr('选择地图'),
-        '<div class="map-choose-grid">' + mapOption('amap') + mapOption('qq') +
-        mapOption('baidu') + '</div>');
+        '<div class="map-choose-grid">' + mapOption('amap') + mapOption('qq') + '</div>');
     }
     if (o.type === 'itemNav') {
       var navName = (state.deviceBind && state.deviceBind.itemName) || '物品';
