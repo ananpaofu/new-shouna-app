@@ -6,7 +6,7 @@
   'use strict';
 
   /* ---------------- 常量 ---------------- */
-  var APP_VERSION = '2.88';
+  var APP_VERSION = '2.89';
   var DB_KEY = 'organizer_local_v2';
   var PREF_KEY = 'organizer_pref_v2';
   var HISTORY_KEY = 'organizer_search_history_v2';
@@ -26,6 +26,12 @@
   var DEFAULT_MAP_POINT = { lat: 39.9087, lng: 116.3975 };
 
   var APP_VERSION_CHANGELOG = [
+    { version: '2.89', date: '2026-11-30', title: '双定位坐标与使用指南更新', items: [
+      '修正设备标记被放到手机坐标的问题，手机与设备现在分别使用各自 GPS 坐标',
+      '距离不为 0 米时两个标记独立显示，距离 0 米时才部分重叠',
+      '按当前三栏版本重新生成使用指南，并补充中英文说明',
+      '修正百度地图瓦片检测，失败时提供详细 Referer 指引和手动备用地图'
+    ] },
     { version: '2.88', date: '2026-11-30', title: '英文界面地图按钮翻译', items: [
       '英文界面右上角的“地图 / 卫星”切换改为 Map / Satellite',
       '版本号更新到 2.88'
@@ -682,7 +688,7 @@
       '例如：我在这里，{物品}，请来找我': '例如：我在這裡，{物品}，請來找我', '用 {物品} 代表呼唤的物品名称': '用 {物品} 代表呼喚的物品名稱',
       '物品绑定': '物品綁定', '绑定后显示物品实时位置和距离': '綁定後顯示物品即時位置和距離', '绑定设备后显示实时位置': '綁定設備後顯示即時位置',
       '登录验证与密码保护': '登入驗證與密碼保護', '修改密码': '修改密碼', '更新登录密码': '更新登入密碼',
-      '使用指南': '使用指南', '操作步骤与颜色说明': '操作步驟與顏色說明', '版本与更新': '版本與更新',
+      '使用指南': '使用指南', '按当前版本整理': '依目前版本整理', '操作步骤与颜色说明': '操作步驟與顏色說明', '版本与更新': '版本與更新',
       '查看历史更新内容': '查看歷史更新內容', '注册于': '註冊於', '已收纳': '已收納', '件物品': '件物品',
       '退出登录': '登出', '新手教程': '新手教學', '隐藏注册页': '隱註冊頁', '原密码': '原密碼',
       '新密码': '新密碼', '确认密码': '確認密碼', '下一步': '下一步', '开始使用': '開始使用',
@@ -751,7 +757,11 @@
       '我的 · 个性化设置': '我的 · 個人化設定', '修改昵称头像、字体颜色语言，单独开启老年模式，设置提醒时间与通知时间。': '修改暱稱頭像、字體顏色語言，單獨開啟老年模式，設定提醒時間與通知時間。',
       '侧栏 · 分类与状态': '側欄 · 分類與狀態', '左滑或点菜单打开侧栏，可按状态良好、临期、过期、已开封、库存和回收站筛选。': '左滑或點選選單開啟側欄，可依状态良好、臨期、過期、已開封、庫存和回收站篩選。',
       '成就 · 等级与装扮': '成就 · 等級與裝扮', '等级横向一排展示，解锁卡面、头像框和动物头像框后点按即可更换。': '等級橫向一排展示，解鎖卡面、頭像框和動物頭像框後點按即可更換。',
-      '设置 · 偏好与语言': '設定 · 偏好與語言', '显示偏好里可切换列表样式、日期格式和语言；所有本机设置都会自动保存。': '顯示偏好可切換列表樣式、日期格式與語言；所有本機設定都會自動儲存。',
+      '设备 · 双定位地图': '設備 · 雙定位地圖', '打开设备页即可看到地图：手机标记是您的 GPS 位置，小猫标记是设备位置。距离不为 0 米时按各自坐标显示，距离 0 米时两个标记部分重叠。': '打開設備頁即可看到地圖：手機標記是您的 GPS 位置，小貓標記是設備位置。距離不為 0 公尺時按各自座標顯示，距離 0 公尺時兩個標記部分重疊。',
+      '设备 · 绑定与状态': '設備 · 綁定與狀態', '从底部设备上拉面板可绑定或修改绑定，查看电量、在线状态和定位时间；右上角可切换高德 / 百度 / 腾讯地图。': '從底部設備上拉面板可綁定或修改綁定，查看電量、上線狀態和定位時間；右上角可切換高德 / 百度 / 騰訊地圖。',
+      '声音 · 呼唤物品': '聲音 · 呼喚物品', '保存物品名称后，用“点击呼唤”或“语音呼唤”让它发声；也可以直接说“手机在哪里”。': '儲存物品名稱後，用「點擊呼喚」或「語音呼喚」讓它發聲；也可以直接說「手機在哪裡」。',
+      '声音 · 逐项自定义': '聲音 · 逐項自訂', '每个已保存物品都可单独设置唤醒词、回复、音色、欢迎语音、退出语音、识别语言和常用词。': '每個已儲存物品都可單獨設定喚醒詞、回覆、音色、歡迎語音、退出語音、辨識語言和常用詞。',
+      '设置 · 偏好与语言': '設定 · 偏好與語言', '在设置里调整字体、颜色、语言与通知中心；语言切换后按钮文字也会同步显示英文。': '在設定裡調整字體、顏色、語言與通知中心；語言切換後按鈕文字也會同步顯示英文。',
       '准备就绪，开始记录吧': '準備就緒，開始記錄吧',
       'App 呼叫标签，标签发声发光，按信号强弱找到物品。': 'App 呼叫標籤，標籤發聲發光，依訊號強弱找到物品。',
       '物品离开设定区域时自动提醒，防止遗忘或丢失。': '物品離開設定區域時自動提醒，防止遺忘或遺失。',
@@ -821,7 +831,7 @@
       '例如：我在这里，{物品}，请来找我': 'e.g. I am here, {item}, come find me', '用 {物品} 代表呼唤的物品名称': 'Use {item} for the called item name',
       '物品绑定': 'Bind item', '绑定后显示物品实时位置和距离': 'Bind a device to show live location and distance', '绑定设备后显示实时位置': 'Live location appears after binding',
       '登录验证与密码保护': 'Sign-in and password protection', '修改密码': 'Change password', '更新登录密码': 'Update password',
-      '使用指南': 'Guide', '操作步骤与颜色说明': 'Steps and colors', '版本与更新': 'Version and updates',
+      '使用指南': 'Guide', '按当前版本整理': 'Updated for current version', '操作步骤与颜色说明': 'Steps and colors', '版本与更新': 'Version and updates',
       '查看历史更新内容': 'View changelog', '注册于': 'Joined', '已收纳': 'Stored', '件物品': 'items',
       '退出登录': 'Sign out', '新手教程': 'Tutorial', '隐藏注册页': 'Hidden signup', '原密码': 'Old password',
       '新密码': 'New password', '确认密码': 'Confirm password', '下一步': 'Next', '开始使用': 'Get started',
@@ -894,7 +904,11 @@
       '我的 · 个性化设置': 'Me · Personalize', '修改昵称头像、字体颜色语言，单独开启老年模式，设置提醒时间与通知时间。': 'Edit profile, fonts, theme and language; enable elder mode separately and set reminder times.',
       '侧栏 · 分类与状态': 'Sidebar · Categories', '左滑或点菜单打开侧栏，可按状态良好、临期、过期、已开封、库存和回收站筛选。': 'Open the sidebar to filter by good, expiring, expired, opened, stock and trash.',
       '成就 · 等级与装扮': 'Achievements · Levels', '等级横向一排展示，解锁卡面、头像框和动物头像框后点按即可更换。': 'Levels appear in one row; unlock and tap card skins, avatar frames and animal frames.',
-      '设置 · 偏好与语言': 'Settings · Preferences', '显示偏好里可切换列表样式、日期格式和语言；所有本机设置都会自动保存。': 'Change list style, date format and language in Preferences; all settings save locally.',
+      '设备 · 双定位地图': 'Devices · Live map', '打开设备页即可看到地图：手机标记是您的 GPS 位置，小猫标记是设备位置。距离不为 0 米时按各自坐标显示，距离 0 米时两个标记部分重叠。': 'The map opens immediately. The phone marker is your GPS location and the cat marker is the device. When the distance is not 0 m each marker stays at its own coordinates; at 0 m they partly overlap.',
+      '设备 · 绑定与状态': 'Devices · Binding and status', '从底部设备上拉面板可绑定或修改绑定，查看电量、在线状态和定位时间；右上角可切换高德 / 百度 / 腾讯地图。': 'Pull up the bottom device panel to bind or edit a device, check battery, online status and location time; switch between Amap / Baidu / Tencent Maps from the top right.',
+      '声音 · 呼唤物品': 'Sound · Call an item', '保存物品名称后，用“点击呼唤”或“语音呼唤”让它发声；也可以直接说“手机在哪里”。': 'Save an item name, then tap Call or use Voice call to make it sound. You can also ask "Where is my phone?".',
+      '声音 · 逐项自定义': 'Sound · Per-item settings', '每个已保存物品都可单独设置唤醒词、回复、音色、欢迎语音、退出语音、识别语言和常用词。': 'Each saved item has its own wake word, reply, voice tone, welcome voice, exit voice, recognition language and common presets.',
+      '设置 · 偏好与语言': 'Settings · Preferences and language', '在设置里调整字体、颜色、语言与通知中心；语言切换后按钮文字也会同步显示英文。': 'Adjust font, theme, language and notification center in Settings. Button labels switch to English when you change the language.',
       '准备就绪，开始记录吧': 'All set. Start organizing!',
       '我': 'Me', ' 件': ' pcs', '件 ›': 'pc ›',
       '年-月-日': 'YYYY-MM-DD', '日/月/年': 'DD/MM/YYYY',
@@ -1805,7 +1819,7 @@
         optionRow('go-notifications', '📬', '通知中心', '查看过期与系统消息') +
         toggle('security', '🛡️', '账号安全', '登录验证与密码保护') +
         optionRow('go-password', '🔒', '修改密码', '更新登录密码') +
-        optionRow('go-tutorial', '📖', '使用指南', '操作步骤与颜色说明')) +
+        optionRow('go-tutorial', '📖', '使用指南', '按当前版本整理')) +
       '<div class="me-card me-version" data-action="show-version"><span class="me-icon">📄</span><div class="me-row-main"><div class="me-row-title">版本与更新</div><div class="me-row-sub">查看历史更新内容</div></div><span class="me-badge">v' + APP_VERSION + '</span><span class="me-arrow">›</span></div>' +
       '<div class="me-foot">注册于 2026-11-19 · 已收纳 ' + count + ' 件物品</div>' +
       '<button class="me-logout" data-action="logout-hint">退出登录</button>' +
@@ -1816,14 +1830,11 @@
   /* ---------------- 新手教程 ---------------- */
   function tutorialSteps() {
     return [
-      { key: 'home', title: '首页 · 找到全部物品', body: '在首页搜索框输入关键词，右侧排序按钮可切换排序，一键收起可压缩卡片高度。' },
-      { key: 'search', title: '搜索 · 语音输入', body: '点击搜索框后点按麦克风，说出物品名称即可自动填入搜索框。' },
-      { key: 'add', title: '新增 · 建立物品档案', body: '点底部绿色加号，填写名称、分类、数量、日期，拍照可选，右上角保存。' },
-      { key: 'link', title: '联动 · 地图与设备', body: '查看实时位置，展开地图，或用高德地图打开；设备图标可换成喜欢的小动物。' },
-      { key: 'me', title: '我的 · 个性化设置', body: '修改昵称头像、字体颜色语言，单独开启老年模式，设置提醒时间与通知时间。' },
-      { key: 'sidebar', title: '侧栏 · 分类与状态', body: '左滑或点菜单打开侧栏，可按状态良好、临期、过期、已开封、库存和回收站筛选。' },
-      { key: 'achievement', title: '成就 · 等级与装扮', body: '等级横向一排展示，解锁卡面、头像框和动物头像框后点按即可更换。' },
-      { key: 'prefs', title: '设置 · 偏好与语言', body: '显示偏好里可切换列表样式、日期格式和语言；所有本机设置都会自动保存。' }
+      { key: 'device', title: '设备 · 双定位地图', body: '打开设备页即可看到地图：手机标记是您的 GPS 位置，小猫标记是设备位置。距离不为 0 米时按各自坐标显示，距离 0 米时两个标记部分重叠。' },
+      { key: 'deviceBind', title: '设备 · 绑定与状态', body: '从底部设备上拉面板可绑定或修改绑定，查看电量、在线状态和定位时间；右上角可切换高德 / 百度 / 腾讯地图。' },
+      { key: 'sound', title: '声音 · 呼唤物品', body: '保存物品名称后，用“点击呼唤”或“语音呼唤”让它发声；也可以直接说“手机在哪里”。' },
+      { key: 'soundCustom', title: '声音 · 逐项自定义', body: '每个已保存物品都可单独设置唤醒词、回复、音色、欢迎语音、退出语音、识别语言和常用词。' },
+      { key: 'settings', title: '设置 · 偏好与语言', body: '在设置里调整字体、颜色、语言与通知中心；语言切换后按钮文字也会同步显示英文。' }
     ];
   }
   function guideArt(key) {
@@ -1837,7 +1848,12 @@
       me: frame + '<circle cx="80" cy="22" r="8" class="g-accent"/><path d="M58 40h44M58 52h44M58 64h44M58 76h44" class="g-line"/><rect x="94" y="70" width="10" height="6" rx="3" class="g-accent"/>' + nav,
       sidebar: frame + '<path d="M46 10h32v94H46z" class="g-soft"/><path d="M54 24h20M54 38h20M54 52h20M54 66h20M54 80h20" class="g-line"/><rect x="56" y="46" width="16" height="8" rx="3" class="g-accent"/><path d="M84 28h26M84 42h20M84 56h26" class="g-line"/>' + nav,
       achievement: frame + '<circle cx="62" cy="26" r="6" class="g-accent"/><circle cx="80" cy="26" r="6" class="g-accent"/><circle cx="98" cy="26" r="6" class="g-accent"/><path d="M54 40h52" class="g-line"/><rect x="56" y="52" width="17" height="17" rx="4" class="g-soft"/><rect x="76" y="52" width="17" height="17" rx="4" class="g-accent"/><rect x="96" y="52" width="12" height="17" rx="4" class="g-soft"/>' + nav,
-      prefs: frame + '<path d="M58 22h44M58 36h44M58 50h44M58 64h44" class="g-line"/><circle cx="90" cy="22" r="4" class="g-accent"/><circle cx="72" cy="36" r="4" class="g-accent"/><circle cx="96" cy="50" r="4" class="g-accent"/><rect x="86" y="61" width="12" height="6" rx="3" class="g-accent"/>' + nav
+      prefs: frame + '<path d="M58 22h44M58 36h44M58 50h44M58 64h44" class="g-line"/><circle cx="90" cy="22" r="4" class="g-accent"/><circle cx="72" cy="36" r="4" class="g-accent"/><circle cx="96" cy="50" r="4" class="g-accent"/><rect x="86" y="61" width="12" height="6" rx="3" class="g-accent"/>' + nav,
+      device: frame + '<path d="M55 18h50v42H55z" class="g-soft"/><circle cx="68" cy="34" r="5" class="g-accent"/><circle cx="92" cy="46" r="5" class="g-accent"/><path d="M70 37 90 44" class="g-line"/><path d="M58 70h44M58 80h30" class="g-line"/>' + nav,
+      deviceBind: frame + '<path d="M58 18h44v28H58z" class="g-soft"/><circle cx="80" cy="32" r="7" class="g-accent"/><rect x="54" y="54" width="52" height="34" rx="8" class="g-soft"/><path d="M60 66h40M60 76h26" class="g-line"/><circle cx="94" cy="78" r="5" class="g-accent"/>' + nav,
+      sound: frame + '<rect x="58" y="18" width="44" height="46" rx="10" class="g-soft"/><circle cx="80" cy="41" r="10" class="g-accent"/><path d="M63 74h34M63 84h24" class="g-line"/><path d="M72 96h16" class="g-accent"/>' + nav,
+      soundCustom: frame + '<path d="M58 20h44v14H58z" class="g-soft"/><path d="M58 42h44v12H58z" class="g-soft"/><path d="M58 64h44v12H58z" class="g-soft"/><circle cx="94" cy="48" r="4" class="g-accent"/><circle cx="94" cy="70" r="4" class="g-accent"/>' + nav,
+      settings: frame + '<circle cx="80" cy="28" r="9" class="g-accent"/><path d="M58 50h44M58 62h44M58 74h44" class="g-line"/><circle cx="94" cy="62" r="4" class="g-accent"/><rect x="86" y="70" width="16" height="8" rx="4" class="g-accent"/>' + nav
     };
     return '<svg class="guide-svg" viewBox="0 0 160 120" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + (art[key] || art.home) + '</svg>';
   }
@@ -2519,8 +2535,11 @@
       var holder = state.leaflet[key];
       var f = state.locatorFix;
       var hasFix = !!(f && f.lat && f.lng);
-      var base = mapBasePoint(hasFix, f);
-      var p = baiduJSCoords(base.lat, base.lng);
+      var centerBase = mapCenterPoint(hasFix, f);
+      var cp = baiduJSCoords(centerBase.lat, centerBase.lng);
+      var centerPoint = new BMap.Point(cp.lng, cp.lat);
+      var deviceBase = deviceMapPoint(hasFix, f);
+      var p = baiduJSCoords(deviceBase.lat, deviceBase.lng);
       var point = new BMap.Point(p.lng, p.lat);
       var coordKey = hasFix ? (p.lat + ',' + p.lng) : 'default';
       var up = userBaiduPoint();
@@ -2530,10 +2549,14 @@
         holder.map = new BMap.Map(el, { enableMapClick: false });
         holder.provider = 'baidu';
         holder.fallback = false;
+        holder.tilesLoaded = false;
+        try {
+          holder.map.addEventListener('tilesloaded', function () { holder.tilesLoaded = true; });
+        } catch (e) {}
         holder.tile = null;
         holder.satelliteLayer = null;
         holder.roadLayer = null;
-        holder.map.centerAndZoom(point, key === 'small' ? 17 : 16);
+        holder.map.centerAndZoom(centerPoint, key === 'small' ? 17 : 16);
         holder.map.enableScrollWheelZoom(true);
         if (hasFix) {
           holder.marker = baiduHTMLMarker(point, itemHTML, 1000);
@@ -2548,17 +2571,12 @@
         setTimeout(function () {
           if (holder.map && holder.provider === 'baidu') {
             if (holder.map.checkResize) holder.map.checkResize();
-            holder.map.centerAndZoom(new BMap.Point(p.lng, p.lat), key === 'small' ? 17 : 16);
+            holder.map.centerAndZoom(centerPoint, key === 'small' ? 17 : 16);
           }
         }, 350);
         setTimeout(function () {
           if (!holder.map || holder.provider !== 'baidu') return;
-          var imgs = el.querySelectorAll('img');
-          var loaded = false;
-          for (var i = 0; i < imgs.length; i++) {
-            if (imgs[i].complete && imgs[i].naturalWidth > 50 && imgs[i].naturalHeight > 50) { loaded = true; break; }
-          }
-          if (!loaded) {
+          if (!baiduTilesReady(el, holder)) {
             state.baiduFailed = true;
             holder.map = null;
             holder.marker = null;
@@ -2594,7 +2612,7 @@
         }
         if (holder.coordKey !== coordKey) {
           holder.coordKey = coordKey;
-          holder.map.panTo(point);
+          holder.map.panTo(centerPoint);
         }
       }
     } catch (e) {
@@ -2656,8 +2674,11 @@
       var holder = state.leaflet[key];
       var f = state.locatorFix;
       var hasFix = !!(f && f.lat && f.lng);
-      var base = mapBasePoint(hasFix, f);
-      var p = mapCoords(base.lat, base.lng, 'qq');
+      var centerBase = mapCenterPoint(hasFix, f);
+      var cp = mapCoords(centerBase.lat, centerBase.lng, 'qq');
+      var centerPoint = new TMap.LatLng(cp.lat, cp.lng);
+      var deviceBase = deviceMapPoint(hasFix, f);
+      var p = mapCoords(deviceBase.lat, deviceBase.lng, 'qq');
       var point = new TMap.LatLng(p.lat, p.lng);
       var coordKey = hasFix ? (p.lat + ',' + p.lng) : 'default';
       var upRaw = state.myPos && state.myPos.lat && state.myPos.lng ? state.myPos : null;
@@ -2666,7 +2687,7 @@
       var phoneHTML = mapPhoneMarkerHTML();
       if (!holder.map || holder.provider !== 'tencent') {
         holder.map = new TMap.Map(el, {
-          center: point,
+          center: centerPoint,
           zoom: key === 'small' ? 17 : 16,
           pitch: 0,
           rotation: 0,
@@ -2716,7 +2737,7 @@
         }
         if (holder.coordKey !== coordKey) {
           holder.coordKey = coordKey;
-          if (holder.map.setCenter) holder.map.setCenter(point);
+          if (holder.map.setCenter) holder.map.setCenter(centerPoint);
         }
       }
     } catch (e) {
@@ -2734,8 +2755,10 @@
     var holder = state.leaflet[key];
     var f = state.locatorFix;
     var hasFix = !!(f && f.lat && f.lng);
-    var base = mapBasePoint(hasFix, f);
-    var p = mapCoords(base.lat, base.lng, 'amap');
+    var centerBase = mapCenterPoint(hasFix, f);
+    var cp = mapCoords(centerBase.lat, centerBase.lng, 'amap');
+    var deviceBase = deviceMapPoint(hasFix, f);
+    var p = mapCoords(deviceBase.lat, deviceBase.lng, 'amap');
     var coordKey = hasFix ? (p.lat + ',' + p.lng) : 'default';
     var up = userMapPoint();
     var icon = L.divIcon({
@@ -2753,7 +2776,7 @@
     if (!holder.map) {
       holder.fallback = true;
       holder.provider = 'leaflet';
-      holder.map = L.map(el, { zoomControl: true, attributionControl: false, preferCanvas: true, minZoom: 3, maxZoom: 18 }).setView([p.lat, p.lng], key === 'small' ? 17 : 16);
+      holder.map = L.map(el, { zoomControl: true, attributionControl: false, preferCanvas: true, minZoom: 3, maxZoom: 18 }).setView([cp.lat, cp.lng], key === 'small' ? 17 : 16);
       holder.tile = L.tileLayer(fallbackTileURL(state.mapLayerKind === 'satellite'),
         { subdomains: '1234', tileSize: 128, zoomOffset: 1, minZoom: 3, maxZoom: 18, maxNativeZoom: 17 }).addTo(holder.map);
       if (hasFix) holder.marker = L.marker([p.lat, p.lng], { icon: icon, keyboard: false, interactive: false, zIndexOffset: 1000 }).addTo(holder.map);
@@ -2775,11 +2798,14 @@
       }
       if (holder.coordKey !== coordKey) {
         holder.coordKey = coordKey;
-        holder.map.setView([p.lat, p.lng], holder.map.getZoom() || 16);
+        holder.map.setView([cp.lat, cp.lng], holder.map.getZoom() || 16);
       }
     }
   }
-  function mapBasePoint(hasFix, f) {
+  function deviceMapPoint(hasFix, f) {
+    return hasFix ? f : DEFAULT_MAP_POINT;
+  }
+  function mapCenterPoint(hasFix, f) {
     if (state.myPos && state.myPos.lat && state.myPos.lng) return state.myPos;
     return hasFix ? f : DEFAULT_MAP_POINT;
   }
@@ -2813,11 +2839,29 @@
     setTimeout(scrub, 400);
     setTimeout(scrub, 1400);
   }
+  function baiduTilesReady(el, holder) {
+    if (holder && holder.tilesLoaded) return true;
+    if (!el) return false;
+    var imgs = el.querySelectorAll('img');
+    for (var i = 0; i < imgs.length; i++) {
+      if (imgs[i].complete && imgs[i].naturalWidth > 50 && imgs[i].naturalHeight > 50) return true;
+    }
+    var nodes = el.querySelectorAll('div');
+    for (var j = 0; j < nodes.length; j++) {
+      var bg = '';
+      try { bg = window.getComputedStyle ? String(window.getComputedStyle(nodes[j]).backgroundImage || '') : ''; } catch (e) {}
+      if (bg && /bdimg\.com|map\.baidu/i.test(bg)) return true;
+    }
+    return false;
+  }
   function showBaiduLoadError(el) {
     if (!el) return;
     el.innerHTML = '<div class="map-error"><div class="map-error-title">百度地图未能加载</div>' +
-      '<div class="map-error-text">请在百度地图开放平台把 Referer 白名单设为 ananpaofu.github.io（不要引号）</div>' +
-      '<button class="link-btn" data-action="retry-baidu">重试百度地图</button></div>';
+      '<div class="map-error-text">请在百度地图开放平台 → 应用管理 → 设置 → Referer 白名单 填入 ananpaofu.github.io（不要引号、不要 https://、不要斜杠），保存后重试。</div>' +
+      '<div class="map-error-actions">' +
+      '<button class="link-btn" data-action="retry-baidu">重试百度地图</button>' +
+      '<button class="link-btn ghost" data-action="set-map-provider" data-map="amap">改用高德地图</button>' +
+      '</div></div>';
   }
   function syncLeafletMap(id) {
     var el = document.getElementById(id);
@@ -2846,8 +2890,10 @@
     var holder = state.leaflet[key];
     var f = state.locatorFix;
     var hasFix = !!(f && f.lat && f.lng);
-    var base = mapBasePoint(hasFix, f);
-    var p = mapCoords(base.lat, base.lng, 'amap');
+    var centerBase = mapCenterPoint(hasFix, f);
+    var cp = mapCoords(centerBase.lat, centerBase.lng, 'amap');
+    var deviceBase = deviceMapPoint(hasFix, f);
+    var p = mapCoords(deviceBase.lat, deviceBase.lng, 'amap');
     var coordKey = hasFix ? (p.lat + ',' + p.lng) : 'default';
     var up = userMapPoint();
     var content = '<div class="amap-item-marker">' + mapItemBadgeHTML() + '</div>';
@@ -2855,7 +2901,7 @@
       holder.provider = 'amap';
       holder.fallback = false;
       holder.map = new AMap.Map(el, {
-        center: [p.lng, p.lat],
+        center: [cp.lng, cp.lat],
         zoom: key === 'small' ? 17 : 16,
         viewMode: '2D',
         resizeEnable: true,
@@ -2893,7 +2939,7 @@
       }
       if (holder.coordKey !== coordKey) {
         holder.coordKey = coordKey;
-        holder.map.setCenter([p.lng, p.lat]);
+        holder.map.setCenter([cp.lng, cp.lat]);
       }
     }
     if (up && holder.userMarker && holder.map && holder.map.add) {
