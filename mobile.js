@@ -6,7 +6,7 @@
   'use strict';
 
   /* ---------------- 常量 ---------------- */
-  var APP_VERSION = '2.92';
+  var APP_VERSION = '2.93';
   var DB_KEY = 'organizer_local_v2';
   var PREF_KEY = 'organizer_pref_v2';
   var HISTORY_KEY = 'organizer_search_history_v2';
@@ -28,11 +28,18 @@
   var DEFAULT_MAP_POINT = { lat: 39.9087, lng: 116.3975 };
 
   var APP_VERSION_CHANGELOG = [
+    { version: '2.93', date: '2026-11-30', title: '引导层级与标记修正', items: [
+      '新手引导弹窗提升到最高层级，不再被地图按钮、状态文字和设备面板遮挡',
+      '设备抽屉文字居中，左右间距一致',
+      '删除手机标记下方的“我的手机”文字，0 米时地图只显示一个圆点',
+      '英文界面账号显示为 Account，密码显示为 Password',
+      '版本号更新到 2.93'
+    ] },
     { version: '2.92', date: '2026-11-30', title: '图标与配色更新', items: [
       '“选择地图”移除百度地图，只保留高德地图与腾讯地图',
       '应用图标、PWA 图标与登录页 Logo 改为新的定位麦克风图案',
       '整体配色改为奶油底色、暖棕文字与青绿 / 紫色点缀，适配新图标',
-      '本地版本更新到 2.92（暂未上传）'
+      '版本更新到 2.92'
     ] },
     { version: '2.91', date: '2026-11-30', title: '账号输入调整', items: [
       '删除登录注册页所有人都会看到的演示账号提示',
@@ -780,7 +787,7 @@
       '注册并进入': '註冊並進入', '登录并继续': '登入並繼續', '本机演示账号，数据仅保存在此设备': '本機示範帳號，資料僅儲存在此裝置',
       '物品定位与声音呼唤助手': '物品定位與聲音呼喚助手', '跳过': '跳過', '两次密码不一致': '兩次密碼不一致', '注册成功': '註冊成功', '登录成功': '登入成功',
       '欢迎使用寻迹': '歡迎使用尋跡', '底部只有设备 / 声音 / 设置三个入口。先停在设备页，学会看定位。': '底部只有設備 / 聲音 / 設定三個入口。先停在設備頁，學會看定位。',
-      '地图与双定位': '地圖與雙定位', '进入设备页就显示地图。手机气泡是您的 GPS 位置，小猫气泡是设备位置；距离不为 0 米时按各自坐标显示，距离 0 米时部分重叠。': '進入設備頁就顯示地圖。手機氣泡是您的 GPS 位置，小貓氣泡是設備位置；距離不為 0 公尺時按各自座標顯示，距離 0 公尺時部分重疊。',
+      '地图与双定位': '地圖與雙定位', '进入设备页就显示地图。手机气泡是您的 GPS 位置，小猫气泡是设备位置；距离不为 0 米时按各自坐标显示，距离 0 米时只显示一个圆点。': '進入設備頁就顯示地圖。手機氣泡是您的 GPS 位置，小貓氣泡是設備位置；距離不為 0 公尺時按各自座標顯示，距離 0 公尺時只顯示一個圓點。',
       '地图与卫星': '地圖與衛星', '右上角切换地图 / 卫星底图；点“选择地图”可切换高德或腾讯地图。': '右上角切換地圖 / 衛星底圖；點「選擇地圖」可切換高德或騰訊地圖。',
       '刷新与导航': '重新整理與導航', '刷新位置会更新手机 GPS；物品导航会按当前地图打开到设备位置。': '重新整理位置會更新手機 GPS；物品導航會按目前地圖開啟到設備位置。',
       '设备面板': '設備面板', '从底部设备上拉，可绑定或修改绑定，查看电量、在线状态和定位时间。': '從底部設備上拉，可綁定或修改綁定，查看電量、上線狀態和定位時間。',
@@ -930,11 +937,11 @@
       '我的 · 个性化设置': 'Me · Personalize', '修改昵称头像、字体颜色语言，单独开启老年模式，设置提醒时间与通知时间。': 'Edit profile, fonts, theme and language; enable elder mode separately and set reminder times.',
       '侧栏 · 分类与状态': 'Sidebar · Categories', '左滑或点菜单打开侧栏，可按状态良好、临期、过期、已开封、库存和回收站筛选。': 'Open the sidebar to filter by good, expiring, expired, opened, stock and trash.',
       '成就 · 等级与装扮': 'Achievements · Levels', '等级横向一排展示，解锁卡面、头像框和动物头像框后点按即可更换。': 'Levels appear in one row; unlock and tap card skins, avatar frames and animal frames.',
-      '登录': 'Sign in', '账号': 'Account', '请输入账号': 'Enter account', '手机号或邮箱': 'Phone or email', '请输入手机号或邮箱': 'Enter phone number or email', '请输入密码': 'Enter password', '请再次输入密码': 'Confirm password',
+      '登录': 'Sign in', '账号': 'Account', '请输入账号': 'Enter account', '手机号或邮箱': 'Account', '请输入手机号或邮箱': 'Enter account', '密码': 'Password', '请输入密码': 'Enter password', '请再次输入密码': 'Confirm password',
       '注册并进入': 'Sign up & continue', '登录并继续': 'Sign in & continue', '本机演示账号，数据仅保存在此设备': 'Local demo account. Data stays on this device.',
       '物品定位与声音呼唤助手': 'Item locator and voice caller', '跳过': 'Skip', '两次密码不一致': 'Passwords do not match', '注册成功': 'Account created', '登录成功': 'Signed in',
       '欢迎使用寻迹': 'Welcome to Xunji', '底部只有设备 / 声音 / 设置三个入口。先停在设备页，学会看定位。': 'There are only three tabs: Devices, Sound and Settings. Stay on Devices first to learn the map.',
-      '地图与双定位': 'Map and two locations', '进入设备页就显示地图。手机气泡是您的 GPS 位置，小猫气泡是设备位置；距离不为 0 米时按各自坐标显示，距离 0 米时部分重叠。': 'The map opens immediately. The phone bubble is your GPS location and the cat bubble is the device. At non-zero distance each marker stays at its own coordinates; at 0 m they partly overlap.',
+      '地图与双定位': 'Map and two locations', '进入设备页就显示地图。手机气泡是您的 GPS 位置，小猫气泡是设备位置；距离不为 0 米时按各自坐标显示，距离 0 米时只显示一个圆点。': 'The map opens immediately. The phone bubble is your GPS location and the cat bubble is the device. At non-zero distance each marker stays at its own coordinates; at 0 m only one dot is shown.',
       '地图与卫星': 'Map and satellite', '右上角切换地图 / 卫星底图；点“选择地图”可切换高德或腾讯地图。': 'Use the top-right switch for Map / Satellite. Tap Map options to choose Amap or Tencent.',
       '刷新与导航': 'Refresh and navigate', '刷新位置会更新手机 GPS；物品导航会按当前地图打开到设备位置。': 'Refresh updates your phone GPS; Item navigation opens the current map to the device.',
       '设备面板': 'Device panel', '从底部设备上拉，可绑定或修改绑定，查看电量、在线状态和定位时间。': 'Pull up the bottom device panel to bind or edit a device, check battery, online status and location time.',
@@ -1881,7 +1888,7 @@
   function tutorialSteps() {
     return [
       { view: 'link', target: '.bottom-nav [data-view="link"]', title: '欢迎使用寻迹', body: '底部只有设备 / 声音 / 设置三个入口。先停在设备页，学会看定位。' },
-      { view: 'link', target: '.link-map-full', title: '地图与双定位', body: '进入设备页就显示地图。手机气泡是您的 GPS 位置，小猫气泡是设备位置；距离不为 0 米时按各自坐标显示，距离 0 米时部分重叠。' },
+      { view: 'link', target: '.link-map-full', title: '地图与双定位', body: '进入设备页就显示地图。手机气泡是您的 GPS 位置，小猫气泡是设备位置；距离不为 0 米时按各自坐标显示，距离 0 米时只显示一个圆点。' },
       { view: 'link', target: '.map-layer-switch', title: '地图与卫星', body: '右上角切换地图 / 卫星底图；点“选择地图”可切换高德或腾讯地图。' },
       { view: 'link', target: '.map-actions', title: '刷新与导航', body: '刷新位置会更新手机 GPS；物品导航会按当前地图打开到设备位置。' },
       { view: 'link', target: '.device-drawer-handle', title: '设备面板', body: '从底部设备上拉，可绑定或修改绑定，查看电量、在线状态和定位时间。' },
@@ -2554,7 +2561,6 @@
   }
   function mapPhoneMarkerHTML() {
     return '<div class="map-phone-pin"><span class="map-phone-photo">📱</span>' +
-      '<span class="map-phone-label">我的手机</span>' +
       '<span class="map-pin-stem"></span><span class="map-pin-dot"></span></div>';
   }
   function mapLayerSwitchHTML() {
@@ -3108,8 +3114,8 @@
     return '电量 ' + String(raw);
   }
   function linkHTML() {
-    var overlap = state.locatorDistance === 0;
-    var mapInner = '<div class="leaflet-map' + (overlap ? ' map-overlap' : '') + '" id="leaflet-map"></div>' + mapLayerSwitchHTML();
+    var zeroDistance = state.locatorDistance === 0;
+    var mapInner = '<div class="leaflet-map' + (zeroDistance ? ' map-zero' : '') + '" id="leaflet-map"></div>' + mapLayerSwitchHTML();
     return '<div class="page link-page">' +
       '<div class="link-map-full">' +
         mapInner +
@@ -3120,7 +3126,7 @@
         '</div>' +
         '<div class="map-status">' + escapeHTML(locationStatusText()) + locationActionHTML() + '</div>' +
         '<button class="device-drawer-handle" data-action="open-device-sheet">' +
-          '<span class="drawer-grab"></span><span>' + tr('设备') + '</span><span>›</span>' +
+          '<span class="drawer-grab"></span><span>' + tr('设备') + '</span><span class="drawer-arrow">›</span>' +
         '</button>' +
       '</div>' +
     '</div>';

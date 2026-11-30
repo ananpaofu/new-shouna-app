@@ -1,5 +1,5 @@
 /* 收纳小管家 · Service Worker（缓存优先，支持离线打开） */
-const CACHE = 'organizer-v2.92';
+const CACHE = 'organizer-v2.93';
 const ASSETS = [
   './',
   './index.html',
