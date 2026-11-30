@@ -6,7 +6,7 @@
   'use strict';
 
   /* ---------------- 常量 ---------------- */
-  var APP_VERSION = '2.97';
+  var APP_VERSION = '2.98';
   var DB_KEY = 'organizer_local_v2';
   var PREF_KEY = 'organizer_pref_v2';
   var HISTORY_KEY = 'organizer_search_history_v2';
@@ -28,6 +28,13 @@
   var DEFAULT_MAP_POINT = { lat: 39.9087, lng: 116.3975 };
 
   var APP_VERSION_CHANGELOG = [
+    { version: '2.98', date: '2026-11-30', title: '黑白默认与寻迹语音唤醒', items: [
+      '黑白主题改为默认并排在颜色选项第一位，暖白移到第二位',
+      '修正英文界面字体粗细第三项仍显示中文的问题',
+      '语音呼唤改为持续聆听，喊“寻迹寻迹”后回应“我在”',
+      '说“帮我找手机”“手机在哪里”或英文 Find my phone 时发出更大提示音，方便寻找手机',
+      '版本号更新到 2.98'
+    ] },
     { version: '2.97', date: '2026-11-30', title: '中文界面语言统一', items: [
       '中文模式下英文唤醒词显示为对应中文，英文模式仍显示英文说法',
       '语音识别错误码改为中文说明，不再直接显示 service-not-allowed 等英文代码',
@@ -512,6 +519,13 @@
   ];
 
   var CHANGELOG_EN = {
+    '2.98': { title: 'Mono default and Xunji voice wake', items: [
+      'Mono is now the default theme and first color option; Warm white moved to second',
+      'Fixed the English font weight sheet still showing Chinese for the Bold option',
+      'Voice calling now keeps listening; say "Xunji Xunji" and the app replies "I am here"',
+      'Saying "Find my phone", "Where is my phone" or similar commands plays a louder tone to help locate the phone',
+      'Version updated to 2.98'
+    ] },
     '2.97': { title: 'Chinese interface consistency', items: [
       'English wake words now display their Chinese equivalents in Chinese mode while staying English in English mode',
       'Speech recognition error codes are shown as Chinese descriptions instead of raw codes such as service-not-allowed',
@@ -1133,14 +1147,14 @@
     animalFrame: '',
     fontSize: 'standard',
     fontWeight: 'standard',
-    theme: 'warm',
+    theme: 'mono',
     language: 'system',
     soundReply: '我在这里，{物品}，请来找我',
     lastCallItem: '',
     soundItemNames: [],
     soundItems: {},
     soundWakeWord: '寻迹',
-    soundWakeWords: ['寻迹', '小寻', '喂寻迹', '懒羊羊', '花花', '乐乐', 'Xunji', 'Hey Xunji', 'Hello Xunji'],
+    soundWakeWords: ['寻迹寻迹', '寻迹', '小寻', '喂寻迹', '懒羊羊', '花花', '乐乐', 'Xunji Xunji', 'Xunji', 'Hey Xunji', 'Hello Xunji'],
     soundReplies: ['我在这里，{物品}，请来找我', '来了，请稍等', '我马上到'],
     soundVoice: 'default',
     soundWelcome: '你好，寻迹已就绪',
@@ -1156,8 +1170,8 @@
     { value: 'en', label: 'English' }
   ];
   var THEME_OPTIONS = [
-    { value: 'warm', label: '暖白' },
     { value: 'mono', label: '黑白' },
+    { value: 'warm', label: '暖白' },
     { value: 'green', label: '浅绿' },
     { value: 'dark', label: '夜间' }
   ];
@@ -1508,7 +1522,7 @@
       'AI 识别物品名称': 'AI recognize item name', '设备编号和密码': 'Device ID and password', '设备编号': 'Device ID', '设备密码': 'Device password',
       '云端服务地址已内置，只需填写设备号和密码。验证正确后会显示定位地图，并自动生成分享码。': 'The cloud service URL is built in. Just enter the device ID and password. After verification, the map appears and a share code is generated.',
       '完成绑定': 'Done', '定位移动提醒': 'Location movement alert', '物品定位更新移动了的话，会收到提醒。': 'You will be alerted when the item location changes.',
-      '大字': 'Large', '半粗': 'Medium', '暖白': 'Warm white', '浅绿': 'Light green', '夜间': 'Dark',
+      '大字': 'Large', '半粗': 'Medium', '加粗': 'Bold', '暖白': 'Warm white', '浅绿': 'Light green', '夜间': 'Dark',
       '打开地图，按你当前位置到物品位置规划路线。': 'Open the map and plan a route from your location to the item.',
       '一键打开地图，直接导航到物品当前位置。': 'Open the map with one tap and navigate to the item.',
       '更新': 'Update', '显示补货数量标签': 'Show restock label', '补货': 'Restock', '查看照片': 'View photo',
@@ -1580,6 +1594,8 @@
     '懒羊羊': 'Lazy Sheep', '花花': 'Huahua', '乐乐': 'Lele',
     '小寻': 'Xiao Xun', '喂寻迹': 'Hey Xunji', '我在这里，{物品}，请来找我': 'I am here, {item}, come find me',
     '通用设置：新物品默认使用': 'General: used by new items by default', '繁體中文': 'Traditional Chinese',
+    '我在': 'I am here', '寻迹寻迹': 'Xunji Xunji',
+    '说“寻迹寻迹”唤醒，再说“帮我找手机”': 'Say "Xunji Xunji" to wake, then "Find my phone"',
     '呼叫手机': 'Call my phone', '正在识别…': 'Recognizing…', '，置信度 ': ' (confidence ',
     '模型加载失败，已使用本地识别': 'Model unavailable; used local recognition',
     '来了，请稍等': 'Coming, please wait', '我马上到': 'I am on my way',
@@ -1652,6 +1668,9 @@
     soundAddingPreset: false,
     callPopup: null,
     callPopupTimer: null,
+    voiceListening: false,
+    voiceRecognition: null,
+    voiceAwakeUntil: 0,
     baiduFailed: false,
     mapProvider: (function () {
       try {
@@ -1797,7 +1816,7 @@
   function applyTheme() {
     var root = document.documentElement;
     if (!root || !state.pref) return;
-    root.setAttribute('data-theme', state.pref.theme || 'warm');
+    root.setAttribute('data-theme', state.pref.theme || 'mono');
     root.setAttribute('data-font', state.pref.fontSize || 'standard');
     root.setAttribute('data-weight', state.pref.fontWeight || 'standard');
     root.setAttribute('data-elder', state.pref.meSettings && state.pref.meSettings.elder ? '1' : '0');
@@ -3871,7 +3890,7 @@
           '<button class="link-btn ghost" data-action="open-sound-settings">' + tr('自定义') + '</button>' +
         '</div>' +
         '<div class="sound-btn-row"><button class="link-btn" data-action="call-phone">' + tr('呼叫手机') + '</button></div>' +
-        '<div class="sound-status" id="sound-status">' + tr('说出唤醒词和物品名称即可呼唤，也可问手机在哪里') + '</div>' +
+        '<div class="sound-status" id="sound-status">' + tr('说“寻迹寻迹”唤醒，再说“帮我找手机”') + '</div>' +
       '</div>' +
       savedRows +
     '</div>';
@@ -3914,11 +3933,11 @@
     root.appendChild(box);
     applyI18n(box);
   }
-  function showCallPopup(name, status) {
+  function showCallPopup(name, status, persistent) {
     if (state.callPopupTimer) { clearTimeout(state.callPopupTimer); state.callPopupTimer = null; }
     state.callPopup = { name: String(name || ''), status: String(status || tr('响铃中…')) };
     renderCallPopup();
-    state.callPopupTimer = setTimeout(hideCallPopup, 6500);
+    if (!persistent) state.callPopupTimer = setTimeout(hideCallPopup, 6500);
   }
   function hideCallPopup() {
     if (state.callPopupTimer) { clearTimeout(state.callPopupTimer); state.callPopupTimer = null; }
@@ -3936,18 +3955,18 @@
       var ctx = new AudioCtx();
       if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
       var start = ctx.currentTime + 0.02;
-      [0, 0.28, 0.56].forEach(function (offset, i) {
+      [0, 0.24, 0.48, 0.72, 0.96].forEach(function (offset, i) {
         var osc = ctx.createOscillator();
         var gain = ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(i === 1 ? 1180 : 880, start + offset);
+        osc.frequency.setValueAtTime(i % 2 ? 1180 : 880, start + offset);
         gain.gain.setValueAtTime(0.0001, start + offset);
-        gain.gain.exponentialRampToValueAtTime(0.55, start + offset + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, start + offset + 0.22);
+        gain.gain.exponentialRampToValueAtTime(0.9, start + offset + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + offset + 0.2);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(start + offset);
-        osc.stop(start + offset + 0.24);
+        osc.stop(start + offset + 0.22);
       });
       setSoundStatus(tr('已发出提示音：') + (reply || name));
     } catch (e) {
@@ -4055,31 +4074,60 @@
     }
     return t;
   }
-  function handleAssistantQuery(text) {
+  function isPhoneWake(text) {
+    var t = String(text || '').toLowerCase().replace(/[\s，,。！!？?]/g, '');
+    return /寻迹寻迹|xunjixunji|heyxunji|helloxunji|喂寻迹|小寻小寻/.test(t);
+  }
+  function isFindPhoneCommand(text) {
     var t = String(text || '').toLowerCase();
     var isPhone = /手机|电话|iphone|安卓机|phone|mobile|cell\s*phone|smartphone|tel[eé]fono|t[eé]l[eé]phone|handy|携帯|スマホ|폰|telefono/.test(t);
-    var isWhere = /在哪里|在哪儿|在哪|哪里|哪儿|where|d[oó]nde|où|ou est|wo ist|どこ|어디|donde/.test(t);
-    if (!isPhone || !isWhere) return false;
+    var isAction = /找|寻找|在哪|哪里|哪儿|where|find|locate|ring|响铃|响|d[oó]nde|où|ou est|wo ist|どこ|어디|donde/.test(t);
+    return isPhone && isAction;
+  }
+  function handleAssistantQuery(text) {
+    if (!isFindPhoneCommand(text)) return false;
     callMyPhone();
     return true;
   }
-  function startVoiceCall() {
-    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { setSoundStatus('当前浏览器不支持语音识别，请用 Chrome 或 Safari 打开'); return; }
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-        stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
-      }).catch(function () {});
+  function stopVoiceCall() {
+    state.voiceListening = false;
+    state.voiceAwakeUntil = 0;
+    if (state.voiceRecognition) {
+      try { state.voiceRecognition.abort(); } catch (e) {}
+      state.voiceRecognition = null;
     }
+    hideCallPopup();
+    setSoundStatus(tr('已结束聆听'));
+  }
+  function wakePhoneAssistant(rest) {
+    state.voiceAwakeUntil = Date.now() + 10000;
+    setSoundStatus(tr('我在'));
+    showCallPopup(tr('寻迹寻迹'), tr('我在'), true);
+    var spoke = speakText(tr('我在'));
+    var delay = spoke ? 700 : 150;
+    if (rest && isFindPhoneCommand(rest)) {
+      setTimeout(callMyPhone, delay);
+    } else if (rest) {
+      var item = detectSoundItem(rest);
+      if (item) setTimeout(function () { callItemByName(item); }, delay);
+    }
+  }
+  function beginVoiceListening() {
+    if (!state.voiceListening || state.view !== 'sound') return;
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { setSoundStatus('当前浏览器不支持语音识别，请用 Chrome 或 Safari 打开'); state.voiceListening = false; return; }
     var recognition = new SR();
     recognition.lang = soundLangValue() || navigator.language || 'zh-CN';
     recognition.continuous = false;
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
-    setSoundStatus('正在聆听，请说出唤醒词和物品名称…');
-    showCallPopup(tr('语音呼唤'), '正在聆听，请说出唤醒词和物品名称…');
     recognition.onresult = function (e) {
       var raw = e.results && e.results[0] && e.results[0][0] ? String(e.results[0][0].transcript || '') : '';
+      if (isPhoneWake(raw)) {
+        var rest = raw.replace(/寻迹寻迹|xunji\s*xunji/gi, '').trim();
+        wakePhoneAssistant(rest);
+        return;
+      }
       if (handleAssistantQuery(raw)) return;
       var clean = raw.replace(/[。！？!?]/g, '').trim();
       var item = detectSoundItem(clean);
@@ -4088,12 +4136,35 @@
       if (text) callItemByName(text);
       else setSoundStatus('没有听清，请再说一次');
     };
-    recognition.onerror = function (e) { setSoundStatus('语音识别失败：' + speechErrorText(e.error)); };
-    recognition.onend = function () {
-      var el = $('#sound-status');
-      if (el && el.textContent.indexOf('正在聆听') === 0) setSoundStatus('已结束聆听');
+    recognition.onerror = function (e) {
+      var code = String((e && e.error) || '');
+      if (code === 'not-allowed' || code === 'service-not-allowed') { stopVoiceCall(); return; }
+      setSoundStatus('语音识别失败：' + speechErrorText(code));
     };
-    try { recognition.start(); } catch (e) { setSoundStatus('无法启动语音识别'); }
+    recognition.onend = function () {
+      state.voiceRecognition = null;
+      if (state.voiceListening && state.view === 'sound') setTimeout(beginVoiceListening, 600);
+    };
+    try {
+      state.voiceRecognition = recognition;
+      recognition.start();
+    } catch (e) {
+      setSoundStatus('无法启动语音识别');
+      state.voiceListening = false;
+    }
+  }
+  function startVoiceCall() {
+    if (state.voiceListening) { stopVoiceCall(); return; }
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+      }).catch(function () {});
+    }
+    state.voiceListening = true;
+    state.voiceAwakeUntil = 0;
+    setSoundStatus('正在聆听，请说出唤醒词和物品名称…');
+    showCallPopup(tr('语音呼唤'), '正在聆听，请说出唤醒词和物品名称…', true);
+    beginVoiceListening();
   }
   function saveSoundOption(field, value) {
     var sp = soundScopePref(state.soundScopeItem, true);
@@ -4110,7 +4181,7 @@
     if (field) saveSoundOption(field, v);
   }
   var WAKE_WORD_CN = {
-    'Xunji': '寻迹', 'Hey Xunji': '喂寻迹', 'Hello Xunji': '你好寻迹',
+    'Xunji Xunji': '寻迹寻迹', 'Xunji': '寻迹', 'Hey Xunji': '喂寻迹', 'Hello Xunji': '你好寻迹',
     'Little Xun': '小寻', 'Xiao Xun': '小寻',
     'Lazy Sheep': '懒羊羊', 'Huahua': '花花', 'Lele': '乐乐'
   };
@@ -4875,6 +4946,7 @@
     if (state.viewStack.length > 20) state.viewStack.shift();
   }
   function openView(view) {
+    if (state.voiceListening && view !== 'sound') stopVoiceCall();
     if (view !== state.view) pushView();
     state.view = view;
     state.sheet = null;
@@ -4887,6 +4959,7 @@
     render();
   }
   function openFromMe(view) {
+    if (state.voiceListening && view !== 'sound') stopVoiceCall();
     if (state.view !== 'me') {
       pushView();
       state.view = 'me';
@@ -4908,8 +4981,10 @@
     if (state.multiSelect) { exitMultiSelect(); return; }
     if (state.view === 'form') syncFormDraft();
     var prev = state.viewStack.pop();
+    var nextView = prev ? prev.view : 'link';
+    if (state.voiceListening && nextView !== 'sound') stopVoiceCall();
     if (prev) {
-      state.view = prev.view;
+      state.view = nextView;
       state.category = prev.category;
       state.categoryFrom = prev.categoryFrom || '';
       state.categoryAllFromQuick = !!prev.categoryAllFromQuick;
@@ -5419,7 +5494,9 @@
         render();
         toast('已退出登录');
         break;
-      case 'close-call-popup': hideCallPopup(); break;
+      case 'close-call-popup':
+        if (state.voiceListening) stopVoiceCall(); else hideCallPopup();
+        break;
       case 'save-profile-input':
         var inp = $('#me-input');
         var field = state.overlay ? state.overlay.field : null;
