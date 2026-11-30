@@ -6,7 +6,7 @@
   'use strict';
 
   /* ---------------- 常量 ---------------- */
-  var APP_VERSION = '2.90';
+  var APP_VERSION = '2.91';
   var DB_KEY = 'organizer_local_v2';
   var PREF_KEY = 'organizer_pref_v2';
   var HISTORY_KEY = 'organizer_search_history_v2';
@@ -28,6 +28,11 @@
   var DEFAULT_MAP_POINT = { lat: 39.9087, lng: 116.3975 };
 
   var APP_VERSION_CHANGELOG = [
+    { version: '2.91', date: '2026-11-30', title: '账号输入调整', items: [
+      '删除登录注册页所有人都会看到的演示账号提示',
+      '账号输入改为手机号或邮箱，并增加格式校验',
+      '版本号更新到 2.91'
+    ] },
     { version: '2.90', date: '2026-11-30', title: '登录注册与页面内气泡引导', items: [
       '首次进入需登录或注册，注册完成后自动进入新手引导',
       '使用指南改为页面内气泡高亮引导，边看 App 边学，支持跳过与分步回看',
@@ -765,7 +770,7 @@
       '我的 · 个性化设置': '我的 · 個人化設定', '修改昵称头像、字体颜色语言，单独开启老年模式，设置提醒时间与通知时间。': '修改暱稱頭像、字體顏色語言，單獨開啟老年模式，設定提醒時間與通知時間。',
       '侧栏 · 分类与状态': '側欄 · 分類與狀態', '左滑或点菜单打开侧栏，可按状态良好、临期、过期、已开封、库存和回收站筛选。': '左滑或點選選單開啟側欄，可依状态良好、臨期、過期、已開封、庫存和回收站篩選。',
       '成就 · 等级与装扮': '成就 · 等級與裝扮', '等级横向一排展示，解锁卡面、头像框和动物头像框后点按即可更换。': '等級橫向一排展示，解鎖卡面、頭像框和動物頭像框後點按即可更換。',
-      '登录': '登入', '账号': '帳號', '请输入账号': '請輸入帳號', '请输入密码': '請輸入密碼', '请再次输入密码': '請再次輸入密碼',
+      '登录': '登入', '账号': '帳號', '请输入账号': '請輸入帳號', '手机号或邮箱': '手機號碼或電子郵件', '请输入手机号或邮箱': '請輸入手機號碼或電子郵件', '请输入密码': '請輸入密碼', '请再次输入密码': '請再次輸入密碼',
       '注册并进入': '註冊並進入', '登录并继续': '登入並繼續', '本机演示账号，数据仅保存在此设备': '本機示範帳號，資料僅儲存在此裝置',
       '物品定位与声音呼唤助手': '物品定位與聲音呼喚助手', '跳过': '跳過', '两次密码不一致': '兩次密碼不一致', '注册成功': '註冊成功', '登录成功': '登入成功',
       '欢迎使用寻迹': '歡迎使用尋跡', '底部只有设备 / 声音 / 设置三个入口。先停在设备页，学会看定位。': '底部只有設備 / 聲音 / 設定三個入口。先停在設備頁，學會看定位。',
@@ -919,7 +924,7 @@
       '我的 · 个性化设置': 'Me · Personalize', '修改昵称头像、字体颜色语言，单独开启老年模式，设置提醒时间与通知时间。': 'Edit profile, fonts, theme and language; enable elder mode separately and set reminder times.',
       '侧栏 · 分类与状态': 'Sidebar · Categories', '左滑或点菜单打开侧栏，可按状态良好、临期、过期、已开封、库存和回收站筛选。': 'Open the sidebar to filter by good, expiring, expired, opened, stock and trash.',
       '成就 · 等级与装扮': 'Achievements · Levels', '等级横向一排展示，解锁卡面、头像框和动物头像框后点按即可更换。': 'Levels appear in one row; unlock and tap card skins, avatar frames and animal frames.',
-      '登录': 'Sign in', '账号': 'Account', '请输入账号': 'Enter account', '请输入密码': 'Enter password', '请再次输入密码': 'Confirm password',
+      '登录': 'Sign in', '账号': 'Account', '请输入账号': 'Enter account', '手机号或邮箱': 'Phone or email', '请输入手机号或邮箱': 'Enter phone number or email', '请输入密码': 'Enter password', '请再次输入密码': 'Confirm password',
       '注册并进入': 'Sign up & continue', '登录并继续': 'Sign in & continue', '本机演示账号，数据仅保存在此设备': 'Local demo account. Data stays on this device.',
       '物品定位与声音呼唤助手': 'Item locator and voice caller', '跳过': 'Skip', '两次密码不一致': 'Passwords do not match', '注册成功': 'Account created', '登录成功': 'Signed in',
       '欢迎使用寻迹': 'Welcome to Xunji', '底部只有设备 / 声音 / 设置三个入口。先停在设备页，学会看定位。': 'There are only three tabs: Devices, Sound and Settings. Stay on Devices first to learn the map.',
@@ -2053,11 +2058,10 @@
           '<button class="' + (reg ? '' : 'active') + '" data-action="auth-mode" data-mode="login">' + tr('登录') + '</button>' +
           '<button class="' + (reg ? 'active' : '') + '" data-action="auth-mode" data-mode="register">' + tr('注册') + '</button>' +
         '</div>' +
-        '<div class="auth-field"><label>' + tr('账号') + '</label><input id="auth-user" class="form-input" placeholder="' + tr('请输入账号') + '"></div>' +
+        '<div class="auth-field"><label>' + tr('手机号或邮箱') + '</label><input id="auth-user" class="form-input" placeholder="' + tr('请输入手机号或邮箱') + '"></div>' +
         '<div class="auth-field"><label>' + tr('密码') + '</label><input id="auth-pass" class="form-input" type="password" placeholder="' + tr('请输入密码') + '"></div>' +
         (reg ? '<div class="auth-field"><label>' + tr('确认密码') + '</label><input id="auth-pass2" class="form-input" type="password" placeholder="' + tr('请再次输入密码') + '"></div>' : '') +
         '<button class="btn btn-primary auth-submit" data-action="auth-submit">' + tr(reg ? '注册并进入' : '登录并继续') + '</button>' +
-        '<div class="auth-note">' + tr('本机演示账号，数据仅保存在此设备') + '</div>' +
       '</div>' +
     '</div>';
   }
@@ -2066,7 +2070,7 @@
   function registerHTML() {
     return '<div class="page">' +
       '<div class="form-group">' +
-        '<div class="form-row"><div class="form-label">账号</div><input class="form-input" id="reg-user" placeholder="请输入账号"></div>' +
+        '<div class="form-row"><div class="form-label">' + tr('手机号或邮箱') + '</div><input class="form-input" id="reg-user" placeholder="' + tr('请输入手机号或邮箱') + '"></div>' +
         '<div class="form-row"><div class="form-label">密码</div><input class="form-input" id="reg-pass" type="password" placeholder="请输入密码"></div>' +
         '<div class="form-row"><div class="form-label">确认密码</div><input class="form-input" id="reg-pass2" type="password" placeholder="请再次输入密码"></div>' +
       '</div>' +
@@ -4637,7 +4641,10 @@
         var regMode = state.authMode === 'register';
         var authUser = $('#auth-user') ? String($('#auth-user').value || '').trim() : '';
         var authPass = $('#auth-pass') ? String($('#auth-pass').value || '') : '';
-        if (!authUser) { toast('请输入账号'); break; }
+        if (!authUser) { toast('请输入手机号或邮箱'); break; }
+        var authIsPhone = /^1[3-9]\d{9}$/.test(authUser);
+        var authIsEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(authUser);
+        if (!authIsPhone && !authIsEmail) { toast('请输入手机号或邮箱'); break; }
         if (!authPass) { toast('请输入密码'); break; }
         if (regMode) {
           var authPass2 = $('#auth-pass2') ? String($('#auth-pass2').value || '') : '';
