@@ -6,7 +6,7 @@
   'use strict';
 
   /* ---------------- 常量 ---------------- */
-  var APP_VERSION = '2.89';
+  var APP_VERSION = '2.90';
   var DB_KEY = 'organizer_local_v2';
   var PREF_KEY = 'organizer_pref_v2';
   var HISTORY_KEY = 'organizer_search_history_v2';
@@ -17,6 +17,8 @@
   var DEVICE_API_KEY = 'organizer_device_api_v1';
   var LEAVE_ALERT_KEY = 'organizer_leave_alert_v1';
   var MAP_PROVIDER_KEY = 'organizer_map_provider_v1';
+  var AUTH_KEY = 'organizer_auth_v1';
+  var TUTORIAL_KEY = 'organizer_tutorial_v1';
   var DEFAULT_LOCATOR_LINK = 'https://vipapi.18gps.net//CheTT/CheTTgetPosition.aspx?id=7c730550-a968-49ab-a054-4578cd7a571c&lang=cn';
   var DEFAULT_LOCATOR_API = 'https://twilight-butterfly-f2a8.xieta1371.workers.dev';
   var LOCATOR_DIRECT_OBJ = '482db427-68d2-4d53-85cb-3c55fd4dfa81';
@@ -26,6 +28,12 @@
   var DEFAULT_MAP_POINT = { lat: 39.9087, lng: 116.3975 };
 
   var APP_VERSION_CHANGELOG = [
+    { version: '2.90', date: '2026-11-30', title: '登录注册与页面内气泡引导', items: [
+      '首次进入需登录或注册，注册完成后自动进入新手引导',
+      '使用指南改为页面内气泡高亮引导，边看 App 边学，支持跳过与分步回看',
+      '新增 9 步图文引导，覆盖设备地图、声音呼唤、逐物品自定义与设置',
+      '版本号更新到 2.90'
+    ] },
     { version: '2.89', date: '2026-11-30', title: '双定位坐标与使用指南更新', items: [
       '修正设备标记被放到手机坐标的问题，手机与设备现在分别使用各自 GPS 坐标',
       '距离不为 0 米时两个标记独立显示，距离 0 米时才部分重叠',
@@ -757,11 +765,18 @@
       '我的 · 个性化设置': '我的 · 個人化設定', '修改昵称头像、字体颜色语言，单独开启老年模式，设置提醒时间与通知时间。': '修改暱稱頭像、字體顏色語言，單獨開啟老年模式，設定提醒時間與通知時間。',
       '侧栏 · 分类与状态': '側欄 · 分類與狀態', '左滑或点菜单打开侧栏，可按状态良好、临期、过期、已开封、库存和回收站筛选。': '左滑或點選選單開啟側欄，可依状态良好、臨期、過期、已開封、庫存和回收站篩選。',
       '成就 · 等级与装扮': '成就 · 等級與裝扮', '等级横向一排展示，解锁卡面、头像框和动物头像框后点按即可更换。': '等級橫向一排展示，解鎖卡面、頭像框和動物頭像框後點按即可更換。',
-      '设备 · 双定位地图': '設備 · 雙定位地圖', '打开设备页即可看到地图：手机标记是您的 GPS 位置，小猫标记是设备位置。距离不为 0 米时按各自坐标显示，距离 0 米时两个标记部分重叠。': '打開設備頁即可看到地圖：手機標記是您的 GPS 位置，小貓標記是設備位置。距離不為 0 公尺時按各自座標顯示，距離 0 公尺時兩個標記部分重疊。',
-      '设备 · 绑定与状态': '設備 · 綁定與狀態', '从底部设备上拉面板可绑定或修改绑定，查看电量、在线状态和定位时间；右上角可切换高德 / 百度 / 腾讯地图。': '從底部設備上拉面板可綁定或修改綁定，查看電量、上線狀態和定位時間；右上角可切換高德 / 百度 / 騰訊地圖。',
-      '声音 · 呼唤物品': '聲音 · 呼喚物品', '保存物品名称后，用“点击呼唤”或“语音呼唤”让它发声；也可以直接说“手机在哪里”。': '儲存物品名稱後，用「點擊呼喚」或「語音呼喚」讓它發聲；也可以直接說「手機在哪裡」。',
-      '声音 · 逐项自定义': '聲音 · 逐項自訂', '每个已保存物品都可单独设置唤醒词、回复、音色、欢迎语音、退出语音、识别语言和常用词。': '每個已儲存物品都可單獨設定喚醒詞、回覆、音色、歡迎語音、退出語音、辨識語言和常用詞。',
-      '设置 · 偏好与语言': '設定 · 偏好與語言', '在设置里调整字体、颜色、语言与通知中心；语言切换后按钮文字也会同步显示英文。': '在設定裡調整字體、顏色、語言與通知中心；語言切換後按鈕文字也會同步顯示英文。',
+      '登录': '登入', '账号': '帳號', '请输入账号': '請輸入帳號', '请输入密码': '請輸入密碼', '请再次输入密码': '請再次輸入密碼',
+      '注册并进入': '註冊並進入', '登录并继续': '登入並繼續', '本机演示账号，数据仅保存在此设备': '本機示範帳號，資料僅儲存在此裝置',
+      '物品定位与声音呼唤助手': '物品定位與聲音呼喚助手', '跳过': '跳過', '两次密码不一致': '兩次密碼不一致', '注册成功': '註冊成功', '登录成功': '登入成功',
+      '欢迎使用寻迹': '歡迎使用尋跡', '底部只有设备 / 声音 / 设置三个入口。先停在设备页，学会看定位。': '底部只有設備 / 聲音 / 設定三個入口。先停在設備頁，學會看定位。',
+      '地图与双定位': '地圖與雙定位', '进入设备页就显示地图。手机气泡是您的 GPS 位置，小猫气泡是设备位置；距离不为 0 米时按各自坐标显示，距离 0 米时部分重叠。': '進入設備頁就顯示地圖。手機氣泡是您的 GPS 位置，小貓氣泡是設備位置；距離不為 0 公尺時按各自座標顯示，距離 0 公尺時部分重疊。',
+      '地图与卫星': '地圖與衛星', '右上角切换地图 / 卫星底图；点“选择地图”可切换高德、百度或腾讯地图。': '右上角切換地圖 / 衛星底圖；點「選擇地圖」可切換高德、百度或騰訊地圖。',
+      '刷新与导航': '重新整理與導航', '刷新位置会更新手机 GPS；物品导航会按当前地图打开到设备位置。': '重新整理位置會更新手機 GPS；物品導航會按目前地圖開啟到設備位置。',
+      '设备面板': '設備面板', '从底部设备上拉，可绑定或修改绑定，查看电量、在线状态和定位时间。': '從底部設備上拉，可綁定或修改綁定，查看電量、上線狀態和定位時間。',
+      '声音 · 呼唤物品': '聲音 · 呼喚物品', '输入物品名并保存，再用点击呼唤或语音呼唤让它发声；也可以直接问“手机在哪里”。': '輸入物品名稱並儲存，再用點擊呼喚或語音呼喚讓它發聲；也可以直接問「手機在哪裡」。',
+      '逐物品自定义': '逐物品自訂', '已保存物品每行都有自定义，可单独设置唤醒词、回复、音色、欢迎语音、退出语音和识别语言。': '已儲存物品每行都有自訂，可單獨設定喚醒詞、回覆、音色、歡迎語音、退出語音和辨識語言。',
+      '设置与指南': '設定與指南', '设置里可调整字体、颜色、语言与通知中心，随时重新打开本使用指南。': '設定裡可調整字體、顏色、語言與通知中心，隨時重新開啟本使用指南。',
+      '准备就绪。以后从设备页看定位、从声音页呼唤物品、从设置页改偏好。': '準備就緒。以後從設備頁看定位、從聲音頁呼喚物品、從設定頁改偏好。',
       '准备就绪，开始记录吧': '準備就緒，開始記錄吧',
       'App 呼叫标签，标签发声发光，按信号强弱找到物品。': 'App 呼叫標籤，標籤發聲發光，依訊號強弱找到物品。',
       '物品离开设定区域时自动提醒，防止遗忘或丢失。': '物品離開設定區域時自動提醒，防止遺忘或遺失。',
@@ -904,11 +919,18 @@
       '我的 · 个性化设置': 'Me · Personalize', '修改昵称头像、字体颜色语言，单独开启老年模式，设置提醒时间与通知时间。': 'Edit profile, fonts, theme and language; enable elder mode separately and set reminder times.',
       '侧栏 · 分类与状态': 'Sidebar · Categories', '左滑或点菜单打开侧栏，可按状态良好、临期、过期、已开封、库存和回收站筛选。': 'Open the sidebar to filter by good, expiring, expired, opened, stock and trash.',
       '成就 · 等级与装扮': 'Achievements · Levels', '等级横向一排展示，解锁卡面、头像框和动物头像框后点按即可更换。': 'Levels appear in one row; unlock and tap card skins, avatar frames and animal frames.',
-      '设备 · 双定位地图': 'Devices · Live map', '打开设备页即可看到地图：手机标记是您的 GPS 位置，小猫标记是设备位置。距离不为 0 米时按各自坐标显示，距离 0 米时两个标记部分重叠。': 'The map opens immediately. The phone marker is your GPS location and the cat marker is the device. When the distance is not 0 m each marker stays at its own coordinates; at 0 m they partly overlap.',
-      '设备 · 绑定与状态': 'Devices · Binding and status', '从底部设备上拉面板可绑定或修改绑定，查看电量、在线状态和定位时间；右上角可切换高德 / 百度 / 腾讯地图。': 'Pull up the bottom device panel to bind or edit a device, check battery, online status and location time; switch between Amap / Baidu / Tencent Maps from the top right.',
-      '声音 · 呼唤物品': 'Sound · Call an item', '保存物品名称后，用“点击呼唤”或“语音呼唤”让它发声；也可以直接说“手机在哪里”。': 'Save an item name, then tap Call or use Voice call to make it sound. You can also ask "Where is my phone?".',
-      '声音 · 逐项自定义': 'Sound · Per-item settings', '每个已保存物品都可单独设置唤醒词、回复、音色、欢迎语音、退出语音、识别语言和常用词。': 'Each saved item has its own wake word, reply, voice tone, welcome voice, exit voice, recognition language and common presets.',
-      '设置 · 偏好与语言': 'Settings · Preferences and language', '在设置里调整字体、颜色、语言与通知中心；语言切换后按钮文字也会同步显示英文。': 'Adjust font, theme, language and notification center in Settings. Button labels switch to English when you change the language.',
+      '登录': 'Sign in', '账号': 'Account', '请输入账号': 'Enter account', '请输入密码': 'Enter password', '请再次输入密码': 'Confirm password',
+      '注册并进入': 'Sign up & continue', '登录并继续': 'Sign in & continue', '本机演示账号，数据仅保存在此设备': 'Local demo account. Data stays on this device.',
+      '物品定位与声音呼唤助手': 'Item locator and voice caller', '跳过': 'Skip', '两次密码不一致': 'Passwords do not match', '注册成功': 'Account created', '登录成功': 'Signed in',
+      '欢迎使用寻迹': 'Welcome to Xunji', '底部只有设备 / 声音 / 设置三个入口。先停在设备页，学会看定位。': 'There are only three tabs: Devices, Sound and Settings. Stay on Devices first to learn the map.',
+      '地图与双定位': 'Map and two locations', '进入设备页就显示地图。手机气泡是您的 GPS 位置，小猫气泡是设备位置；距离不为 0 米时按各自坐标显示，距离 0 米时部分重叠。': 'The map opens immediately. The phone bubble is your GPS location and the cat bubble is the device. At non-zero distance each marker stays at its own coordinates; at 0 m they partly overlap.',
+      '地图与卫星': 'Map and satellite', '右上角切换地图 / 卫星底图；点“选择地图”可切换高德、百度或腾讯地图。': 'Use the top-right switch for Map / Satellite. Tap Map options to choose Amap, Baidu or Tencent.',
+      '刷新与导航': 'Refresh and navigate', '刷新位置会更新手机 GPS；物品导航会按当前地图打开到设备位置。': 'Refresh updates your phone GPS; Item navigation opens the current map to the device.',
+      '设备面板': 'Device panel', '从底部设备上拉，可绑定或修改绑定，查看电量、在线状态和定位时间。': 'Pull up the bottom device panel to bind or edit a device, check battery, online status and location time.',
+      '声音 · 呼唤物品': 'Sound · Call an item', '输入物品名并保存，再用点击呼唤或语音呼唤让它发声；也可以直接问“手机在哪里”。': 'Save an item name, then tap Call or use Voice call to make it sound. You can also ask "Where is my phone?".',
+      '逐物品自定义': 'Per-item settings', '已保存物品每行都有自定义，可单独设置唤醒词、回复、音色、欢迎语音、退出语音和识别语言。': 'Each saved item has its own wake word, reply, voice tone, welcome voice, exit voice and recognition language.',
+      '设置与指南': 'Settings and guide', '设置里可调整字体、颜色、语言与通知中心，随时重新打开本使用指南。': 'Adjust font, theme, language and notification center in Settings, and reopen this guide anytime.',
+      '准备就绪。以后从设备页看定位、从声音页呼唤物品、从设置页改偏好。': 'All set. Use Devices for location, Sound for calling items and Settings for preferences.',
       '准备就绪，开始记录吧': 'All set. Start organizing!',
       '我': 'Me', ' 件': ' pcs', '件 ›': 'pc ›',
       '年-月-日': 'YYYY-MM-DD', '日/月/年': 'DD/MM/YYYY',
@@ -969,6 +991,9 @@
     selectedIds: [],
     link: { mapExpanded: false, icon: '🐱' },
     tutorialStep: 0,
+    tutorialDone: false,
+    auth: null,
+    authMode: 'login',
     pref: null,
     folders: [],
     alertDismissed: '',
@@ -1151,6 +1176,18 @@
     return { items: JSON.parse(JSON.stringify(DEFAULT_ITEMS)), history: [], folders: DEFAULT_CATEGORIES.slice() };
   }
   function saveDB(db) { try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {} }
+  function loadAuth() {
+    try {
+      var raw = localStorage.getItem(AUTH_KEY);
+      var a = raw ? JSON.parse(raw) : null;
+      return a && a.user ? a : null;
+    } catch (e) { return null; }
+  }
+  function saveAuth() { try { localStorage.setItem(AUTH_KEY, JSON.stringify(state.auth)); } catch (e) {} }
+  function loadTutorialDone() {
+    try { return localStorage.getItem(TUTORIAL_KEY) === '1'; } catch (e) { return false; }
+  }
+  function saveTutorialDone() { try { localStorage.setItem(TUTORIAL_KEY, state.tutorialDone ? '1' : '0'); } catch (e) {} }
   function loadPref() {
     try {
       var raw = localStorage.getItem(PREF_KEY);
@@ -1307,7 +1344,7 @@
   function renderHeader() {
     var status = '';
     var header = $('#app-header');
-    var embedded = state.view === 'home' || state.view === 'me' || state.view === 'sound';
+    var embedded = state.view === 'home' || state.view === 'me' || state.view === 'sound' || state.view === 'auth';
     header.style.display = embedded ? 'none' : '';
     if (embedded) { header.innerHTML = status; return; }
 
@@ -1399,7 +1436,7 @@
     return state.view;
   }
   function renderNav() {
-    if (state.view === 'form') { $('#bottom-nav').innerHTML = ''; return; }
+    if (state.view === 'form' || state.view === 'auth') { $('#bottom-nav').innerHTML = ''; return; }
     var tabs = [
       { key: 'link', label: '设备' },
       { key: 'sound', label: '声音' },
@@ -1639,7 +1676,8 @@
     renderNav();
     var view = $('#app-view');
     destroyLeafletMap('small');
-    if (state.view === 'home') view.innerHTML = homeHTML();
+    if (state.view === 'auth') view.innerHTML = authHTML();
+    else if (state.view === 'home') view.innerHTML = homeHTML();
     else if (state.view === 'search') view.innerHTML = searchHTML();
     else if (state.view === 'alerts') view.innerHTML = alertDetailHTML();
     else if (state.view === 'notifications') view.innerHTML = notificationHTML();
@@ -1830,11 +1868,15 @@
   /* ---------------- 新手教程 ---------------- */
   function tutorialSteps() {
     return [
-      { key: 'device', title: '设备 · 双定位地图', body: '打开设备页即可看到地图：手机标记是您的 GPS 位置，小猫标记是设备位置。距离不为 0 米时按各自坐标显示，距离 0 米时两个标记部分重叠。' },
-      { key: 'deviceBind', title: '设备 · 绑定与状态', body: '从底部设备上拉面板可绑定或修改绑定，查看电量、在线状态和定位时间；右上角可切换高德 / 百度 / 腾讯地图。' },
-      { key: 'sound', title: '声音 · 呼唤物品', body: '保存物品名称后，用“点击呼唤”或“语音呼唤”让它发声；也可以直接说“手机在哪里”。' },
-      { key: 'soundCustom', title: '声音 · 逐项自定义', body: '每个已保存物品都可单独设置唤醒词、回复、音色、欢迎语音、退出语音、识别语言和常用词。' },
-      { key: 'settings', title: '设置 · 偏好与语言', body: '在设置里调整字体、颜色、语言与通知中心；语言切换后按钮文字也会同步显示英文。' }
+      { view: 'link', target: '.bottom-nav [data-view="link"]', title: '欢迎使用寻迹', body: '底部只有设备 / 声音 / 设置三个入口。先停在设备页，学会看定位。' },
+      { view: 'link', target: '.link-map-full', title: '地图与双定位', body: '进入设备页就显示地图。手机气泡是您的 GPS 位置，小猫气泡是设备位置；距离不为 0 米时按各自坐标显示，距离 0 米时部分重叠。' },
+      { view: 'link', target: '.map-layer-switch', title: '地图与卫星', body: '右上角切换地图 / 卫星底图；点“选择地图”可切换高德、百度或腾讯地图。' },
+      { view: 'link', target: '.map-actions', title: '刷新与导航', body: '刷新位置会更新手机 GPS；物品导航会按当前地图打开到设备位置。' },
+      { view: 'link', target: '.device-drawer-handle', title: '设备面板', body: '从底部设备上拉，可绑定或修改绑定，查看电量、在线状态和定位时间。' },
+      { view: 'sound', target: '.sound-page .sound-card', title: '呼唤物品', body: '输入物品名并保存，再用点击呼唤或语音呼唤让它发声；也可以直接问“手机在哪里”。' },
+      { view: 'sound', target: '.sound-btn-row.three [data-action="open-sound-settings"]', title: '逐物品自定义', body: '已保存物品每行都有自定义，可单独设置唤醒词、回复、音色、欢迎语音、退出语音和识别语言。' },
+      { view: 'me', target: '[data-action="go-tutorial"]', title: '设置与指南', body: '设置里可调整字体、颜色、语言与通知中心，随时重新打开本使用指南。' },
+      { view: 'link', target: '.bottom-nav', title: '开始使用', body: '准备就绪。以后从设备页看定位、从声音页呼唤物品、从设置页改偏好。' }
     ];
   }
   function guideArt(key) {
@@ -1857,23 +1899,76 @@
     };
     return '<svg class="guide-svg" viewBox="0 0 160 120" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + (art[key] || art.home) + '</svg>';
   }
-  function tutorialHTML() {
+  function coachHTML() {
     var steps = tutorialSteps();
     var i = Math.max(0, Math.min(state.tutorialStep, steps.length - 1));
     var s = steps[i];
-    var last = i === steps.length - 1;
-    return '<div class="page tutorial-page">' +
-      '<div class="tutorial-progress">' + steps.map(function (_, n) {
-        return '<span class="' + (n <= i ? 'on' : '') + '"></span>';
-      }).join('') + '</div>' +
-      '<div class="tutorial-head"><span>' + tr('使用指南 · 一步一步学会寻迹') + '</span><span>' + tr('第 ' + (i + 1) + ' 步 / 共 ' + steps.length + ' 步') + '</span></div>' +
-      '<div class="tutorial-card"><div class="guide-illus">' + guideArt(s.key) + '</div>' +
-        '<div class="guide-copy"><div class="tutorial-title">' + tr(s.title) + '</div><p>' + tr(s.body) + '</p></div></div>' +
-      '<div class="tutorial-actions">' +
-        '<button class="btn" data-action="tutorial-prev"' + (i === 0 ? ' disabled' : '') + '>' + tr('上一步') + '</button>' +
-        '<button class="btn btn-primary" data-action="tutorial-next">' + tr(last ? '开始使用' : '下一步') + '</button>' +
+    var dots = steps.map(function (_, n) {
+      return '<button class="coach-dot' + (n === i ? ' on' : '') + '" data-action="coach-goto" data-step="' + n +
+        '" aria-label="' + tr('第 ' + (n + 1) + ' 步') + '"></button>';
+    }).join('');
+    return '<div class="coach-layer">' +
+      '<div class="coach-spot" id="coach-spot"></div>' +
+      '<div class="coach-panel">' +
+        '<div class="coach-top"><span>' + tr('第 ' + (i + 1) + ' 步 / 共 ' + steps.length + ' 步') + '</span>' +
+        '<button data-action="coach-skip">' + tr('跳过') + '</button></div>' +
+        '<div class="coach-title">' + tr(s.title) + '</div>' +
+        '<div class="coach-body">' + tr(s.body) + '</div>' +
+        '<div class="coach-dots">' + dots + '</div>' +
+        '<div class="coach-actions">' +
+          '<button class="btn" data-action="coach-prev"' + (i === 0 ? ' disabled' : '') + '>' + tr('上一步') + '</button>' +
+          '<button class="btn btn-primary" data-action="coach-next">' + tr(i === steps.length - 1 ? '开始使用' : '下一步') + '</button>' +
+        '</div>' +
       '</div>' +
     '</div>';
+  }
+  function positionCoachSpot() {
+    var steps = tutorialSteps();
+    var s = steps[Math.max(0, Math.min(state.tutorialStep, steps.length - 1))];
+    var spot = $('#coach-spot');
+    var screen = $('.device-screen');
+    if (!spot || !screen) return;
+    var sr = screen.getBoundingClientRect();
+    var target = s && s.target ? document.querySelector(s.target) : null;
+    var r = target ? target.getBoundingClientRect() : { left: sr.left + 16, top: sr.top + 72, width: sr.width - 32, height: 120 };
+    var pad = 6;
+    spot.style.left = Math.max(4, r.left - sr.left - pad) + 'px';
+    spot.style.top = Math.max(4, r.top - sr.top - pad) + 'px';
+    spot.style.width = Math.min(sr.width - 8, r.width + pad * 2) + 'px';
+    spot.style.height = Math.min(sr.height - 8, r.height + pad * 2) + 'px';
+    var panel = $('.coach-panel');
+    if (panel) {
+      if (r.top - sr.top > sr.height * 0.55) panel.classList.add('top');
+      else panel.classList.remove('top');
+    }
+  }
+  function setCoachStep(n) {
+    var steps = tutorialSteps();
+    n = Math.max(0, Math.min(n, steps.length - 1));
+    state.tutorialStep = n;
+    var s = steps[n];
+    if (state.view !== s.view) {
+      state.view = s.view;
+      state.overlay = null;
+      state.sheet = null;
+      state.sidebarOpen = false;
+      render();
+    }
+    state.overlay = { type: 'coach', step: n };
+    renderOverlay();
+  }
+  function startCoach() {
+    state.tutorialStep = 0;
+    setCoachStep(0);
+  }
+  function finishCoach() {
+    state.overlay = null;
+    state.tutorialStep = 0;
+    state.tutorialDone = true;
+    saveTutorialDone();
+    state.view = 'link';
+    render();
+    toast('准备就绪，开始记录吧');
   }
 
   /* ---------------- 修改密码 ---------------- */
@@ -1944,6 +2039,25 @@
         '<div class="achv-group"><div class="achv-label">' + tr('卡面') + '</div><div class="dress-row">' + skinButtons(CARD_SKINS, 'card', state.pref.frame) + '</div></div>' +
         '<div class="achv-group"><div class="achv-label">' + tr('头像框') + '</div><div class="dress-row">' + skinButtons(AVATAR_FRAMES, 'frame', state.pref.avatarFrame) + '</div></div>' +
         '<div class="achv-group"><div class="achv-label">' + tr('动物头像框') + '</div><div class="dress-row animal-row">' + skinButtons(ANIMAL_FRAMES, 'animal', state.pref.animalFrame) + '</div></div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  /* ---------------- 登录 / 注册 ---------------- */
+  function authHTML() {
+    var reg = state.authMode === 'register';
+    return '<div class="page auth-page">' +
+      '<div class="auth-brand"><div class="auth-logo">寻</div><h1>' + tr('寻迹') + '</h1><p>' + tr('物品定位与声音呼唤助手') + '</p></div>' +
+      '<div class="auth-card">' +
+        '<div class="auth-tabs">' +
+          '<button class="' + (reg ? '' : 'active') + '" data-action="auth-mode" data-mode="login">' + tr('登录') + '</button>' +
+          '<button class="' + (reg ? 'active' : '') + '" data-action="auth-mode" data-mode="register">' + tr('注册') + '</button>' +
+        '</div>' +
+        '<div class="auth-field"><label>' + tr('账号') + '</label><input id="auth-user" class="form-input" placeholder="' + tr('请输入账号') + '"></div>' +
+        '<div class="auth-field"><label>' + tr('密码') + '</label><input id="auth-pass" class="form-input" type="password" placeholder="' + tr('请输入密码') + '"></div>' +
+        (reg ? '<div class="auth-field"><label>' + tr('确认密码') + '</label><input id="auth-pass2" class="form-input" type="password" placeholder="' + tr('请再次输入密码') + '"></div>' : '') +
+        '<button class="btn btn-primary auth-submit" data-action="auth-submit">' + tr(reg ? '注册并进入' : '登录并继续') + '</button>' +
+        '<div class="auth-note">' + tr('本机演示账号，数据仅保存在此设备') + '</div>' +
       '</div>' +
     '</div>';
   }
@@ -3684,6 +3798,7 @@
   function overlayHTML() {
     var o = state.overlay;
     if (!o) return '';
+    if (o.type === 'coach') return coachHTML();
     if (o.type === 'date') {
       return '<div class="sheet-mask show" data-action="cancel-date"></div>' +
         '<div class="sheet show date-sheet">' + calendarPickerHTML(o) + '</div>';
@@ -3777,7 +3892,8 @@
     if (state.overlay && state.sheet) { state.sheet = null; renderSheet(); }
     if (document.body) {
       document.body.classList.toggle('map-full-open', !!(state.overlay && state.overlay.type === 'mapFull'));
-      document.body.classList.toggle('overlay-open', !!state.overlay);
+      var coachOpen = !!(state.overlay && state.overlay.type === 'coach');
+      document.body.classList.toggle('overlay-open', !!state.overlay && !coachOpen);
       document.body.classList.toggle('device-bind-open', !!(state.overlay &&
         (state.overlay.type === 'deviceBind' || state.overlay.type === 'deviceAccess')));
     }
@@ -3787,6 +3903,7 @@
     applyI18n(root);
     fixRenderedText(root);
     if (state.overlay && state.overlay.type === 'mapFull') setTimeout(function () { syncLeafletMap('leaflet-map-full'); }, 0);
+    if (state.overlay && state.overlay.type === 'coach') setTimeout(positionCoachSpot, 0);
   }
   function openInfo(title, body) { state.overlay = { type: 'info', title: title, body: body }; renderOverlay(); }
   function openList(title, key, options, value) {
@@ -3994,6 +4111,7 @@
     render();
   }
   function goBack() {
+    if (state.overlay && state.overlay.type === 'coach') { finishCoach(); return; }
     if (state.overlay) { state.overlay = null; renderOverlay(); return; }
     if (state.sheet) { state.sheet = null; renderSheet(); return; }
     if (state.multiSelect) { exitMultiSelect(); return; }
@@ -4336,7 +4454,7 @@
       case 'open-prefs': case 'go-prefs': openView('prefs'); break;
       case 'go-me': openView('me'); break;
       case 'go-link': openView('link'); break;
-      case 'go-tutorial': state.tutorialStep = 0; openView('tutorial'); break;
+      case 'go-tutorial': startCoach(); break;
       case 'go-password': openView('password'); break;
       case 'go-achievement': openView('achievement'); break;
       case 'edit-profile':
@@ -4500,12 +4618,43 @@
         if (!oldPw || !newPw || !confirmPw || !newPw.value) { toast('请填写新密码'); break; }
         if (newPw.value !== confirmPw.value) { toast('两次新密码不一致'); break; }
         toast('密码已更新'); goBack(); break;
+      case 'coach-next':
       case 'tutorial-next':
-        if (state.tutorialStep < tutorialSteps().length - 1) { state.tutorialStep++; render(); }
-        else { state.tutorialStep = 0; goBack(); toast('准备就绪，开始记录吧'); }
+        if (state.tutorialStep < tutorialSteps().length - 1) setCoachStep(state.tutorialStep + 1);
+        else finishCoach();
         break;
+      case 'coach-prev':
       case 'tutorial-prev':
-        if (state.tutorialStep > 0) { state.tutorialStep--; render(); }
+        if (state.tutorialStep > 0) setCoachStep(state.tutorialStep - 1);
+        break;
+      case 'coach-skip': finishCoach(); break;
+      case 'coach-goto': setCoachStep(Number(el.getAttribute('data-step')) || 0); break;
+      case 'auth-mode':
+        state.authMode = el.getAttribute('data-mode') === 'register' ? 'register' : 'login';
+        render();
+        break;
+      case 'auth-submit':
+        var regMode = state.authMode === 'register';
+        var authUser = $('#auth-user') ? String($('#auth-user').value || '').trim() : '';
+        var authPass = $('#auth-pass') ? String($('#auth-pass').value || '') : '';
+        if (!authUser) { toast('请输入账号'); break; }
+        if (!authPass) { toast('请输入密码'); break; }
+        if (regMode) {
+          var authPass2 = $('#auth-pass2') ? String($('#auth-pass2').value || '') : '';
+          if (authPass !== authPass2) { toast('两次密码不一致'); break; }
+          state.auth = { user: authUser, time: Date.now() };
+          state.tutorialDone = false;
+          saveAuth();
+          saveTutorialDone();
+          toast('注册成功');
+          startCoach();
+        } else {
+          state.auth = state.auth && state.auth.user === authUser ? state.auth : { user: authUser, time: Date.now() };
+          saveAuth();
+          toast('登录成功');
+          if (state.tutorialDone) { state.view = 'link'; render(); }
+          else startCoach();
+        }
         break;
       case 'toggle-compact': state.compact = !state.compact; render(); break;
       case 'toggle-detail-collapse': state.detailCollapsed = !state.detailCollapsed; render(); break;
@@ -4517,7 +4666,13 @@
         else { state.pref.frame = frameName; toast('卡面已更新'); }
         savePref(); render(); break;
       case 'register-submit':
-        toast('注册信息已保存'); state.view = 'home'; render(); break;
+        toast('注册信息已保存');
+        state.auth = { user: '本机用户', time: Date.now() };
+        saveAuth();
+        state.tutorialDone = false;
+        saveTutorialDone();
+        startCoach();
+        break;
       case 'open-item': openItem(id); break;
       case 'edit-item': editItem(id); break;
       case 'toggle-item-opened': toggleOpened(id); break;
@@ -4831,10 +4986,20 @@
     loadLocatorLink();
     loadDeviceBind();
     loadDeviceApi();
-    if (typeof window !== 'undefined' && window.location && window.location.hash === '#register') state.view = 'register';
+    state.auth = loadAuth();
+    state.tutorialDone = loadTutorialDone();
+    var autoCoach = false;
+    if (!state.auth) {
+      state.view = 'auth';
+      state.authMode = 'login';
+    } else if (typeof window !== 'undefined' && window.location && window.location.hash !== '#register' && !state.tutorialDone) {
+      autoCoach = true;
+    }
+    if (typeof window !== 'undefined' && window.location && window.location.hash === '#register' && state.auth) state.view = 'register';
     bindEvents();
     applyTheme();
     render();
+    if (autoCoach) startCoach(0);
     if (state.leaveAlertEnabled) startLeaveAlertWatch();
   }
 
