@@ -6,7 +6,7 @@
   'use strict';
 
   /* ---------------- 常量 ---------------- */
-  var APP_VERSION = '2.93';
+  var APP_VERSION = '2.94';
   var DB_KEY = 'organizer_local_v2';
   var PREF_KEY = 'organizer_pref_v2';
   var HISTORY_KEY = 'organizer_search_history_v2';
@@ -28,6 +28,13 @@
   var DEFAULT_MAP_POINT = { lat: 39.9087, lng: 116.3975 };
 
   var APP_VERSION_CHANGELOG = [
+    { version: '2.94', date: '2026-11-30', title: '英文文案补全与主题默认调整', items: [
+      '设备面板、绑定弹窗、设置选项、通知中心全部补全英文文案',
+      '系统更新日志英文界面改为完整英文显示',
+      '新手引导第一步高亮框对齐“设备”文字',
+      '暖白改为系统默认主题并排在颜色选项第一位，黑白主题改为纯白背景',
+      '版本号更新到 2.94'
+    ] },
     { version: '2.93', date: '2026-11-30', title: '引导层级与标记修正', items: [
       '新手引导弹窗提升到最高层级，不再被地图按钮、状态文字和设备面板遮挡',
       '设备抽屉文字居中，左右间距一致',
@@ -483,6 +490,469 @@
     ] }
   ];
 
+  var CHANGELOG_EN = {
+    '2.94': { title: 'English copy completion and theme defaults', items: [
+      'Completed English copy for the device sheet, binding sheet, settings options and notification center',
+      'Changelog now shows full English text when the English language is selected',
+      'Onboarding step 1 highlight box is aligned with the Devices label',
+      'Warm white is now the default theme and first color option; Mono changed to a pure white background',
+      'Version updated to 2.94'
+    ] },
+    '2.93': { title: 'Guide layering and marker fixes', items: [
+      'Onboarding popups now stay on top and are no longer covered by map buttons, status text or the device panel',
+      'Device drawer text is centered with equal spacing on both sides',
+      'Removed the "My phone" text under the phone marker; at 0 m only one dot is shown',
+      'English interface shows Account and Password',
+      'Version updated to 2.93'
+    ] },
+    '2.92': { title: 'Icon and color update', items: [
+      'Removed Baidu Maps from Map options; only Amap and Tencent Maps remain',
+      'App icon, PWA icons and sign-in logo replaced with the new location microphone design',
+      'Palette updated to cream background, warm brown text and teal / purple accents',
+      'Version updated to 2.92'
+    ] },
+    '2.91': { title: 'Account input update', items: [
+      'Removed the demo account note shown to every user on the sign-in page',
+      'Account input changed to phone number or email with format validation',
+      'Version updated to 2.91'
+    ] },
+    '2.90': { title: 'Sign-in, sign-up and in-page guide', items: [
+      'Sign-in or sign-up is required on first open; onboarding starts after sign-up',
+      'Guide changed to in-page bubble highlights; learn while using the app, with skip and step navigation',
+      'Added 9 steps covering device map, voice calling, per-item settings and preferences',
+      'Version updated to 2.90'
+    ] },
+    '2.89': { title: 'Dual-location coordinates and guide', items: [
+      'Fixed device marker using phone coordinates; phone and device now use their own GPS coordinates',
+      'At non-zero distance markers are independent; at 0 m they partly overlap',
+      'Regenerated the guide for the current three-tab layout with Chinese and English text',
+      'Fixed Baidu tile detection and added Referer guidance with manual fallback'
+    ] },
+    '2.88': { title: 'English map button translation', items: [
+      'Top-right Map / Satellite switch shows Map / Satellite in English',
+      'Version updated to 2.88'
+    ] },
+    '2.87': { title: 'Marker coordinate rule fix', items: [
+      'At non-zero distance phone and item markers use their own GPS coordinates with no manual offset',
+      'At 0 m the item marker was moved slightly up to partly overlap the phone marker',
+      'Version updated to 2.87'
+    ] },
+    '2.86': { title: 'Map markers and per-item sound settings', items: [
+      'Hid blue POI text on the map while keeping custom phone and device labels',
+      'Separated markers at non-zero distance to avoid overlap',
+      'Added per-item wake words, replies, voice tone, welcome and exit sounds',
+      'Sound settings page added a back button and current item hint'
+    ] },
+    '2.85': { title: 'Baidu map and sound interaction', items: [
+      'Baidu Maps keeps its own map with no auto switch to Amap; failure shows Referer guidance and retry',
+      'Phone and device markers on all platforms using browser location permission',
+      'Enlarged Call item title and added a save button beside the input',
+      'Sound settings support new common wake words / replies and swapped preview / save positions',
+      'Notification center changed to location movement alert; bottom tab renamed Settings; added "Where is my phone?" voice answer'
+    ] },
+    '2.84': { title: 'Device handle and phone marker fix', items: [
+      'Restored the white device box and hid the blank bar from closed sheets',
+      'Added the "My phone" blue bubble with delayed remount to ensure it shows',
+      'Fixed fallback map conflicts by clearing old instances when switching map source',
+      'Version updated to 2.84'
+    ] },
+    '2.83': { title: 'Baidu fallback and map detail changes', items: [
+      'Switch to Amap within 1.2 s when Baidu tile size detection fails',
+      'Restored cat device marker; phone label represents the user only',
+      'Removed the fullscreen map button',
+      'Enlarged item navigation text, widened gray-text spacing and changed device handle to a thin line'
+    ] },
+    '2.82': { title: 'Tencent location and Baidu map fixes', items: [
+      'Rewrote the phone marker with the official TMap DOMOverlay pattern to fix missing Tencent location',
+      'Baidu map listens to tilesloaded and switches to Amap immediately when tiles fail',
+      'Version updated to 2.82'
+    ] },
+    '2.81': { title: 'Sound settings page and map markers', items: [
+      'Sound customization changed from a sheet to a full page with multiline input for long text',
+      'Default map marker changed to a small phone label',
+      'Fixed duplicate coordinate conversion for the Tencent phone marker',
+      'Baidu map auto switched to Amap on tile failure'
+    ] },
+    '2.80': { title: 'Map overlays and sheet occlusion fixes', items: [
+      'Map buttons changed to a single row; fixed text and device panel occlusion when sheets open',
+      'Fixed Tencent user coordinates and map switching click issues',
+      'Closing find / bind / icon sheets also collapses the device panel',
+      'Me page removed avatar, name and ID; removed the useless arrow beside the device'
+    ] },
+    '2.79': { title: 'Fullscreen map and sound details', items: [
+      'Device page changed to a fullscreen map with a bottom sheet for device info',
+      'Map prioritizes the user phone GPS location',
+      'Fixed Tencent controls / labels and added Baidu failure fallback',
+      'Common replies highlight, tap-to-call, welcome / exit sounds now play in the calling flow'
+    ] },
+    '2.78': { title: 'Sound customization and device battery', items: [
+      'Sound page kept only the top call card and three buttons; removed common items',
+      'Added sound customization sheet: wake word, reply, voice tone, welcome / exit voice, bilingual recognition',
+      'Added local AI recognition of item names when binding',
+      'Device card shows the rechargeable locator battery; version updated to 2.78'
+    ] },
+    '2.77': { title: 'Sound page simplification and map optimization', items: [
+      'Sound page simplified to a left-aligned plain layout',
+      'Moved Edit binding into the device card action row',
+      'Hidden Tencent / Baidu watermark text and cleaned up undefined text',
+      'Delayed refresh after Baidu switch; version updated to 2.77'
+    ] },
+    '2.76': { title: 'Always-visible map and refreshed sound page', items: [
+      'Device page shows the full map immediately without binding first',
+      'Map uses the expanded height and the capability section was removed',
+      'Sound page redesigned with a pulse header and step cards',
+      'Me page removed elder mode, notification time and alert sound; version updated to 2.76'
+    ] },
+    '2.75': { title: 'Device map and sound customization', items: [
+      'Bottom tabs evenly spaced with Sound in the center; Link renamed to Devices',
+      'Device page shows the map on open; item binding entry moved below the device area',
+      'Sound page added voice calling and saveable custom responses',
+      'Version updated from 2.74 to 2.75'
+    ] },
+    '2.74': { title: 'Simplified navigation and sound page', items: [
+      'Bottom navigation changed to Link / Sound / Me; removed Home, Category and plus',
+      'Added Sound page; items respond by voice when called',
+      'Me page removed the personal info section',
+      'Version updated from 2.73 to 2.74'
+    ] },
+    '2.73': { title: 'Map option layout', items: [
+      'Map options sheet changed from two columns to one row of three',
+      'Order changed to Amap / Tencent / Baidu with Amap first by default',
+      'Selected item keeps green background with white text; others use light gray with dark text'
+    ] },
+    '2.72': { title: 'Removed Google Maps option', items: [
+      'Removed Google Maps from Map options; only Amap / Baidu / Tencent remain',
+      'Item navigation no longer offers Google Maps to avoid unstable fallback maps',
+      'Old Google Maps selection automatically falls back to Amap'
+    ] },
+    '2.71': { title: 'No-key map fallback', items: [
+      'Choosing Google Maps used an open map layer without a key or billing account',
+      'Google Maps navigation still opened Google Maps; markers, phone location, map / satellite switch and distance stayed the same',
+      'Open map tiles depend on the network and may be slower in China'
+    ] },
+    '2.70': { title: 'Tencent map integration', items: [
+      'Choosing Tencent Maps switched the small and full maps to Tencent official tiles',
+      'Kept item photo markers, phone marker, map / satellite switch and navigation logic',
+      'Tencent Maps uses the supplied JavaScript API key and falls back to Amap when not loaded'
+    ] },
+    '2.69': { title: 'Baidu map integration', items: [
+      'Choosing Baidu Maps switched the small and full maps to Baidu official tiles',
+      'Kept item photo markers, phone marker, map / satellite switch and navigation logic',
+      'Baidu Maps uses a browser AK with Referer whitelist'
+    ] },
+    '2.68': { title: 'Map source selection', items: [
+      'Map options now set the active map source, default Amap; selected item green, others light gray',
+      'Map source is saved locally; item navigation uses the selected map',
+      'Opening Baidu / Tencent / Google navigation needs no key; embedded maps need their own JS API keys'
+    ] },
+    '2.67': { title: 'Edit button size tweak', items: [
+      'Item detail Edit button enlarged to match the Save button on the new item page'
+    ] },
+    '2.66': { title: 'Multilingual and detail editing improvements', items: [
+      'Completed English translations; expiry alerts, device page and settings no longer mix Chinese and English',
+      'Photo preview shows the full image without cropping; item photos can be opened fullscreen',
+      'Location requests disable cache for better iPhone accuracy; device online badge changed to green with white text',
+      'Item detail back arrow enlarged, Edit moved to the top right, bottom collapse button removed and item name enlarged',
+      'Edit page separated from new page; top-right button changed to Update; restock tag can be shown when quantity increases'
+    ] },
+    '2.65': { title: 'Desktop location permission entry', items: [
+      'Added Enable my location / Re-enable location buttons in the device map info area for desktop browsers',
+      'Location failure text changed to Allow browser location or enable system location service',
+      'After allowing location, the app shows the phone blue dot and calculates distance to the item; item location still comes from the device'
+    ] },
+    '2.64': { title: 'Distinguishing location and report time', items: [
+      'Map info shows both Located at and Reported at to separate real GPS time from the latest heartbeat time',
+      'Location API parses heart_time / sys_time so the latest time from the cloud can be seen in the app',
+      'Both Workers return the report time field; redeployed Workers can show it on the cloud path too'
+    ] },
+    '2.63': { title: 'Desktop location fallback', items: [
+      'When the cloud share code fails, the app falls back to the same direct location used on mobile instead of only showing Share code expired',
+      'Desktop can read the item location; desktop location permission is only used for My location and distance'
+    ] },
+    '2.62': { title: 'Binding sheet text alignment', items: [
+      'New item option and item name input are both left aligned',
+      'Any entered item name stays left aligned for a consistent visual start'
+    ] },
+    '2.61': { title: 'Collapse key and button tweaks', items: [
+      'Binding sheet Cancel / Done buttons increased to 52 px for a larger tap area',
+      'Device collapse key beside Delete binding changed to the same SVG chevron as Home in dark gray',
+      'Home collapse key changed to the same dark gray as the sort button instead of green'
+    ] },
+    '2.60': { title: 'Binding sheet box consistency', items: [
+      'All inputs, selects, photo preview boxes, photo button and bottom buttons in the binding sheet set to 46 px height',
+      'Photo box and device ID / password inputs are the same height for a tidier layout'
+    ] },
+    '2.59': { title: 'Binding sheet and category optimization', items: [
+      'Binding device title moved down slightly; photo preview and right button borders aligned',
+      'Category All no longer jumps to Home; it stays in category navigation with the title All',
+      'Bottom nav keeps Category highlighted on the All list; tapping Home returns to the real home page'
+    ] },
+    '2.58': { title: 'Tag and sheet detail optimization', items: [
+      'Expired tag now sits next to the green stock tag; expired items show at most category / stock / expired tags',
+      'Category icon changed to teal to avoid clashing with the other seven status icons',
+      'Opening the binding sheet hides the covered map / satellite switch and tightens title spacing',
+      'Open Amap in one tap changed to Open map in one tap; expiry alert green tip split into two lines by semicolon'
+    ] },
+    '2.57': { title: 'Item card layout adjustment', items: [
+      'Item cards have three base tags: category, stock and location',
+      'Expired items show a separate red Expired tag on the right, aligned with the base tags',
+      'Normal items no longer show expiring / opened extra tags for a more consistent card'
+    ] },
+    '2.56': { title: 'Tag count and built-in cloud URL', items: [
+      'Item cards show at most three tags: category, stock and status first, location as a supplement',
+      'Cloud device API URL is built in; binding only needs device ID and password / share code',
+      'Removed the Cloud API URL input from the binding sheet and simplified the hint'
+    ] },
+    '2.55': { title: 'Tag and category navigation optimization', items: [
+      'Removed the duplicate Remaining X tag; only the green Stock X tag remains',
+      'Item cards add location and expiring / expired / opened status tags',
+      'Category filter, stock overview, category management and category groups keep Category highlighted',
+      'Stock overview supports tapping a category to view items and returns to stock overview',
+      'Item category changed to a blue folder icon to distinguish it from stock and bottom navigation',
+      'Device page removed battery text and bar; device buttons and capability section moved up'
+    ] },
+    '2.54': { title: 'Category icon unification', items: [
+      'Category page and sidebar icons changed to unified line SVGs for consistent iOS / Android display',
+      'All, Good, Expiring, Expired, Opened, Stock and Trash icons redesigned by meaning',
+      'Icon colors match status semantics; item category uses a four-grid icon for a cleaner look'
+    ] },
+    '2.53': { title: 'Device page operation improvements', items: [
+      'Get location changed to Item navigation; choose an item to open Amap navigation to its position',
+      'Hidden Amap copyright text at the bottom left; device button compressed and centered',
+      'Away alert changed to a switch; when on it keeps watching location and shows a red alert beyond 60 m',
+      'Device battery uses the real battery from location data; fake signal removed; low battery alert replaced by item navigation',
+      'Delete binding requires selecting checkboxes then confirming; supports select all and one-tap collapse'
+    ] },
+    '2.52': { title: 'Map marker style adjustment', items: [
+      'Item marker text removed; now a white circle icon with a blue dot',
+      'Added a user phone marker: white circle phone icon with a blue dot'
+    ] },
+    '2.51': { title: 'Refresh Amap script and enlarge fallback map', items: [
+      'Added a version parameter to the Amap script URL to avoid stale failed caches',
+      'Fallback map window height increased so the small map is no longer tiny'
+    ] },
+    '2.50': { title: 'Automatic map fallback', items: [
+      'When the official Amap map fails due to whitelist or loading issues, automatically switch to the local fallback map instead of only showing Map load failed',
+      'Confirmed the live domain is ananpaofu.github.io; the Amap whitelist should include it'
+    ] },
+    '2.49': { title: 'Official Amap integration', items: [
+      'Embedded map changed to the official Amap JS API with the supplied key and security code',
+      'Map clarity, colors and building rendering match the official Amap page; no unofficial raster tiles',
+      'Kept item photo bubbles, live status, map / satellite switch and fullscreen back; no navigation popup or ads'
+    ] },
+    '2.48': { title: 'Building map and bubble layout restored', items: [
+      'Road tiles switched back to an Amap style with buildings; zoom 17 verified; higher zoom scales existing tiles',
+      'Further increased map color contrast',
+      'Item bubbles widened with smaller icons and text and more space to avoid text overflow'
+    ] },
+    '2.47': { title: 'Fixed blank zoom and map colors', items: [
+      'Limited maximum tile zoom to 17; higher zoom scales existing tiles instead of showing blank maps',
+      'Road map switched back to a more colorful Amap tile style with higher saturation and contrast'
+    ] },
+    '2.46': { title: 'Simplified map sheet', items: [
+      'Removed the white detailed label inside the map; kept only the item photo / icon bubble',
+      'Appended live item status (Still / Moving) after the gray distance text below the map',
+      'Map supports free zoom; small map starts one zoom level higher for a more specific position'
+    ] },
+    '2.45': { title: 'Tag layout and map clarity', items: [
+      'Live tracking label changed to a fixed width with four rows inside the white box and tighter line spacing',
+      'Map switched to a darker Amap tile style at 128 px for clearer text and roads',
+      'Limited minimum zoom and locked label level so labels do not distort or disappear when zooming'
+    ] },
+    '2.44': { title: 'Fixed blank map and tracking label', items: [
+      'Fixed the Amap tile URL so the map is no longer blank; replaced with verified accessible clear tiles',
+      'Removed Item location; the label changed to four live rows: tracking distance / status (still time) / signal / location',
+      'Label content refreshes with every location update'
+    ] },
+    '2.43': { title: 'Map clarity and fullscreen fix', items: [
+      'Amap tiles changed to 2x images for clearer text, roads and patterns',
+      'Live item label enlarged; kept Item location with distance, status and time',
+      'Fixed the double-layer issue where the small map remained under the fullscreen map and added a back button'
+    ] },
+    '2.42': { title: 'Fixed map load failure', items: [
+      'Leaflet map script and styles are deployed with the app instead of relying on an external CDN',
+      'Fixed Map load failed, check network and retry on some mobile networks'
+    ] },
+    '2.41': { title: 'Clean live map', items: [
+      'Embedded map changed to a pure map canvas with no third-party popups or ads such as invite friends, new-user perks or taxi',
+      'Item photo bubble fixed at the real coordinate; distance, status and time update after refresh and follow drag / zoom',
+      'Added Map / Satellite switch at the top right with native drag and zoom'
+    ] },
+    '2.40': { title: 'Navigation buttons only in fullscreen', items: [
+      'Small and expanded maps hide the navigation choice buttons at the bottom of the page',
+      'Navigation choice buttons below the map only appear in fullscreen map mode'
+    ] },
+    '2.39': { title: 'Live location label', items: [
+      'Embedded map changed to a Baidu marker map; removed the View route / Go to Amap popup at the bottom',
+      'Item photo bubble adds live distance, status and location time and updates after refresh',
+      'Map info window changed to live distance / status / time instead of device ID and broken images'
+    ] },
+    '2.38': { title: 'Amap marker map', items: [
+      'Embedded map changed to an Amap marker map; no longer shows device ID and broken images from the old page',
+      'Removed the draggable map layer approach and restored native drag, zoom and zoom buttons with no blank panning',
+      'Fullscreen map no longer enlarges the item bubble; the top bar shows the bound item as a small avatar'
+    ] },
+    '2.37': { title: 'Page spacing and map drag', items: [
+      'Me / Avatar frame page content moved up with top spacing matching Devices',
+      'Removed the description text below the map; Get my location changed to Get location; device card compressed',
+      'Item photo bubble and map page placed in the same draggable layer so the bubble moves with the map'
+    ] },
+    '2.36': { title: 'Device page simplification and item identity', items: [
+      'Device page merged into one live map card; removed the duplicate Item live location card; device info below the map',
+      'Re-bind changed to Delete binding; deleting returns to the unbound page; binding photo supports direct use or free crop',
+      'Map overlays item photo / animal icon; fullscreen top bar compressed to one line; category icons changed to expressive emoji',
+      'Opening the device page requests system location permission and shows status; distance is calculated from each phone live'
+    ] },
+    '2.35': { title: 'Location map and map selection', items: [
+      'Small device window restored to the live device map, matching the cloud locator page; no Amap route page',
+      'Removed the bottom Expand button; kept only the top-right expand; added Map options with Amap / Baidu / Tencent / Google',
+      'Distance is still calculated live from the phone and device positions'
+    ] },
+    '2.33': { title: 'Device verification and multiple direct maps', items: [
+      'Device ID and password must be entered by the user and verified; failure does not show the map',
+      'Amap includes China coordinate correction and works nationwide; distance is calculated live from phone and device',
+      'Added direct open entries for Amap / Baidu / Tencent / Google; direct open needs no keys, embedded or API calls do'
+    ] },
+    '2.32': { title: 'Post-binding display and Amap route', items: [
+      'Device ID and map are hidden before binding; live location appears after binding the item',
+      'Map changed to an Amap route from My location to Item location with fullscreen view; distance uses the phone position',
+      'Removed share link input; device ID and password default to the current fixed device; third-party names hidden'
+    ] },
+    '2.31': { title: 'Independent share link per device', items: [
+      'Binding adds a Device location share link field; each device uses its own link instead of a shared sample',
+      'Cloud returns the share link to connected phones and friend-side maps auto focus that device',
+      'Clarified that device ID and password are your own binding credentials, not a merchant account; real location comes from the share link'
+    ] },
+    '2.30': { title: 'Cloud binding and share code', items: [
+      'Added Cloudflare Worker + KV API: binding stores only a password hash and generates a share code',
+      'After entering the cloud API URL, refresh uses the cloud API; it parses the built-in locator share page and caches the latest position',
+      'Owner sees the share code after binding; friends see the item photo and distance after connecting'
+    ] },
+    '2.29': { title: 'Category fix and device binding demo', items: [
+      'Category management scrolls normally; All / Good / Expired entries changed to status filters; All shows all non-deleted items',
+      'Device page added a local binding flow: select or create an item, take or choose a photo, enter device ID and password; card and map circle show the item photo',
+      'Unsupported Play sound changed to Find location; ringing needs hardware support and is no longer misleading'
+    ] },
+    '2.28': { title: 'Dynamic location parameters and multi-map navigation', items: [
+      'Fixed refresh failure: locator mds rotates every time the share page opens; the app now reads the latest parameters instead of stale values',
+      'Amap now navigates from My location to the device; added Baidu Maps and Tencent Maps open options',
+      'Added Find location: gets the current phone position and calculates the real distance to the device, with cross-city support'
+    ] },
+    '2.27': { title: 'Live map and iPhone refresh fix', items: [
+      'Device page embeds the locator share page directly, showing the same live map and item position as the device link',
+      'Added a 5-second timeout and direct locator fallback on iPhone to avoid being stuck at Reading location',
+      'Avatar photos from camera or album can be used directly or cropped'
+    ] },
+    '2.26': { title: 'Locator needs no setup', items: [
+      'Worker URL and share link are built in; opening the device page automatically reads real coordinates with no user input',
+      'Location card keeps only Refresh location / Open in Amap and loads automatically'
+    ] },
+    '2.25': { title: 'Locator shows coordinates', items: [
+      'Device page can accept a Cloudflare Worker URL and read the real coordinates, time and battery from the locator share link',
+      'Built-in 15-day share link; Open in Amap uses the real coordinates with no locator app needed'
+    ] },
+    '2.24': { title: 'Device locator share link', items: [
+      'Device page added Live locator position (device location); paste the locator share link to open the live position map',
+      'The link is stored only on this device; no merchant API or extra fee; regenerate the link after expiry'
+    ] },
+    '2.23': { title: 'Full-page scrolling and independent category page', items: [
+      'All pages scroll when content overflows; Me avatar moved down to match the device title height',
+      'Category letters use pinyin initials (cry -> K) sorted A-Z; tapping a category opens its own group page instead of Home',
+      'Category management Add box moved to the top; theme green softened; Amap button spaced from map and device plus enlarged'
+    ] },
+    '2.22': { title: 'Grid alignment and update fix', items: [
+      'Category page icons and text centered and evenly spaced; bottom kept only Quick view by status',
+      'Home search placeholder shortened to Search; version sheet added Refresh check for updates and resource versioning to avoid cache'
+    ] },
+    '2.21': { title: 'Category header aligned with devices', items: [
+      'Category page header moved to the fixed top and uses the same header as Devices: same position, spacing, font size and icon color, with the bell on the right'
+    ] },
+    '2.20': { title: 'Removed sidebar and header adjustments', items: [
+      'Removed the left drawer and Home top-left hamburger; Home title changed to Xunji',
+      'Notification bell moved to the category page top right; category icons left aligned; header style aligned with Devices'
+    ] },
+    '2.19': { title: 'Second page changed to categories', items: [
+      'Second tab changed from Search to Category with a grid icon; page contains All / Good / Expiring / Expired / Opened / Stock / Trash / item category icons for direct access',
+      'Category page has a small top title and icon; Home search text darkened; search still uses the Home search box'
+    ] },
+    '2.18': { title: 'Scrolling and card details', items: [
+      'Home header scrolls with content and only the bottom five icons stay fixed; Me / Search top blank space collapsed and avatar moved up',
+      'Photo crop entry renamed to Custom crop with free crop only; achievement cards gained level badges and textures'
+    ] },
+    '2.17': { title: 'Search, alerts and UI details', items: [
+      'Home search box accepts input directly without a second page; expiry alerts moved to their own detail page with back or delete',
+      'Voice search uses the phone microphone with better error text; added custom photo crop (use directly / custom crop)',
+      'Amap button, Me square icons and selected state changed to theme green; achievement cards centered and Xunji title enlarged',
+      'Calendar clear only removes the date circle and cancel returns to the form; notification time accepts any minute; categories sorted by pinyin initials',
+      'Settings and filters return to parent; edit page has no bottom bar; elder mode icons smaller and font scales proportionally'
+    ] },
+    '2.16': { title: 'Bottom icons enlarged', items: [
+      'All five bottom icons and labels enlarged; current page highlighted in theme color; dots below Home icons removed'
+    ] },
+    '2.15': { title: 'Collapse, iPhone fit and quick update', items: [
+      'Collapse key now hides the item list as blank and tapping again expands; iPhone safe area and bottom nav adapted',
+      'PWA auto activates a new version on detection; no need to clear site data and saved items are kept',
+      'Sample items only show when there is no saved data and never overwrite existing items'
+    ] },
+    '2.14': { title: 'Device and Me pages scrollable', items: [
+      'Device and Me pages scroll naturally; Home and Search stay non-scrolling'
+    ] },
+    '2.13': { title: 'Plus button position tweak', items: [
+      'Bottom plus button moved down slightly and shrunk; its top aligns with adjacent nav icons'
+    ] },
+    '2.12': { title: 'Me page scroll fix', items: [
+      'Fixed Appearance / Features not scrolling or clickable after expanding all groups'
+    ] },
+    '2.11': { title: 'Bottom plus aligned', items: [
+      'Bottom green plus no longer moved up and is horizontally aligned with adjacent nav icons'
+    ] },
+    '2.10': { title: 'Stock tag position', items: [
+      'Stock box moved to the right of item tags as a green pill on the same row'
+    ] },
+    '2.09': { title: 'Notification center and form tweaks', items: [
+      'Added Notification center with expired / expiring / stock / system categories and groups',
+      'Me page scrollable and group titles collapsible; new page font spacing tweaked',
+      'Notification time changed to a theme-color custom picker; success toast changed to a green pill with longer display'
+    ] },
+    '2.08': { title: 'Ambient background and solid icons', items: [
+      'Home / Search added a light green gradient and bubbles; no longer plain',
+      'Sidebar categories switched back to solid icons; Opened changed to a different style',
+      'Search / Device pages keep the bottom plus; filter page added a back button; elder mode enlarges more'
+    ] },
+    '2.07': { title: 'Icons, sample items and expiry alert', items: [
+      'Sidebar category icons bolded with brighter colors; Home changed to a small house icon',
+      'Search history shows only the first row by default with expand / collapse; sample items refresh automatically',
+      'Items without photos generate a themed line drawing by name; Home added an expiry alert popup'
+    ] },
+    '2.06': { title: 'Fullscreen layout and achievement skins', items: [
+      'Fullscreen non-scrolling layout; plus hidden on non-home pages; normal lists no longer show selection circles',
+      'Achievement page shows levels in one row; card skins, avatar frames and animal frames can be unlocked',
+      'Elder mode enlarges all text and icons independently; English interface fully translated'
+    ] },
+    '2.05': { title: 'Form fixes and interaction improvements', items: [
+      'New item page compact layout with category, quantity and unit on one row; Save moved into the header',
+      'Fixed Home not refreshing after save; voice search can really convert speech to text',
+      'Sidebar icons unified, location selection highlighted and avatar can be uploaded from the camera'
+    ] },
+    '2.04': { title: 'Settings page and multilingual', items: [
+      'Font size / weight / color adjustable with Simplified Chinese / Traditional Chinese / English support',
+      'Me page entries editable; kept the hidden register page and tutorial',
+      'Device supports custom animal icons; app renamed to Xunji'
+    ] },
+    '2.03': { title: 'Form and category page rework', items: [
+      'Date picker changed to a calendar sheet with production date and shelf life on one row',
+      'Added item category page, quantity units and location presets'
+    ] },
+    '2.02': { title: 'Device page and old Me page', items: [
+      'Restored the device page and the Amap open button',
+      'Plus goes directly to New item; multiple photos supported'
+    ] },
+    '2.01': { title: 'Xunji local edition', items: [
+      'Removed friends / chat / cloud entirely; pure local records',
+      'Minimal black-and-white interface with a category sidebar'
+    ] }
+  };
+
   // 侧边栏分类
   var MAIN_CATEGORIES = [
     { key: 'all', label: '全部', icon: 'all', color: '#a9782f' },
@@ -621,7 +1091,7 @@
     animalFrame: '',
     fontSize: 'standard',
     fontWeight: 'standard',
-    theme: 'mono',
+    theme: 'warm',
     language: 'system',
     soundReply: '我在这里，{物品}，请来找我',
     lastCallItem: '',
@@ -644,8 +1114,8 @@
     { value: 'en', label: 'English' }
   ];
   var THEME_OPTIONS = [
-    { value: 'mono', label: '黑白' },
     { value: 'warm', label: '暖白' },
+    { value: 'mono', label: '黑白' },
     { value: 'green', label: '浅绿' },
     { value: 'dark', label: '夜间' }
   ];
@@ -721,6 +1191,9 @@
       '我的实时位置': '我的即時位置', '下拉展开地图 ›': '下拉展開地圖 ›', '收起地图 ›': '收起地圖 ›',
       '你在这里': '你在這裡', '用高德地图打开': '用高德地圖開啟', '地图方案': '地圖方案',
       '设备': '設備', '添加设备': '新增設備', '在线': '線上', '电量': '電量', '信号强度': '訊號強度',
+      '物品': '物品', '尚未绑定设备': '尚未綁定設備', '纬度': '緯度', '经度': '經度',
+      '定位时间：': '定位時間：', '上报时间：': '上報時間：', '我到物品距离：约 ': '我到物品距離：約 ',
+      '移动中': '移動中', '静止': '靜止', '新建物品': '新建物品', '未命名': '未命名',
       '播放声音': '播放聲音', '自定义标签': '自訂標籤', '绑定物品': '綁定物品', '离位提醒': '離位提醒',
       '开': '開', '联动能力': '聯動能力', '设备 + App': '設備 + App', '一键查找': '一鍵查找',
       '自动记录收纳': '自動記錄收納', '低电量提醒': '低電量提醒', '设备联动说明': '設備聯動說明',
@@ -817,6 +1290,13 @@
       '开启我的定位': '開啟我的定位', '重新开启定位': '重新開啟定位',
       '刷新位置': '重新整理位置', '物品导航': '物品導航', '全屏地图': '全螢幕地圖', '选择地图': '選擇地圖',
       '查找位置': '尋找位置', '选择图案': '選擇圖案', '修改绑定': '修改綁定', '离开提醒': '離開提醒', '删除绑定': '刪除綁定', '已绑定': '已綁定',
+      '选择或新建要绑定的物品': '選擇或新建要綁定的物品', '物品名称（新建时填写）': '物品名稱（新建時填寫）',
+      '拍照 / 从相册选择（可裁剪）': '拍照 / 從相簿選擇（可裁剪）',
+      '选好照片后可选择“直接使用”或“自定义裁剪”，裁剪后会显示在物品定位旁边。': '選好照片後可選擇「直接使用」或「自訂裁剪」，裁剪後會顯示在物品定位旁邊。',
+      'AI 识别物品名称': 'AI 辨識物品名稱', '设备编号和密码': '設備編號和密碼', '设备编号': '設備編號', '设备密码': '設備密碼',
+      '云端服务地址已内置，只需填写设备号和密码。验证正确后会显示定位地图，并自动生成分享码。': '雲端服務位址已內建，只需填寫設備號和密碼。驗證正確後會顯示定位地圖，並自動生成分享碼。',
+      '完成绑定': '完成綁定', '定位移动提醒': '定位移動提醒', '物品定位更新移动了的话，会收到提醒。': '物品定位更新移動時，會收到提醒。',
+      '大字': '大字', '半粗': '半粗', '暖白': '暖白', '浅绿': '淺綠', '夜间': '夜間',
       '打开地图，按你当前位置到物品位置规划路线。': '開啟地圖，依你目前位置到物品位置規劃路線。',
       '一键打开地图，直接导航到物品当前位置。': '一鍵開啟地圖，直接導航到物品目前位置。',
       '更新': '更新', '显示补货数量标签': '顯示補貨數量標籤', '补货': '補貨', '查看照片': '查看照片',
@@ -871,6 +1351,9 @@
       '我的实时位置': 'My location', '下拉展开地图 ›': 'Expand map ›', '收起地图 ›': 'Collapse map ›',
       '你在这里': 'You are here', '用高德地图打开': 'Open in Amap', '地图方案': 'Map options',
       '设备': 'Devices', '添加设备': 'Add device', '在线': 'Online', '电量': 'Battery', '信号强度': 'Signal',
+      '物品': 'Item', '尚未绑定设备': 'No device bound', '纬度': 'Latitude', '经度': 'Longitude',
+      '定位时间：': 'Located at: ', '上报时间：': 'Reported at: ', '我到物品距离：约 ': 'Distance to item: about ',
+      '移动中': 'Moving', '静止': 'Still', '新建物品': 'New item', '未命名': 'Unnamed',
       '播放声音': 'Play sound', '自定义标签': 'Custom tag', '绑定物品': 'Bind item', '离位提醒': 'Away alert',
       '开': 'On', '联动能力': 'Features', '设备 + App': 'Device + App', '一键查找': 'Find tag',
       '自动记录收纳': 'Auto record', '低电量提醒': 'Low battery alert', '设备联动说明': 'Device link notes',
@@ -977,6 +1460,13 @@
       '刷新位置': 'Refresh', '物品导航': 'Item navigation', '全屏地图': 'Fullscreen map', '选择地图': 'Map options',
       '地图': 'Map', '卫星': 'Satellite',
       '查找位置': 'Find me', '选择图案': 'Choose icon', '修改绑定': 'Edit binding', '离开提醒': 'Away alert', '删除绑定': 'Remove binding', '已绑定': 'Bound',
+      '选择或新建要绑定的物品': 'Select or create an item to bind', '物品名称（新建时填写）': 'Item name (for new items)',
+      '拍照 / 从相册选择（可裁剪）': 'Take photo / Choose from album (crop available)',
+      '选好照片后可选择“直接使用”或“自定义裁剪”，裁剪后会显示在物品定位旁边。': 'After choosing a photo, use it directly or crop it. The result appears beside the item marker.',
+      'AI 识别物品名称': 'AI recognize item name', '设备编号和密码': 'Device ID and password', '设备编号': 'Device ID', '设备密码': 'Device password',
+      '云端服务地址已内置，只需填写设备号和密码。验证正确后会显示定位地图，并自动生成分享码。': 'The cloud service URL is built in. Just enter the device ID and password. After verification, the map appears and a share code is generated.',
+      '完成绑定': 'Done', '定位移动提醒': 'Location movement alert', '物品定位更新移动了的话，会收到提醒。': 'You will be alerted when the item location changes.',
+      '大字': 'Large', '半粗': 'Medium', '暖白': 'Warm white', '浅绿': 'Light green', '夜间': 'Dark',
       '打开地图，按你当前位置到物品位置规划路线。': 'Open the map and plan a route from your location to the item.',
       '一键打开地图，直接导航到物品当前位置。': 'Open the map with one tap and navigate to the item.',
       '更新': 'Update', '显示补货数量标签': 'Show restock label', '补货': 'Restock', '查看照片': 'View photo',
@@ -1170,7 +1660,7 @@
   function applyTheme() {
     var root = document.documentElement;
     if (!root || !state.pref) return;
-    root.setAttribute('data-theme', state.pref.theme || 'mono');
+    root.setAttribute('data-theme', state.pref.theme || 'warm');
     root.setAttribute('data-font', state.pref.fontSize || 'standard');
     root.setAttribute('data-weight', state.pref.fontWeight || 'standard');
     root.setAttribute('data-elder', state.pref.meSettings && state.pref.meSettings.elder ? '1' : '0');
@@ -1838,8 +2328,8 @@
   function notificationHTML() {
     return '<div class="page notif-page">' +
       '<div class="notif-simple"><div class="notif-simple-icon">📍</div>' +
-        '<div class="notif-simple-title">定位移动提醒</div>' +
-        '<div class="notif-simple-text">物品定位更新移动了的话，会收到提醒。</div>' +
+        '<div class="notif-simple-title">' + tr('定位移动提醒') + '</div>' +
+        '<div class="notif-simple-text">' + tr('物品定位更新移动了的话，会收到提醒。') + '</div>' +
       '</div>' +
     '</div>';
   }
@@ -1887,7 +2377,7 @@
   /* ---------------- 新手教程 ---------------- */
   function tutorialSteps() {
     return [
-      { view: 'link', target: '.bottom-nav [data-view="link"]', title: '欢迎使用寻迹', body: '底部只有设备 / 声音 / 设置三个入口。先停在设备页，学会看定位。' },
+      { view: 'link', target: '.bottom-nav [data-view="link"] .nav-label', title: '欢迎使用寻迹', body: '底部只有设备 / 声音 / 设置三个入口。先停在设备页，学会看定位。' },
       { view: 'link', target: '.link-map-full', title: '地图与双定位', body: '进入设备页就显示地图。手机气泡是您的 GPS 位置，小猫气泡是设备位置；距离不为 0 米时按各自坐标显示，距离 0 米时只显示一个圆点。' },
       { view: 'link', target: '.map-layer-switch', title: '地图与卫星', body: '右上角切换地图 / 卫星底图；点“选择地图”可切换高德或腾讯地图。' },
       { view: 'link', target: '.map-actions', title: '刷新与导航', body: '刷新位置会更新手机 GPS；物品导航会按当前地图打开到设备位置。' },
@@ -3134,8 +3624,8 @@
   function deviceSheetHTML() {
     var bound = !!(state.deviceBind && state.deviceVerified && state.deviceBind.deviceNo && state.deviceBind.itemName);
     var bind = state.deviceBind || {};
-    var deviceName = bind.itemName || '物品';
-    var deviceSub = bind.deviceNo ? '设备 ' + bind.deviceNo + ' · 已绑定' : '尚未绑定设备';
+    var deviceName = bind.itemName || tr('物品');
+    var deviceSub = bind.deviceNo ? tr('设备') + ' ' + bind.deviceNo + ' · ' + tr('已绑定') : tr('尚未绑定设备');
     var deviceIcon = bind.photo
       ? '<img src="' + escapeHTML(bind.photo) + '" alt="">'
       : escapeHTML(state.link.icon || '🐱');
@@ -3144,7 +3634,7 @@
     var mapInfo = !bound ? '<div class="muted small">' + tr('绑定设备后显示实时位置') + '</div>' :
       (state.locatorLoading ? tr('正在读取位置…') :
       (state.locatorFix
-        ? '<div>纬度 <b>' + state.locatorFix.lat + '</b> · 经度 <b>' + state.locatorFix.lng + '</b></div>' +
+        ? '<div>' + tr('纬度') + ' <b>' + state.locatorFix.lat + '</b> · ' + tr('经度') + ' <b>' + state.locatorFix.lng + '</b></div>' +
           '<div class="muted small">' + tr('定位时间：') + escapeHTML(locatorTimeText(state.locatorFix.time)) +
           (state.locatorFix.reportTime ? ' · ' + tr('上报时间：') + escapeHTML(locatorTimeText(state.locatorFix.reportTime)) : '') + '</div>' +
           (state.locatorDistance != null ? '<div class="muted small">' + tr('我到物品距离：约 ') + '<b>' + distanceText(state.locatorDistance) + '</b> · ' + tr(motion) + '</div>' : '')
@@ -3617,25 +4107,25 @@
   function deviceBindHTML() {
     var d = state.bindDraft || {};
     var items = getItems().filter(function (it) { return !it.trashed; });
-    var opts = '<option value="">＋ 新建物品</option>' + items.map(function (it) {
-      return '<option value="' + escapeHTML(it.id) + '"' + (d.selectedId === it.id ? ' selected' : '') + '>' + escapeHTML(it.name || '未命名') + '</option>';
+    var opts = '<option value="">＋ ' + tr('新建物品') + '</option>' + items.map(function (it) {
+      return '<option value="' + escapeHTML(it.id) + '"' + (d.selectedId === it.id ? ' selected' : '') + '>' + escapeHTML(it.name || tr('未命名')) + '</option>';
     }).join('');
-    return sheetShell('绑定设备',
+    return sheetShell(tr('绑定设备'),
       '<div class="bind-sheet">' +
-        '<div class="bind-step">1. 选择或新建要绑定的物品</div>' +
+        '<div class="bind-step">1. ' + tr('选择或新建要绑定的物品') + '</div>' +
         '<select id="bind-item-select" class="bind-input">' + opts + '</select>' +
-        '<input id="bind-item-name" class="bind-input" placeholder="物品名称（新建时填写）" value="' + escapeHTML(d.name || '') + '">' +
+        '<input id="bind-item-name" class="bind-input" placeholder="' + tr('物品名称（新建时填写）') + '" value="' + escapeHTML(d.name || '') + '">' +
         '<div class="bind-photo-row"><div class="bind-photo-preview">' + (d.photo ? '<img src="' + escapeHTML(d.photo) + '" alt="">' : '📷') + '</div>' +
-          '<button type="button" class="btn" data-action="bind-pick-photo">拍照 / 从相册选择（可裁剪）</button></div>' +
-        '<div class="bind-photo-tip">选好照片后可选择“直接使用”或“自定义裁剪”，裁剪后会显示在物品定位旁边。</div>' +
-        '<button type="button" class="btn bind-ai-btn" data-action="ai-recognize-item">AI 识别物品名称</button>' +
+          '<button type="button" class="btn" data-action="bind-pick-photo">' + tr('拍照 / 从相册选择（可裁剪）') + '</button></div>' +
+        '<div class="bind-photo-tip">' + tr('选好照片后可选择“直接使用”或“自定义裁剪”，裁剪后会显示在物品定位旁边。') + '</div>' +
+        '<button type="button" class="btn bind-ai-btn" data-action="ai-recognize-item">' + tr('AI 识别物品名称') + '</button>' +
         '<input type="file" id="bind-photo-file" accept="image/*" style="display:none">' +
-        '<div class="bind-step">2. 设备编号和密码</div>' +
-        '<input id="bind-device-no" class="bind-input" placeholder="设备编号" value="' + escapeHTML(d.deviceNo || '') + '">' +
-        '<input id="bind-device-pwd" class="bind-input" type="password" placeholder="设备密码" value="' + escapeHTML(d.devicePwd || '') + '">' +
-        '<div class="bind-tip">云端服务地址已内置，只需填写设备号和密码。验证正确后会显示定位地图，并自动生成分享码。</div>' +
-        '<div class="bind-foot"><button class="btn" data-action="close-overlay">取消</button>' +
-          '<button class="btn btn-primary" data-action="save-device-bind">完成绑定</button></div>' +
+        '<div class="bind-step">2. ' + tr('设备编号和密码') + '</div>' +
+        '<input id="bind-device-no" class="bind-input" placeholder="' + tr('设备编号') + '" value="' + escapeHTML(d.deviceNo || '') + '">' +
+        '<input id="bind-device-pwd" class="bind-input" type="password" placeholder="' + tr('设备密码') + '" value="' + escapeHTML(d.devicePwd || '') + '">' +
+        '<div class="bind-tip">' + tr('云端服务地址已内置，只需填写设备号和密码。验证正确后会显示定位地图，并自动生成分享码。') + '</div>' +
+        '<div class="bind-foot"><button class="btn" data-action="close-overlay">' + tr('取消') + '</button>' +
+          '<button class="btn btn-primary" data-action="save-device-bind">' + tr('完成绑定') + '</button></div>' +
       '</div>');
   }
   function aiRecognizeItem() {
@@ -3894,10 +4384,10 @@
         var checked = String(value) === String(o.value);
         return '<div class="sheet-row" data-action="pick-option" data-key="' + escapeHTML(o.key) + '" data-value="' + escapeHTML(value) + '">' +
           '<span class="row-emoji">' + (op.emoji || '') + '</span>' +
-          '<span class="row-main">' + escapeHTML(op.label) + (op.sub ? '<span class="row-sub">' + escapeHTML(op.sub) + '</span>' : '') + '</span>' +
+          '<span class="row-main">' + escapeHTML(tr(op.label)) + (op.sub ? '<span class="row-sub">' + escapeHTML(tr(op.sub)) + '</span>' : '') + '</span>' +
           (checked ? '<span class="row-check">✓</span>' : '') + '</div>';
       }).join('');
-      return sheetShell(o.title || '请选择', '<div class="sheet-list">' + rows + '</div>');
+      return sheetShell(tr(o.title || '请选择'), '<div class="sheet-list">' + rows + '</div>');
     }
     return sheetShell(o.title || '提示',
       '<p class="sheet-tip" style="line-height:1.8;white-space:pre-line">' + escapeHTML(o.body || '') + '</p>' +
@@ -4857,10 +5347,14 @@
       case 'add-folder': addFolder(); break;
       case 'delete-folder': deleteFolder(el.getAttribute('data-folder')); break;
       case 'show-version':
+        var isEnglish = currentLang() === 'en';
         var text = APP_VERSION_CHANGELOG.map(function (c) {
-          return 'v' + c.version + ' · ' + c.date + '\n' + c.title + '\n- ' + c.items.join('\n- ');
+          var e = isEnglish ? CHANGELOG_EN[c.version] : null;
+          var title = e ? e.title : tr(c.title);
+          var items = e ? e.items : c.items.map(function (s) { return tr(s); });
+          return 'v' + c.version + ' · ' + c.date + '\n' + title + '\n- ' + items.join('\n- ');
         }).join('\n\n');
-        state.overlay = { type: 'version', title: '更新说明', body: text };
+        state.overlay = { type: 'version', title: tr('更新说明'), body: text };
         renderOverlay();
         break;
       case 'force-update':
