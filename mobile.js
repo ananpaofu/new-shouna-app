@@ -6,7 +6,7 @@
   'use strict';
 
   /* ---------------- 常量 ---------------- */
-  var APP_VERSION = '2.99';
+  var APP_VERSION = '2.99.1';
   var DB_KEY = 'organizer_local_v2';
   var PREF_KEY = 'organizer_pref_v2';
   var HISTORY_KEY = 'organizer_search_history_v2';
@@ -28,6 +28,12 @@
   var DEFAULT_MAP_POINT = { lat: 39.9087, lng: 116.3975 };
 
   var APP_VERSION_CHANGELOG = [
+    { version: '2.99.1', date: '2026-12-02', title: '真实高德导航路线', items: [
+      '物品导航改为调用高德步行 / 驾车路径规划，显示真实道路路线',
+      '远距离自动使用驾车路线，短距离使用步行路线',
+      '路线规划失败时自动回退为直线参考线',
+      '版本号更新到 2.99.1'
+    ] },
     { version: '2.99', date: '2026-12-02', title: '地图简化与图标选择优化', items: [
       '删除“选择地图”入口，只使用高德地图',
       '物品导航改为在当前页面地图绘制本地路线，不再跳转高德',
@@ -526,6 +532,12 @@
   ];
 
   var CHANGELOG_EN = {
+    '2.99.1': { title: 'Real Amap navigation route', items: [
+      'Item navigation now calls Amap walking / driving directions and draws the real road route',
+      'Longer distances use driving directions while shorter distances use walking directions',
+      'Falls back to a straight reference line if route planning fails',
+      'Version updated to 2.99.1'
+    ] },
     '2.99': { title: 'Simplified map and icon picker', items: [
       'Removed Map options; the app now uses Amap only',
       'Item navigation draws a local route on the current map instead of opening Amap',
@@ -3739,34 +3751,79 @@
     }
     updateLocalNavigation(key);
   }
+  function clearLocalRouteLines(holder) {
+    if (!holder) return;
+    var lines = holder.routeLines || (holder.routeLine ? [holder.routeLine] : []);
+    lines.forEach(function (line) { try { holder.map && holder.map.remove(line); } catch (e) {} });
+    holder.routeLines = [];
+    holder.routeLine = null;
+  }
+  function drawLocalRouteLines(holder, paths, token) {
+    if (token !== holder.routeToken || !state.localNavigating) return;
+    clearLocalRouteLines(holder);
+    paths.forEach(function (path) {
+      if (!path || path.length < 2) return;
+      var line = new AMap.Polyline({
+        path: path,
+        strokeColor: '#2f9c60',
+        strokeWeight: 8,
+        strokeOpacity: 0.92,
+        strokeStyle: 'solid',
+        showDir: true,
+        zIndex: 500
+      });
+      holder.map.add(line);
+      holder.routeLines.push(line);
+    });
+    var fits = holder.routeLines.slice();
+    if (holder.marker) fits.push(holder.marker);
+    if (holder.userMarker) fits.push(holder.userMarker);
+    try { holder.map.setFitView(fits, false, [56, 56, 96, 56]); } catch (e) {}
+  }
+  function fallbackLocalRoute(holder, from, to, token) {
+    drawLocalRouteLines(holder, [[[from.lng, from.lat], [to.lng, to.lat]]], token);
+  }
   function updateLocalNavigation(key) {
     var holder = state.leaflet && state.leaflet[key];
     if (!holder || !holder.map || holder.provider !== 'amap') return;
-    if (holder.routeLine) {
-      try { holder.map.remove(holder.routeLine); } catch (e) {}
-      holder.routeLine = null;
+    if (!state.localNavigating) {
+      clearLocalRouteLines(holder);
+      holder.routeKey = '';
+      return;
     }
-    if (!state.localNavigating) return;
     var f = state.locatorFix;
     var u = state.myPos;
     if (!f || !f.lat || !f.lng || !u || !u.lat || !u.lng || typeof AMap === 'undefined' || !AMap.Polyline) return;
     var devBase = deviceMapPoint(true, f);
     var dev = mapCoords(devBase.lat, devBase.lng, 'amap');
     var from = mapCoords(u.lat, u.lng, 'amap');
-    holder.routeLine = new AMap.Polyline({
-      path: [[from.lng, from.lat], [dev.lng, dev.lat]],
-      strokeColor: '#4a9a91',
-      strokeWeight: 6,
-      strokeOpacity: 0.9,
-      strokeStyle: 'dashed',
-      showDir: true,
-      zIndex: 500
-    });
-    holder.map.add(holder.routeLine);
-    var fits = [holder.routeLine];
-    if (holder.marker) fits.push(holder.marker);
-    if (holder.userMarker) fits.push(holder.userMarker);
-    try { holder.map.setFitView(fits, false, [56, 56, 96, 56]); } catch (e) {}
+    var driving = Math.abs(Number(state.locatorDistance) || 0) > 3000;
+    var routeKey = [from.lng, from.lat, dev.lng, dev.lat, driving ? 'drive' : 'walk'].join('|');
+    if (holder.routeKey === routeKey && holder.routeLines && holder.routeLines.length) return;
+    holder.routeKey = routeKey;
+    holder.routeToken = (holder.routeToken || 0) + 1;
+    var token = holder.routeToken;
+    clearLocalRouteLines(holder);
+    var DirClass = driving ? AMap.DirectionDriving : AMap.DirectionWalking;
+    if (!DirClass) { fallbackLocalRoute(holder, from, dev, token); return; }
+    try {
+      var dir = new DirClass({});
+      dir.search([from.lng, from.lat], [dev.lng, dev.lat], function (status, result) {
+        if (status === 'complete' && result && result.routes && result.routes[0] && result.routes[0].steps) {
+          var paths = [];
+          result.routes[0].steps.forEach(function (step) {
+            if (!step.path || !step.path.length) return;
+            paths.push(step.path.map(function (pt) {
+              return [pt.lng != null ? pt.lng : pt[0], pt.lat != null ? pt.lat : pt[1]];
+            }));
+          });
+          if (paths.length) { drawLocalRouteLines(holder, paths, token); return; }
+        }
+        fallbackLocalRoute(holder, from, dev, token);
+      });
+    } catch (e) {
+      fallbackLocalRoute(holder, from, dev, token);
+    }
   }
   function clearDeviceBinding() {
     state.deviceBind = null;
