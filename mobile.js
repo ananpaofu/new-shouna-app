@@ -6,7 +6,7 @@
   'use strict';
 
   /* ---------------- 常量 ---------------- */
-  var APP_VERSION = '2.99.2';
+  var APP_VERSION = '2.99.3';
   var DB_KEY = 'organizer_local_v2';
   var PREF_KEY = 'organizer_pref_v2';
   var HISTORY_KEY = 'organizer_search_history_v2';
@@ -28,6 +28,13 @@
   var DEFAULT_MAP_POINT = { lat: 39.9087, lng: 116.3975 };
 
   var APP_VERSION_CHANGELOG = [
+    { version: '2.99.3', date: '2026-12-02', title: '修复真实导航路线', items: [
+      '修复路线规划插件未就绪时误画直线的问题',
+      '强制等待高德步行 / 驾车路径规划插件加载完成后再请求路线',
+      '规划失败时不再显示穿过水域的假路线，仅提示网络错误',
+      '删除地图上多余的文字导航面板',
+      '版本号更新到 2.99.3'
+    ] },
     { version: '2.99.2', date: '2026-12-02', title: 'App 内导航面板', items: [
       '高德导航路线信息直接显示在 App 地图内，不再跳转到外部页面',
       '导航面板显示全程距离、预计时间和前三条转向提示',
@@ -538,6 +545,13 @@
   ];
 
   var CHANGELOG_EN = {
+    '2.99.3': { title: 'Fixed real navigation route', items: [
+      'Fixed a straight line being drawn when the route plugin was not ready',
+      'Waits for the Amap walking / driving direction plugin before requesting a route',
+      'No longer draws a fake line across water when planning fails; shows a network error instead',
+      'Removed the extra text navigation panel from the map',
+      'Version updated to 2.99.3'
+    ] },
     '2.99.2': { title: 'In-app navigation panel', items: [
       'Amap route details are now shown inside the app map with no external jump',
       'The panel shows total distance, estimated time and the first three turn instructions',
@@ -1635,6 +1649,7 @@
     '我在': 'I am here', '寻迹寻迹': 'Xunji Xunji',
     '说“寻迹寻迹”唤醒，再说“帮我找手机”': 'Say "Xunji Xunji" to wake, then "Find my phone"',
     '选择图标': 'Choose icon',
+    '高德路线规划失败，请检查网络': 'Amap route planning failed; check your network',
     '本地导航路线': 'Local navigation', '正在规划真实路线…': 'Planning the real route…', '全程': 'Total', '约': 'about',
     '公里': ' km', '米': ' m', '分钟': ' min',
     '路线已显示在地图上': 'Route is shown on the map', '正在规划真实路线': 'Planning the real route…', '已关闭本地导航': 'Local navigation closed',
@@ -3796,10 +3811,6 @@
     if (holder.marker) fits.push(holder.marker);
     if (holder.userMarker) fits.push(holder.userMarker);
     try { holder.map.setFitView(fits, false, [56, 56, 96, 56]); } catch (e) {}
-    renderRoutePanel();
-  }
-  function fallbackLocalRoute(holder, from, to, token) {
-    drawLocalRouteLines(holder, [[[from.lng, from.lat], [to.lng, to.lat]]], token);
   }
   function updateLocalNavigation(key) {
     var holder = state.leaflet && state.leaflet[key];
@@ -3822,35 +3833,38 @@
     holder.routeToken = (holder.routeToken || 0) + 1;
     var token = holder.routeToken;
     clearLocalRouteLines(holder);
-    var DirClass = driving ? AMap.DirectionDriving : AMap.DirectionWalking;
-    if (!DirClass) { fallbackLocalRoute(holder, from, dev, token); return; }
-    try {
-      var dir = new DirClass({});
-      dir.search([from.lng, from.lat], [dev.lng, dev.lat], function (status, result) {
-        if (status === 'complete' && result && result.routes && result.routes[0] && result.routes[0].steps) {
-          var paths = [];
-          result.routes[0].steps.forEach(function (step) {
-            if (!step.path || !step.path.length) return;
-            paths.push(step.path.map(function (pt) {
-              return [pt.lng != null ? pt.lng : pt[0], pt.lat != null ? pt.lat : pt[1]];
-            }));
-          });
-          if (paths.length) {
-            var route = result.routes[0];
-            var info = {
-              distance: route.distance,
-              duration: route.duration,
-              steps: (route.steps || []).map(function (s) { return s.instruction || ''; }).filter(Boolean)
-            };
-            drawLocalRouteLines(holder, paths, token, info);
-            return;
+    var fail = function () {
+      if (token !== holder.routeToken || !state.localNavigating) return;
+      clearLocalRouteLines(holder);
+      holder.routeKey = '';
+      toast('高德路线规划失败，请检查网络');
+    };
+    var pluginName = driving ? 'AMap.DirectionDriving' : 'AMap.DirectionWalking';
+    var run = function () {
+      if (token !== holder.routeToken || !state.localNavigating) return;
+      var DirClass = AMap[pluginName.replace('AMap.', '')];
+      if (!DirClass) { fail(); return; }
+      try {
+        var dir = new DirClass({});
+        dir.search([from.lng, from.lat], [dev.lng, dev.lat], function (status, result) {
+          if (status === 'complete' && result && result.routes && result.routes[0] && result.routes[0].steps) {
+            var paths = [];
+            result.routes[0].steps.forEach(function (step) {
+              if (!step.path || !step.path.length) return;
+              paths.push(step.path.map(function (pt) {
+                return [pt.lng != null ? pt.lng : pt[0], pt.lat != null ? pt.lat : pt[1]];
+              }));
+            });
+            if (paths.length) {
+              drawLocalRouteLines(holder, paths, token);
+              return;
+            }
           }
-        }
-        fallbackLocalRoute(holder, from, dev, token);
-      });
-    } catch (e) {
-      fallbackLocalRoute(holder, from, dev, token);
-    }
+          fail();
+        });
+      } catch (e) { fail(); }
+    };
+    if (AMap.plugin) AMap.plugin([pluginName], run); else run();
   }
   function clearDeviceBinding() {
     state.deviceBind = null;
@@ -3940,7 +3954,6 @@
           '<button class="map-ghost" data-action="item-navigation">' + tr('物品导航') + '</button>' +
         '</div>' +
         '<div class="map-status">' + escapeHTML(locationStatusText()) + locationActionHTML() + '</div>' +
-        routePanelHTML() +
         '<button class="device-drawer-handle" data-action="open-device-sheet">' +
           '<span class="drawer-grab"></span><span>' + tr('设备') + '</span><span class="drawer-arrow">›</span>' +
         '</button>' +
@@ -4841,7 +4854,7 @@
         mapHeaderPhotoHTML() + '<b>' + tr('物品实时地图') + '</b>' +
         '<span class="map-full-status">' + escapeHTML(locationStatusText()) + '</span>' +
         '<button data-action="close-overlay">✕ ' + tr('关闭') + '</button></div>' +
-        '<div class="leaflet-map map-full-canvas" id="leaflet-map-full"></div>' + mapLayerSwitchHTML() + routePanelHTML('route-panel-full') +
+        '<div class="leaflet-map map-full-canvas" id="leaflet-map-full"></div>' + mapLayerSwitchHTML() +
         '</div>';
     }
     if (o.type === 'itemNav') {
@@ -5572,7 +5585,6 @@
         state.routeInfo = null;
         updateLocalNavigation('small');
         updateLocalNavigation('full');
-        renderRoutePanel();
         toast('已关闭本地导航');
         break;
       case 'switch-map-layer':

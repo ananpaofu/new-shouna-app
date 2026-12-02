@@ -852,15 +852,6 @@ body.map-full-open .app-header, body.map-full-open .app-view, body.map-full-open
 .map-choose-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 4px 14px 18px; }
 .map-choose-grid button { padding: 14px 4px; border-radius: 10px; background: var(--bg-soft); color: var(--ink-2); font-size: 13px; white-space: nowrap; }
 .map-choose-grid button.selected { background: var(--green); color: #fff; font-weight: 600; }
-.route-panel { position: absolute; left: 10px; right: 10px; bottom: 112px; z-index: 12; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.97); box-shadow: 0 8px 24px rgba(0,0,0,.16); border: 1px solid var(--line); text-align: left; }
-.map-full-overlay .route-panel { bottom: 18px; }
-.route-panel-head { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--ink); margin-bottom: 6px; }
-.route-panel-head button { width: 24px; height: 24px; border-radius: 8px; background: var(--bg-soft); color: var(--ink-3); font-size: 12px; }
-.route-panel-meta { font-size: 12px; color: var(--green); font-weight: 600; margin-bottom: 6px; }
-.route-panel-tip { font-size: 12px; color: var(--ink-3); }
-.route-steps { display: flex; flex-direction: column; gap: 4px; max-height: 92px; overflow: hidden; }
-.route-step { display: flex; gap: 8px; font-size: 12px; line-height: 1.4; color: var(--ink-2); }
-.route-step span { flex: 0 0 18px; width: 18px; height: 18px; border-radius: 50%; background: var(--green-soft); color: var(--green); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
 .map-primary, .map-ghost { flex: 1; padding: 12px; border-radius: 9px; font-size: 13px; }
 .map-primary { background: var(--green); color: #fff; }
 .map-ghost { background: var(--bg-soft); color: var(--ink-2); }
