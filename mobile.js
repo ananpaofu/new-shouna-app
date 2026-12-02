@@ -6,7 +6,7 @@
   'use strict';
 
   /* ---------------- 常量 ---------------- */
-  var APP_VERSION = '2.99.1';
+  var APP_VERSION = '2.99.2';
   var DB_KEY = 'organizer_local_v2';
   var PREF_KEY = 'organizer_pref_v2';
   var HISTORY_KEY = 'organizer_search_history_v2';
@@ -28,6 +28,12 @@
   var DEFAULT_MAP_POINT = { lat: 39.9087, lng: 116.3975 };
 
   var APP_VERSION_CHANGELOG = [
+    { version: '2.99.2', date: '2026-12-02', title: 'App 内导航面板', items: [
+      '高德导航路线信息直接显示在 App 地图内，不再跳转到外部页面',
+      '导航面板显示全程距离、预计时间和前三条转向提示',
+      '可随时关闭本地导航并清除地图路线',
+      '版本号更新到 2.99.2'
+    ] },
     { version: '2.99.1', date: '2026-12-02', title: '真实高德导航路线', items: [
       '物品导航改为调用高德步行 / 驾车路径规划，显示真实道路路线',
       '远距离自动使用驾车路线，短距离使用步行路线',
@@ -532,6 +538,12 @@
   ];
 
   var CHANGELOG_EN = {
+    '2.99.2': { title: 'In-app navigation panel', items: [
+      'Amap route details are now shown inside the app map with no external jump',
+      'The panel shows total distance, estimated time and the first three turn instructions',
+      'Local navigation can be closed at any time to clear the route',
+      'Version updated to 2.99.2'
+    ] },
     '2.99.1': { title: 'Real Amap navigation route', items: [
       'Item navigation now calls Amap walking / driving directions and draws the real road route',
       'Longer distances use driving directions while shorter distances use walking directions',
@@ -1623,6 +1635,9 @@
     '我在': 'I am here', '寻迹寻迹': 'Xunji Xunji',
     '说“寻迹寻迹”唤醒，再说“帮我找手机”': 'Say "Xunji Xunji" to wake, then "Find my phone"',
     '选择图标': 'Choose icon',
+    '本地导航路线': 'Local navigation', '正在规划真实路线…': 'Planning the real route…', '全程': 'Total', '约': 'about',
+    '公里': ' km', '米': ' m', '分钟': ' min',
+    '路线已显示在地图上': 'Route is shown on the map', '正在规划真实路线': 'Planning the real route…', '已关闭本地导航': 'Local navigation closed',
     '在本地地图查看导航路线': 'View the route on the local map', '已在本地地图标出到物品的路线': 'Route to the item is marked on the local map',
     '请先获取我的位置': 'Get your location first',
     '呼叫手机': 'Call my phone', '正在识别…': 'Recognizing…', '，置信度 ': ' (confidence ',
@@ -1703,6 +1718,7 @@
     baiduFailed: false,
     mapProvider: 'amap',
     localNavigating: false,
+    routeInfo: null,
     leaflet: { small: {}, full: {} },
     leaveAlertEnabled: (function () { try { return localStorage.getItem(LEAVE_ALERT_KEY) === '1'; } catch (e) { return false; } })(),
     leaveAlertTriggered: false,
@@ -3758,9 +3774,10 @@
     holder.routeLines = [];
     holder.routeLine = null;
   }
-  function drawLocalRouteLines(holder, paths, token) {
+  function drawLocalRouteLines(holder, paths, token, info) {
     if (token !== holder.routeToken || !state.localNavigating) return;
     clearLocalRouteLines(holder);
+    if (info) state.routeInfo = info;
     paths.forEach(function (path) {
       if (!path || path.length < 2) return;
       var line = new AMap.Polyline({
@@ -3779,6 +3796,7 @@
     if (holder.marker) fits.push(holder.marker);
     if (holder.userMarker) fits.push(holder.userMarker);
     try { holder.map.setFitView(fits, false, [56, 56, 96, 56]); } catch (e) {}
+    renderRoutePanel();
   }
   function fallbackLocalRoute(holder, from, to, token) {
     drawLocalRouteLines(holder, [[[from.lng, from.lat], [to.lng, to.lat]]], token);
@@ -3817,7 +3835,16 @@
               return [pt.lng != null ? pt.lng : pt[0], pt.lat != null ? pt.lat : pt[1]];
             }));
           });
-          if (paths.length) { drawLocalRouteLines(holder, paths, token); return; }
+          if (paths.length) {
+            var route = result.routes[0];
+            var info = {
+              distance: route.distance,
+              duration: route.duration,
+              steps: (route.steps || []).map(function (s) { return s.instruction || ''; }).filter(Boolean)
+            };
+            drawLocalRouteLines(holder, paths, token, info);
+            return;
+          }
         }
         fallbackLocalRoute(holder, from, dev, token);
       });
@@ -3837,6 +3864,7 @@
     state.locatorAutoTried = false;
     state.locatorDistance = null;
     state.localNavigating = false;
+    state.routeInfo = null;
     state.locatingMe = false;
     state.myPos = null;
     state.myGeoStatus = 'idle';
@@ -3862,6 +3890,45 @@
     if (isFinite(n)) return '电量 ' + Math.max(0, Math.min(100, Math.round(n))) + '%';
     return '电量 ' + String(raw);
   }
+  function formatRouteDistance(m) {
+    var n = Math.max(0, Math.round(Number(m) || 0));
+    return n >= 1000 ? (n / 1000).toFixed(1) + tr('公里') : n + tr('米');
+  }
+  function formatRouteDuration(sec) {
+    var n = Math.max(1, Math.round((Number(sec) || 0) / 60));
+    return n + tr('分钟');
+  }
+  function routePanelHTML(id) {
+    if (!state.localNavigating) return '';
+    var panelId = id || 'route-panel';
+    var info = state.routeInfo;
+    if (!info) {
+      return '<div class="route-panel" id="' + panelId + '"><div class="route-panel-head"><b>' + tr('本地导航路线') + '</b></div>' +
+        '<div class="route-panel-tip">' + tr('正在规划真实路线…') + '</div></div>';
+    }
+    var steps = (info.steps || []).slice(0, 3).map(function (s, i) {
+      return '<div class="route-step"><span>' + (i + 1) + '</span>' + escapeHTML(s) + '</div>';
+    }).join('');
+    return '<div class="route-panel" id="' + panelId + '"><div class="route-panel-head"><b>' + tr('本地导航路线') + '</b>' +
+      '<button data-action="stop-local-nav">✕</button></div>' +
+      '<div class="route-panel-meta">' + tr('全程') + ' ' + formatRouteDistance(info.distance) + ' · ' + tr('约') + ' ' + formatRouteDuration(info.duration) + '</div>' +
+      '<div class="route-steps">' + (steps || '<div class="route-panel-tip">' + tr('路线已显示在地图上') + '</div>') + '</div></div>';
+  }
+  function renderRoutePanel() {
+    ['route-panel', 'route-panel-full'].forEach(function (id) {
+      var box = document.getElementById(id);
+      if (!box) return;
+      var wrap = document.createElement('div');
+      wrap.innerHTML = routePanelHTML(id);
+      var next = wrap.firstChild;
+      if (next) {
+        box.parentNode.replaceChild(next, box);
+        applyI18n(next);
+      } else if (box.parentNode) {
+        box.parentNode.removeChild(box);
+      }
+    });
+  }
   function linkHTML() {
     var zeroDistance = state.locatorDistance === 0;
     var mapInner = '<div class="leaflet-map' + (zeroDistance ? ' map-zero' : '') + '" id="leaflet-map"></div>' + mapLayerSwitchHTML();
@@ -3873,6 +3940,7 @@
           '<button class="map-ghost" data-action="item-navigation">' + tr('物品导航') + '</button>' +
         '</div>' +
         '<div class="map-status">' + escapeHTML(locationStatusText()) + locationActionHTML() + '</div>' +
+        routePanelHTML() +
         '<button class="device-drawer-handle" data-action="open-device-sheet">' +
           '<span class="drawer-grab"></span><span>' + tr('设备') + '</span><span class="drawer-arrow">›</span>' +
         '</button>' +
@@ -4773,7 +4841,7 @@
         mapHeaderPhotoHTML() + '<b>' + tr('物品实时地图') + '</b>' +
         '<span class="map-full-status">' + escapeHTML(locationStatusText()) + '</span>' +
         '<button data-action="close-overlay">✕ ' + tr('关闭') + '</button></div>' +
-        '<div class="leaflet-map map-full-canvas" id="leaflet-map-full"></div>' + mapLayerSwitchHTML() +
+        '<div class="leaflet-map map-full-canvas" id="leaflet-map-full"></div>' + mapLayerSwitchHTML() + routePanelHTML('route-panel-full') +
         '</div>';
     }
     if (o.type === 'itemNav') {
@@ -5495,9 +5563,17 @@
         if (!state.locatorFix || !state.locatorFix.lat || !state.locatorFix.lng) { toast('请先刷新设备位置'); break; }
         if (!state.myPos || !state.myPos.lat || !state.myPos.lng) { toast('请先获取我的位置'); break; }
         state.localNavigating = true;
+        state.routeInfo = null;
+        render();
+        toast('正在规划真实路线…');
+        break;
+      case 'stop-local-nav':
+        state.localNavigating = false;
+        state.routeInfo = null;
         updateLocalNavigation('small');
         updateLocalNavigation('full');
-        toast('已在本地地图标出到物品的路线');
+        renderRoutePanel();
+        toast('已关闭本地导航');
         break;
       case 'switch-map-layer':
         state.mapLayerKind = el.getAttribute('data-layer') === 'satellite' ? 'satellite' : 'road';
