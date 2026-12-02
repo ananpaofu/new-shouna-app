@@ -6,7 +6,7 @@
   'use strict';
 
   /* ---------------- 常量 ---------------- */
-  var APP_VERSION = '2.99.4';
+  var APP_VERSION = '2.99.5';
   var DB_KEY = 'organizer_local_v2';
   var PREF_KEY = 'organizer_pref_v2';
   var HISTORY_KEY = 'organizer_search_history_v2';
@@ -28,6 +28,12 @@
   var DEFAULT_MAP_POINT = { lat: 39.9087, lng: 116.3975 };
 
   var APP_VERSION_CHANGELOG = [
+    { version: '2.99.5', date: '2026-12-02', title: '恢复跳转高德导航', items: [
+      '物品导航恢复为打开高德地图导航到物品当前位置',
+      '移除 App 内导航提示条和导航控制按钮',
+      '仅保留高德地图作为导航来源',
+      '版本号更新到 2.99.5'
+    ] },
     { version: '2.99.4', date: '2026-12-02', title: 'App 内高德导航界面', items: [
       '恢复高德导航式全屏界面，但完全在 App 内呈现，不跳转外部页面',
       '顶部显示下一步转向、距离和剩余时间，底部提供退出与全览',
@@ -551,6 +557,12 @@
   ];
 
   var CHANGELOG_EN = {
+    '2.99.5': { title: 'Restored Amap navigation jump', items: [
+      'Item navigation opens Amap again to navigate to the item location',
+      'Removed the in-app navigation banner and controls',
+      'Amap remains the only navigation source',
+      'Version updated to 2.99.5'
+    ] },
     '2.99.4': { title: 'In-app Amap navigation screen', items: [
       'Restored the Amap-style full-screen navigation screen inside the app with no external jump',
       'Top banner shows the next turn, distance and remaining time; bottom bar offers exit and overview',
@@ -4887,19 +4899,13 @@
     if (o.type === 'deviceBind') { return deviceBindHTML(); }
     if (o.type === 'deviceAccess') { return deviceAccessHTML(); }
     if (o.type === 'mapFull') {
-      var head = state.localNavigating ? '' : '<div class="map-full-head">' +
+      return '<div class="sheet-mask show" data-action="close-overlay"></div>' +
+        '<div class="map-full-overlay"><div class="map-full-head">' +
         '<button class="map-full-back" data-action="close-overlay" aria-label="' + tr('返回') + '">‹</button>' +
         mapHeaderPhotoHTML() + '<b>' + tr('物品实时地图') + '</b>' +
         '<span class="map-full-status">' + escapeHTML(locationStatusText()) + '</span>' +
-        '<button data-action="close-overlay">✕ ' + tr('关闭') + '</button></div>';
-      var navTop = state.localNavigating ? navBannerHTML() : '';
-      var navBottom = state.localNavigating
-        ? '<div class="nav-bottom"><button data-action="stop-local-nav">✕ ' + tr('退出') + '</button>' +
-          '<button class="nav-primary" data-action="nav-overview">' + tr('全览') + '</button></div>'
-        : '';
-      return '<div class="sheet-mask show" data-action="close-overlay"></div>' +
-        '<div class="map-full-overlay' + (state.localNavigating ? ' navigating' : '') + '">' + head + navTop +
-        '<div class="leaflet-map map-full-canvas" id="leaflet-map-full"></div>' + mapLayerSwitchHTML() + navBottom +
+        '<button data-action="close-overlay">✕ ' + tr('关闭') + '</button></div>' +
+        '<div class="leaflet-map map-full-canvas" id="leaflet-map-full"></div>' + mapLayerSwitchHTML() +
         '</div>';
     }
     if (o.type === 'itemNav') {
@@ -4907,7 +4913,7 @@
       return sheetShell(tr('选择导航物品'),
         '<div class="sheet-list"><div class="sheet-row nav-item-row" data-action="navigate-item">' +
           '<span class="row-emoji">🧭</span><span class="row-main">' + escapeHTML(navName) +
-          '<span class="row-sub">' + tr('在本地地图查看导航路线') + '</span></span></div></div>');
+          '<span class="row-sub">' + tr('打开') + mapProviderLabel(state.mapProvider) + tr('导航到物品当前位置') + '</span></span></div></div>');
     }
     if (o.type === 'photoView') {
       return '<div class="sheet-mask show" data-action="close-overlay"></div>' +
@@ -5618,13 +5624,9 @@
       case 'navigate-item':
         state.overlay = null;
         renderOverlay();
-        if (!state.locatorFix || !state.locatorFix.lat || !state.locatorFix.lng) { toast('请先刷新设备位置'); break; }
-        if (!state.myPos || !state.myPos.lat || !state.myPos.lng) { toast('请先获取我的位置'); break; }
-        state.localNavigating = true;
-        state.routeInfo = null;
-        state.overlay = { type: 'mapFull' };
-        render();
-        toast('正在规划真实路线…');
+        var navURL = locatorMapURL(state.mapProvider);
+        if (!navURL) { toast('请先刷新设备位置'); break; }
+        if (typeof window !== 'undefined' && window.location) window.location.href = navURL;
         break;
       case 'stop-local-nav':
         state.localNavigating = false;
