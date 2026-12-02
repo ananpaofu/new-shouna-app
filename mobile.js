@@ -6,7 +6,7 @@
   'use strict';
 
   /* ---------------- 常量 ---------------- */
-  var APP_VERSION = '2.98';
+  var APP_VERSION = '2.99';
   var DB_KEY = 'organizer_local_v2';
   var PREF_KEY = 'organizer_pref_v2';
   var HISTORY_KEY = 'organizer_search_history_v2';
@@ -28,6 +28,13 @@
   var DEFAULT_MAP_POINT = { lat: 39.9087, lng: 116.3975 };
 
   var APP_VERSION_CHANGELOG = [
+    { version: '2.99', date: '2026-12-02', title: '地图简化与图标选择优化', items: [
+      '删除“选择地图”入口，只使用高德地图',
+      '物品导航改为在当前页面地图绘制本地路线，不再跳转高德',
+      '图标选择标题支持英文，18 个图案改为三排显示',
+      '地图定位标记只保留图标，删除下方圆点',
+      '版本号更新到 2.99'
+    ] },
     { version: '2.98', date: '2026-11-30', title: '黑白默认与寻迹语音唤醒', items: [
       '黑白主题改为默认并排在颜色选项第一位，暖白移到第二位',
       '修正英文界面字体粗细第三项仍显示中文的问题',
@@ -519,6 +526,13 @@
   ];
 
   var CHANGELOG_EN = {
+    '2.99': { title: 'Simplified map and icon picker', items: [
+      'Removed Map options; the app now uses Amap only',
+      'Item navigation draws a local route on the current map instead of opening Amap',
+      'Icon picker title is localized in English and 18 icons now fit in three rows',
+      'Map markers keep only the icon and remove the lower dot',
+      'Version updated to 2.99'
+    ] },
     '2.98': { title: 'Mono default and Xunji voice wake', items: [
       'Mono is now the default theme and first color option; Warm white moved to second',
       'Fixed the English font weight sheet still showing Chinese for the Bold option',
@@ -1596,6 +1610,9 @@
     '通用设置：新物品默认使用': 'General: used by new items by default', '繁體中文': 'Traditional Chinese',
     '我在': 'I am here', '寻迹寻迹': 'Xunji Xunji',
     '说“寻迹寻迹”唤醒，再说“帮我找手机”': 'Say "Xunji Xunji" to wake, then "Find my phone"',
+    '选择图标': 'Choose icon',
+    '在本地地图查看导航路线': 'View the route on the local map', '已在本地地图标出到物品的路线': 'Route to the item is marked on the local map',
+    '请先获取我的位置': 'Get your location first',
     '呼叫手机': 'Call my phone', '正在识别…': 'Recognizing…', '，置信度 ': ' (confidence ',
     '模型加载失败，已使用本地识别': 'Model unavailable; used local recognition',
     '来了，请稍等': 'Coming, please wait', '我马上到': 'I am on my way',
@@ -1672,15 +1689,8 @@
     voiceRecognition: null,
     voiceAwakeUntil: 0,
     baiduFailed: false,
-    mapProvider: (function () {
-      try {
-        var v = localStorage.getItem(MAP_PROVIDER_KEY);
-        if (v === 'baidu') { localStorage.setItem(MAP_PROVIDER_KEY, 'amap'); return 'amap'; }
-        if (v === 'amap' || v === 'qq') return v;
-        localStorage.setItem(MAP_PROVIDER_KEY, 'amap');
-        return 'amap';
-      } catch (e) { return 'amap'; }
-    })(),
+    mapProvider: 'amap',
+    localNavigating: false,
     leaflet: { small: {}, full: {} },
     leaveAlertEnabled: (function () { try { return localStorage.getItem(LEAVE_ALERT_KEY) === '1'; } catch (e) { return false; } })(),
     leaveAlertTriggered: false,
@@ -3209,12 +3219,10 @@
     var icon = b.photo
       ? '<img src="' + escapeHTML(b.photo) + '" alt="">'
       : escapeHTML(state.link.icon || '🐱');
-    return '<div class="map-item-pin"><span class="map-item-photo">' + icon + '</span>' +
-      '<span class="map-pin-stem"></span><span class="map-pin-dot"></span></div>';
+    return '<div class="map-item-pin"><span class="map-item-photo">' + icon + '</span></div>';
   }
   function mapPhoneMarkerHTML() {
-    return '<div class="map-phone-pin"><span class="map-phone-photo">📱</span>' +
-      '<span class="map-pin-stem"></span><span class="map-pin-dot"></span></div>';
+    return '<div class="map-phone-pin"><span class="map-phone-photo">📱</span></div>';
   }
   function mapLayerSwitchHTML() {
     return '<div class="map-layer-switch">' +
@@ -3729,6 +3737,36 @@
     if (up && holder.userMarker && holder.map && holder.map.add) {
       setTimeout(function () { try { holder.map.add(holder.userMarker); } catch (e) {} }, 300);
     }
+    updateLocalNavigation(key);
+  }
+  function updateLocalNavigation(key) {
+    var holder = state.leaflet && state.leaflet[key];
+    if (!holder || !holder.map || holder.provider !== 'amap') return;
+    if (holder.routeLine) {
+      try { holder.map.remove(holder.routeLine); } catch (e) {}
+      holder.routeLine = null;
+    }
+    if (!state.localNavigating) return;
+    var f = state.locatorFix;
+    var u = state.myPos;
+    if (!f || !f.lat || !f.lng || !u || !u.lat || !u.lng || typeof AMap === 'undefined' || !AMap.Polyline) return;
+    var devBase = deviceMapPoint(true, f);
+    var dev = mapCoords(devBase.lat, devBase.lng, 'amap');
+    var from = mapCoords(u.lat, u.lng, 'amap');
+    holder.routeLine = new AMap.Polyline({
+      path: [[from.lng, from.lat], [dev.lng, dev.lat]],
+      strokeColor: '#4a9a91',
+      strokeWeight: 6,
+      strokeOpacity: 0.9,
+      strokeStyle: 'dashed',
+      showDir: true,
+      zIndex: 500
+    });
+    holder.map.add(holder.routeLine);
+    var fits = [holder.routeLine];
+    if (holder.marker) fits.push(holder.marker);
+    if (holder.userMarker) fits.push(holder.userMarker);
+    try { holder.map.setFitView(fits, false, [56, 56, 96, 56]); } catch (e) {}
   }
   function clearDeviceBinding() {
     state.deviceBind = null;
@@ -3741,6 +3779,7 @@
     state.locatorLoading = false;
     state.locatorAutoTried = false;
     state.locatorDistance = null;
+    state.localNavigating = false;
     state.locatingMe = false;
     state.myPos = null;
     state.myGeoStatus = 'idle';
@@ -3775,7 +3814,6 @@
         '<div class="map-actions">' +
           '<button class="map-primary" data-action="refresh-locator">' + tr('刷新位置') + '</button>' +
           '<button class="map-ghost" data-action="item-navigation">' + tr('物品导航') + '</button>' +
-          '<button class="map-ghost" data-action="choose-map">' + tr('选择地图') + '</button>' +
         '</div>' +
         '<div class="map-status">' + escapeHTML(locationStatusText()) + locationActionHTML() + '</div>' +
         '<button class="device-drawer-handle" data-action="open-device-sheet">' +
@@ -4681,20 +4719,12 @@
         '<div class="leaflet-map map-full-canvas" id="leaflet-map-full"></div>' + mapLayerSwitchHTML() +
         '</div>';
     }
-    if (o.type === 'mapChoose') {
-      function mapOption(kind) {
-        return '<button class="' + (state.mapProvider === kind ? 'selected' : '') +
-          '" data-action="set-map-provider" data-map="' + kind + '">' + mapProviderLabel(kind) + '</button>';
-      }
-      return sheetShell(tr('选择地图'),
-        '<div class="map-choose-grid">' + mapOption('amap') + mapOption('qq') + '</div>');
-    }
     if (o.type === 'itemNav') {
       var navName = (state.deviceBind && state.deviceBind.itemName) || '物品';
       return sheetShell(tr('选择导航物品'),
         '<div class="sheet-list"><div class="sheet-row nav-item-row" data-action="navigate-item">' +
           '<span class="row-emoji">🧭</span><span class="row-main">' + escapeHTML(navName) +
-          '<span class="row-sub">' + tr('打开') + mapProviderLabel(state.mapProvider) + tr('导航到物品当前位置') + '</span></span></div></div>');
+          '<span class="row-sub">' + tr('在本地地图查看导航路线') + '</span></span></div></div>');
     }
     if (o.type === 'photoView') {
       return '<div class="sheet-mask show" data-action="close-overlay"></div>' +
@@ -4730,6 +4760,13 @@
       return sheetShell(o.title || '更新说明',
         '<p class="sheet-tip" style="line-height:1.8;white-space:pre-line">' + escapeHTML(o.body || '') + '</p>' +
         '<button class="btn btn-primary" style="width:calc(100% - 36px);margin:0 18px 16px" data-action="force-update">' + tr('刷新检查更新') + '</button>');
+    }
+    if (o.type === 'list' && o.key === 'deviceIcon') {
+      var iconCells = o.options.map(function (op) {
+        var checked = String(op.value) === String(o.value);
+        return '<button class="icon-option' + (checked ? ' selected' : '') + '" data-action="pick-option" data-key="' + escapeHTML(o.key) + '" data-value="' + escapeHTML(op.value) + '">' + escapeHTML(op.label) + '</button>';
+      }).join('');
+      return sheetShell(tr(o.title || '请选择'), '<div class="icon-picker-grid">' + iconCells + '</div>');
     }
     if (o.type === 'list') {
       var rows = o.options.map(function (op) {
@@ -5367,7 +5404,7 @@
         }
         break;
       case 'pick-device-icon':
-        openList('选择图标', 'deviceIcon', ANIMAL_ICONS.map(function (a) {
+        openList(tr('选择图标'), 'deviceIcon', ANIMAL_ICONS.map(function (a) {
           return { value: a, label: a };
         }), state.link.icon);
         break;
@@ -5394,32 +5431,16 @@
         state.overlay = { type: 'mapFull' };
         renderOverlay();
         break;
-      case 'choose-map': state.overlay = { type: 'mapChoose' }; renderOverlay(); break;
-      case 'retry-baidu':
-        state.baiduFailed = false;
-        state.leaflet = { small: {}, full: {} };
-        render();
-        break;
-      case 'set-map-provider':
-        var provider = el.getAttribute('data-map');
-        if (['amap', 'qq'].indexOf(provider) >= 0) {
-          state.mapProvider = provider;
-          destroyLeafletMap('small'); destroyLeafletMap('full');
-          state.leaflet = { small: {}, full: {} };
-          try { localStorage.setItem(MAP_PROVIDER_KEY, provider); } catch (e) {}
-          state.overlay = null;
-          renderOverlay();
-          render();
-          toast(tr('已切换地图') + ': ' + mapProviderLabel(provider));
-        }
-        break;
       case 'item-navigation': state.overlay = { type: 'itemNav' }; renderOverlay(); break;
       case 'navigate-item':
         state.overlay = null;
         renderOverlay();
-        var navURL = locatorMapURL(state.mapProvider);
-        if (!navURL) { toast('请先刷新设备位置'); break; }
-        if (typeof window !== 'undefined' && window.location) window.location.href = navURL;
+        if (!state.locatorFix || !state.locatorFix.lat || !state.locatorFix.lng) { toast('请先刷新设备位置'); break; }
+        if (!state.myPos || !state.myPos.lat || !state.myPos.lng) { toast('请先获取我的位置'); break; }
+        state.localNavigating = true;
+        updateLocalNavigation('small');
+        updateLocalNavigation('full');
+        toast('已在本地地图标出到物品的路线');
         break;
       case 'switch-map-layer':
         state.mapLayerKind = el.getAttribute('data-layer') === 'satellite' ? 'satellite' : 'road';
