@@ -6,7 +6,7 @@
   'use strict';
 
   /* ---------------- 常量 ---------------- */
-  var APP_VERSION = '2.99.3';
+  var APP_VERSION = '2.99.4';
   var DB_KEY = 'organizer_local_v2';
   var PREF_KEY = 'organizer_pref_v2';
   var HISTORY_KEY = 'organizer_search_history_v2';
@@ -28,6 +28,12 @@
   var DEFAULT_MAP_POINT = { lat: 39.9087, lng: 116.3975 };
 
   var APP_VERSION_CHANGELOG = [
+    { version: '2.99.4', date: '2026-12-02', title: 'App 内高德导航界面', items: [
+      '恢复高德导航式全屏界面，但完全在 App 内呈现，不跳转外部页面',
+      '顶部显示下一步转向、距离和剩余时间，底部提供退出与全览',
+      '地图继续使用高德真实路径规划路线',
+      '版本号更新到 2.99.4'
+    ] },
     { version: '2.99.3', date: '2026-12-02', title: '修复真实导航路线', items: [
       '修复路线规划插件未就绪时误画直线的问题',
       '强制等待高德步行 / 驾车路径规划插件加载完成后再请求路线',
@@ -545,6 +551,12 @@
   ];
 
   var CHANGELOG_EN = {
+    '2.99.4': { title: 'In-app Amap navigation screen', items: [
+      'Restored the Amap-style full-screen navigation screen inside the app with no external jump',
+      'Top banner shows the next turn, distance and remaining time; bottom bar offers exit and overview',
+      'The map continues to use the real Amap route',
+      'Version updated to 2.99.4'
+    ] },
     '2.99.3': { title: 'Fixed real navigation route', items: [
       'Fixed a straight line being drawn when the route plugin was not ready',
       'Waits for the Amap walking / driving direction plugin before requesting a route',
@@ -1649,6 +1661,7 @@
     '我在': 'I am here', '寻迹寻迹': 'Xunji Xunji',
     '说“寻迹寻迹”唤醒，再说“帮我找手机”': 'Say "Xunji Xunji" to wake, then "Find my phone"',
     '选择图标': 'Choose icon',
+    '剩余': 'Remaining', '退出': 'Exit', '全览': 'Overview',
     '高德路线规划失败，请检查网络': 'Amap route planning failed; check your network',
     '本地导航路线': 'Local navigation', '正在规划真实路线…': 'Planning the real route…', '全程': 'Total', '约': 'about',
     '公里': ' km', '米': ' m', '分钟': ' min',
@@ -3856,6 +3869,14 @@
               }));
             });
             if (paths.length) {
+              var route = result.routes[0];
+              state.routeInfo = {
+                distance: route.distance,
+                duration: route.duration,
+                steps: (route.steps || []).map(function (s) {
+                  return { instruction: s.instruction || '', distance: s.distance, duration: s.duration };
+                })
+              };
               drawLocalRouteLines(holder, paths, token);
               return;
             }
@@ -3911,6 +3932,24 @@
   function formatRouteDuration(sec) {
     var n = Math.max(1, Math.round((Number(sec) || 0) / 60));
     return n + tr('分钟');
+  }
+  function navArrowHTML(text) {
+    var t = String(text || '');
+    if (/左|left/i.test(t)) return '↰';
+    if (/右|right/i.test(t)) return '↱';
+    if (/直行|straight/i.test(t)) return '↑';
+    return '➤';
+  }
+  function navBannerHTML() {
+    var info = state.routeInfo;
+    var step = info && info.steps && info.steps.length ? info.steps[0] : null;
+    var instruction = step ? step.instruction : tr('正在规划真实路线…');
+    var near = step && step.distance ? formatRouteDistance(step.distance) : tr('正在规划真实路线…');
+    return '<div class="nav-banner">' +
+      '<div class="nav-arrow">' + navArrowHTML(instruction) + '</div>' +
+      '<div class="nav-next"><b>' + escapeHTML(near) + '</b><span>' + escapeHTML(instruction) + '</span></div>' +
+      '<div class="nav-meta">' + (info ? tr('剩余') + ' ' + formatRouteDistance(info.distance) + '<br>' + formatRouteDuration(info.duration) : '') + '</div>' +
+      '</div>';
   }
   function routePanelHTML(id) {
     if (!state.localNavigating) return '';
@@ -4848,13 +4887,19 @@
     if (o.type === 'deviceBind') { return deviceBindHTML(); }
     if (o.type === 'deviceAccess') { return deviceAccessHTML(); }
     if (o.type === 'mapFull') {
-      return '<div class="sheet-mask show" data-action="close-overlay"></div>' +
-        '<div class="map-full-overlay"><div class="map-full-head">' +
+      var head = state.localNavigating ? '' : '<div class="map-full-head">' +
         '<button class="map-full-back" data-action="close-overlay" aria-label="' + tr('返回') + '">‹</button>' +
         mapHeaderPhotoHTML() + '<b>' + tr('物品实时地图') + '</b>' +
         '<span class="map-full-status">' + escapeHTML(locationStatusText()) + '</span>' +
-        '<button data-action="close-overlay">✕ ' + tr('关闭') + '</button></div>' +
-        '<div class="leaflet-map map-full-canvas" id="leaflet-map-full"></div>' + mapLayerSwitchHTML() +
+        '<button data-action="close-overlay">✕ ' + tr('关闭') + '</button></div>';
+      var navTop = state.localNavigating ? navBannerHTML() : '';
+      var navBottom = state.localNavigating
+        ? '<div class="nav-bottom"><button data-action="stop-local-nav">✕ ' + tr('退出') + '</button>' +
+          '<button class="nav-primary" data-action="nav-overview">' + tr('全览') + '</button></div>'
+        : '';
+      return '<div class="sheet-mask show" data-action="close-overlay"></div>' +
+        '<div class="map-full-overlay' + (state.localNavigating ? ' navigating' : '') + '">' + head + navTop +
+        '<div class="leaflet-map map-full-canvas" id="leaflet-map-full"></div>' + mapLayerSwitchHTML() + navBottom +
         '</div>';
     }
     if (o.type === 'itemNav') {
@@ -5577,15 +5622,25 @@
         if (!state.myPos || !state.myPos.lat || !state.myPos.lng) { toast('请先获取我的位置'); break; }
         state.localNavigating = true;
         state.routeInfo = null;
+        state.overlay = { type: 'mapFull' };
         render();
         toast('正在规划真实路线…');
         break;
       case 'stop-local-nav':
         state.localNavigating = false;
         state.routeInfo = null;
-        updateLocalNavigation('small');
-        updateLocalNavigation('full');
+        state.overlay = null;
+        render();
         toast('已关闭本地导航');
+        break;
+      case 'nav-overview':
+        var navHolder = state.leaflet && state.leaflet.full;
+        if (navHolder && navHolder.map && navHolder.routeLines && navHolder.routeLines.length) {
+          var fits = navHolder.routeLines.slice();
+          if (navHolder.marker) fits.push(navHolder.marker);
+          if (navHolder.userMarker) fits.push(navHolder.userMarker);
+          try { navHolder.map.setFitView(fits, false, [56, 56, 96, 56]); } catch (e) {}
+        }
         break;
       case 'switch-map-layer':
         state.mapLayerKind = el.getAttribute('data-layer') === 'satellite' ? 'satellite' : 'road';
