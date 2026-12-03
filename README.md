@@ -72,6 +72,22 @@
 8. 连接后「刷新位置」走云端接口，云端每次实时解析内置定位源，并把最新位置缓存到 KV；每部手机都会请求自身定位，地图和距离按各自当前位置计算
 9. 内置定位源到期后，由开发者更新内置参数并重新上传，用户无需操作
 
+## 高德地图 Key 配置
+
+项目使用高德地图 JavaScript API 2.0，Key 与安全密钥统一通过环境变量生成 `config.js`：
+
+```powershell
+Copy-Item .env.example .env
+# 编辑 .env，填写 AMAP_JS_KEY 和 AMAP_JS_SECURITY_CODE
+node scripts/generate-config.mjs
+```
+
+也可直接设置系统环境变量后执行同一脚本。生成的 `config.js` 会在 `index.html` 中被读取，并在加载高德 JS API 前设置 `window._AMapSecurityConfig.securityJsCode`，符合高德官方安全密钥配置方式。
+
+如未配置 Key 或脚本加载失败，地图区域会显示中文错误提示，不影响其他页面功能。
+
+官方文档：https://lbs.amap.com/api/javascript-api-v2/summary
+
 ## 本地运行
 
 直接用浏览器打开 `index.html` 即可。若需要 PWA / Service Worker 的完整行为，可用本地服务器：

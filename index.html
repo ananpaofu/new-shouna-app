@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon-precomposed" href="icon-192.png?v=2.99.8" />
   <link rel="icon" type="image/png" href="icon-192.png?v=2.99.8" />
   <link rel="stylesheet" href="leaflet.css?v=1.9.4" />
-  <link rel="stylesheet" href="mobile.css?v=2.99.8" />
+  <link rel="stylesheet" href="mobile.css?v=map-config-1" />
   <title>寻迹 · 收纳清单</title>
 </head>
 <body>
@@ -35,9 +35,23 @@
   <script src="leaflet.js?v=1.9.4"></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js?v=2.99.8"></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js?v=2.99.8"></script>
-  <script>window._AMapSecurityConfig = { securityJsCode: 'ee56a8dbd4e2928d9744698584c47b8d' };</script>
-  <script src="https://webapi.amap.com/maps?v=2.0&key=6b98f901ff21c1da7bf25bfd03c4ac15&plugin=AMap.Scale,AMap.ToolBar&t=2.99.8"></script>
-  <script src="mobile.js?v=2.99.8"></script>
+  <script src="config.js?v=map-config-1"></script>
+  <script>
+    (function () {
+      var cfg = window.__AMAP_CONFIG__ || {};
+      var key = String(cfg.key || '').trim();
+      window._AMapSecurityConfig = { securityJsCode: String(cfg.securityCode || '').trim() };
+      if (!key || key === 'YOUR_AMAP_JS_KEY') {
+        window.__AMAP_LOAD_ERROR__ = '尚未配置高德地图 Key';
+        return;
+      }
+      var plugins = Array.isArray(cfg.plugins) && cfg.plugins.length ? cfg.plugins.join(',') : 'AMap.Scale,AMap.ToolBar';
+      document.write('<script src="https://webapi.amap.com/maps?v=2.0&key=' + encodeURIComponent(key) +
+        '&plugin=' + plugins + '&t=' + Date.now() +
+        '" onerror="window.__AMAP_LOAD_ERROR__=\'高德地图脚本加载失败\'"><\/script>');
+    })();
+  </script>
+  <script src="mobile.js?v=map-config-1"></script>
   <script>
     // PWA 安装事件捕获（供「安装到桌面」按钮调用）
     window.__organizerInstallPrompt = null;
@@ -50,7 +64,7 @@
     });
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=2.99.8', { updateViaCache: 'none' }).then(function (reg) {
+        navigator.serviceWorker.register('./sw.js?v=map-config-1', { updateViaCache: 'none' }).then(function (reg) {
           if (reg && typeof reg.update === 'function') reg.update();
           if (reg) reg.addEventListener('updatefound', function () {
             var nw = reg.installing;

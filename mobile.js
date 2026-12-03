@@ -1708,6 +1708,9 @@
     '选择图标': 'Choose icon',
     '剩余': 'Remaining', '退出': 'Exit', '全览': 'Overview',
     '高德路线规划失败，请检查网络': 'Amap route planning failed; check your network',
+    '设备号': 'Device ID', '我到物品距离': 'Distance to item', '我的位置': 'My location', '地点': 'Place',
+    '高德地图加载失败': 'Amap failed to load', '请检查网络或高德地图 Key 配置': 'Check your network or Amap key configuration',
+    '尚未配置高德地图 Key': 'Amap key is not configured', '高德地图脚本加载失败': 'Amap script failed to load',
     '本地导航路线': 'Local navigation', '正在规划真实路线…': 'Planning the real route…', '全程': 'Total', '约': 'about',
     '公里': ' km', '米': ' m', '分钟': ' min',
     '路线已显示在地图上': 'Route is shown on the map', '正在规划真实路线': 'Planning the real route…', '已关闭本地导航': 'Local navigation closed',
@@ -3758,6 +3761,50 @@
       '<button class="link-btn ghost" data-action="set-map-provider" data-map="amap">改用高德地图</button>' +
       '</div></div>';
   }
+  function showAmapLoadError(el) {
+    if (!el || el.getAttribute('data-amap-error') === '1') return;
+    el.setAttribute('data-amap-error', '1');
+    var box = document.createElement('div');
+    box.className = 'map-load-error';
+    box.innerHTML = '<b>' + tr('高德地图加载失败') + '</b><span>' + escapeHTML(tr(window.__AMAP_LOAD_ERROR__ || '请检查网络或高德地图 Key 配置')) + '</span>';
+    el.appendChild(box);
+  }
+  function addConfiguredAmapPlaces(holder) {
+    if (!holder || !holder.map || holder.placeMarkersAdded) return;
+    holder.placeMarkersAdded = true;
+    var cfg = window.__AMAP_CONFIG__ || {};
+    var places = Array.isArray(cfg.places) ? cfg.places : [];
+    places.forEach(function (place) {
+      if (!place || !Number(place.lng) || !Number(place.lat)) return;
+      var marker = new AMap.Marker({
+        position: [Number(place.lng), Number(place.lat)],
+        title: String(place.name || tr('地点')),
+        anchor: 'bottom-center',
+        interactive: true
+      });
+      holder.map.add(marker);
+      bindAmapMarkerInfo(marker, holder, String(place.name || tr('地点')), function () {
+        var lines = [];
+        if (place.detail) lines.push(String(place.detail));
+        lines.push(tr('经度') + '：' + place.lng);
+        lines.push(tr('纬度') + '：' + place.lat);
+        return lines;
+      });
+    });
+  }
+  function bindAmapMarkerInfo(marker, holder, title, getLines) {
+    if (!marker || marker.__infoBound) return;
+    marker.__infoBound = true;
+    marker.on('click', function () {
+      var pos = marker.getPosition && marker.getPosition();
+      if (!pos) return;
+      var lines = getLines ? getLines(pos) : [];
+      var content = '<div class="amap-info"><b>' + escapeHTML(title) + '</b>' +
+        lines.map(function (line) { return '<span>' + escapeHTML(line) + '</span>'; }).join('') + '</div>';
+      var info = new AMap.InfoWindow({ content: content, offset: new AMap.Pixel(0, -36), closeButton: true });
+      info.open(holder.map, pos);
+    });
+  }
   function syncLeafletMap(id) {
     var el = document.getElementById(id);
     if (!el) return;
@@ -3779,6 +3826,7 @@
     }
     if (typeof AMap === 'undefined') {
       syncFallbackMap(id, el);
+      showAmapLoadError(el);
       return;
     }
     var key = id === 'leaflet-map' ? 'small' : 'full';
@@ -3787,6 +3835,12 @@
     var hasFix = !!(f && f.lat && f.lng);
     var centerBase = mapCenterPoint(hasFix, f);
     var cp = mapCoords(centerBase.lat, centerBase.lng, 'amap');
+    var amapCfg = window.__AMAP_CONFIG__ || {};
+    var cfgCenter = amapCfg.defaultCenter && Number(amapCfg.defaultCenter.lng) && Number(amapCfg.defaultCenter.lat)
+      ? [Number(amapCfg.defaultCenter.lng), Number(amapCfg.defaultCenter.lat)]
+      : null;
+    var mapCenter = hasFix || !cfgCenter ? [cp.lng, cp.lat] : cfgCenter;
+    var cfgZoom = Number(amapCfg.defaultZoom);
     var deviceBase = deviceMapPoint(hasFix, f);
     var p = mapCoords(deviceBase.lat, deviceBase.lng, 'amap');
     var coordKey = hasFix ? (p.lat + ',' + p.lng) : 'default';
@@ -3796,20 +3850,34 @@
       holder.provider = 'amap';
       holder.fallback = false;
       holder.map = new AMap.Map(el, {
-        center: [cp.lng, cp.lat],
-        zoom: key === 'small' ? 17 : 16,
+        center: mapCenter,
+        zoom: cfgZoom > 0 ? cfgZoom : (key === 'small' ? 17 : 16),
         viewMode: '2D',
         resizeEnable: true,
         mapStyle: 'amap://styles/normal'
       });
       if (hasFix) {
-        holder.marker = new AMap.Marker({ position: [p.lng, p.lat], content: content, anchor: 'bottom-center', zIndex: 1000 });
+        holder.marker = new AMap.Marker({ position: [p.lng, p.lat], content: content, anchor: 'bottom-center', zIndex: 1000, interactive: true });
         holder.map.add(holder.marker);
+        bindAmapMarkerInfo(holder.marker, holder, (state.deviceBind && state.deviceBind.itemName) || tr('物品'), function (pos) {
+          return [
+            tr('设备号') + '：' + ((state.deviceBind && state.deviceBind.device) || '-'),
+            tr('纬度') + '：' + (pos.lat != null ? pos.lat.toFixed(6) : ''),
+            tr('经度') + '：' + (pos.lng != null ? pos.lng.toFixed(6) : ''),
+            tr('我到物品距离') + '：' + (state.locatorDistance == null ? '-' : state.locatorDistance + tr('米'))
+          ];
+        });
       }
       holder.coordKey = coordKey;
       if (up) {
-        holder.userMarker = new AMap.Marker({ position: [up.lng, up.lat], content: mapPhoneMarkerHTML(), anchor: 'bottom-center', zIndex: 900 });
+        holder.userMarker = new AMap.Marker({ position: [up.lng, up.lat], content: mapPhoneMarkerHTML(), anchor: 'bottom-center', zIndex: 900, interactive: true });
         holder.map.add(holder.userMarker);
+        bindAmapMarkerInfo(holder.userMarker, holder, tr('我的位置'), function (pos) {
+          return [
+            tr('纬度') + '：' + (pos.lat != null ? pos.lat.toFixed(6) : ''),
+            tr('经度') + '：' + (pos.lng != null ? pos.lng.toFixed(6) : '')
+          ];
+        });
       }
       applyMapLayerFor(key);
     } else {
@@ -3818,15 +3886,29 @@
       if (hasFix) {
         if (holder.marker) holder.marker.setContent(content);
         else {
-          holder.marker = new AMap.Marker({ position: [p.lng, p.lat], content: content, anchor: 'bottom-center', zIndex: 1000 });
+          holder.marker = new AMap.Marker({ position: [p.lng, p.lat], content: content, anchor: 'bottom-center', zIndex: 1000, interactive: true });
           holder.map.add(holder.marker);
+          bindAmapMarkerInfo(holder.marker, holder, (state.deviceBind && state.deviceBind.itemName) || tr('物品'), function (pos) {
+            return [
+              tr('设备号') + '：' + ((state.deviceBind && state.deviceBind.device) || '-'),
+              tr('纬度') + '：' + (pos.lat != null ? pos.lat.toFixed(6) : ''),
+              tr('经度') + '：' + (pos.lng != null ? pos.lng.toFixed(6) : ''),
+              tr('我到物品距离') + '：' + (state.locatorDistance == null ? '-' : state.locatorDistance + tr('米'))
+            ];
+          });
         }
       }
       if (up) {
         if (holder.userMarker) holder.userMarker.setPosition([up.lng, up.lat]);
         else {
-          holder.userMarker = new AMap.Marker({ position: [up.lng, up.lat], content: mapPhoneMarkerHTML(), anchor: 'bottom-center', zIndex: 900 });
+          holder.userMarker = new AMap.Marker({ position: [up.lng, up.lat], content: mapPhoneMarkerHTML(), anchor: 'bottom-center', zIndex: 900, interactive: true });
           holder.map.add(holder.userMarker);
+          bindAmapMarkerInfo(holder.userMarker, holder, tr('我的位置'), function (pos) {
+            return [
+              tr('纬度') + '：' + (pos.lat != null ? pos.lat.toFixed(6) : ''),
+              tr('经度') + '：' + (pos.lng != null ? pos.lng.toFixed(6) : '')
+            ];
+          });
         }
       } else if (holder.userMarker) {
         holder.map.remove(holder.userMarker);
@@ -3834,12 +3916,13 @@
       }
       if (holder.coordKey !== coordKey) {
         holder.coordKey = coordKey;
-        holder.map.setCenter([cp.lng, cp.lat]);
+        holder.map.setCenter(mapCenter);
       }
     }
     if (up && holder.userMarker && holder.map && holder.map.add) {
       setTimeout(function () { try { holder.map.add(holder.userMarker); } catch (e) {} }, 300);
     }
+    addConfiguredAmapPlaces(holder);
     updateLocalNavigation(key);
   }
   function clearLocalRouteLines(holder) {

@@ -853,6 +853,11 @@ body.map-full-open .app-header, body.map-full-open .app-view, body.map-full-open
 .map-choose-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 4px 14px 18px; }
 .map-choose-grid button { padding: 14px 4px; border-radius: 10px; background: var(--bg-soft); color: var(--ink-2); font-size: 13px; white-space: nowrap; }
 .map-choose-grid button.selected { background: var(--green); color: #fff; font-weight: 600; }
+.map-load-error { position: absolute; left: 12px; right: 12px; top: 52px; z-index: 20; display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border-radius: 12px; background: rgba(255,247,235,.96); border: 1px solid #e6b57a; color: #7a4a16; box-shadow: 0 8px 22px rgba(0,0,0,.12); pointer-events: none; }
+.map-load-error b { font-size: 13px; }
+.map-load-error span { font-size: 12px; line-height: 1.4; }
+.amap-info { min-width: 150px; display: flex; flex-direction: column; gap: 3px; padding: 2px 4px; color: var(--ink); font-size: 12px; line-height: 1.45; }
+.amap-info b { font-size: 13px; color: var(--ink); }
 .map-primary, .map-ghost { flex: 1; padding: 12px; border-radius: 9px; font-size: 13px; }
 .map-primary { background: var(--green); color: #fff; }
 .map-ghost { background: var(--bg-soft); color: var(--ink-2); }
