@@ -6,7 +6,7 @@
   'use strict';
 
   /* ---------------- 常量 ---------------- */
-  var APP_VERSION = '2.99.6';
+  var APP_VERSION = '2.99.7';
   var DB_KEY = 'organizer_local_v2';
   var PREF_KEY = 'organizer_pref_v2';
   var HISTORY_KEY = 'organizer_search_history_v2';
@@ -28,6 +28,11 @@
   var DEFAULT_MAP_POINT = { lat: 39.9087, lng: 116.3975 };
 
   var APP_VERSION_CHANGELOG = [
+    { version: '2.99.7', date: '2026-12-03', title: '修正唤醒词删除范围', items: [
+      '只删除划掉的英文别名唤醒词，保留寻迹、小寻、喂寻迹、懒羊羊、花花、乐乐、寻迹寻迹和你好寻迹',
+      '旧数据仅清理被划掉的英文别名',
+      '版本号更新到 2.99.7'
+    ] },
     { version: '2.99.6', date: '2026-12-03', title: '唤醒词与登录页调整', items: [
       '删除常用唤醒词中的寻迹寻迹、懒羊羊、花花、乐乐、寻迹和喂寻迹，旧数据也会自动清理',
       '声音自定义页新建输入框的按钮改为删除，底部保存会同时保存新建内容',
@@ -564,6 +569,11 @@
   ];
 
   var CHANGELOG_EN = {
+    '2.99.7': { title: 'Corrected wake word removal', items: [
+      'Only the crossed-out English aliases were removed; Chinese wake words are kept',
+      'Saved data now cleans only those English aliases',
+      'Version updated to 2.99.7'
+    ] },
     '2.99.6': { title: 'Wake words and login page update', items: [
       'Removed Xunji Xunji, Lazy Sheep, Huahua, Lele, Xunji and Hey Xunji from wake words; old saved data is cleaned too',
       'The new preset row button is now Delete; the bottom Save also saves new preset text',
@@ -1244,7 +1254,7 @@
     soundItemNames: [],
     soundItems: {},
     soundWakeWord: '寻迹',
-    soundWakeWords: ['小寻', '你好寻迹'],
+    soundWakeWords: ['寻迹', '小寻', '喂寻迹', '懒羊羊', '花花', '乐乐', '寻迹寻迹', '你好寻迹'],
     soundReplies: ['我在这里，{物品}，请来找我', '来了，请稍等', '我马上到'],
     soundVoice: 'default',
     soundWelcome: '你好，寻迹已就绪',
@@ -1946,7 +1956,7 @@
     try { return localStorage.getItem(TUTORIAL_KEY) === '1'; } catch (e) { return false; }
   }
   function saveTutorialDone() { try { localStorage.setItem(TUTORIAL_KEY, state.tutorialDone ? '1' : '0'); } catch (e) {} }
-  var REMOVED_WAKE_WORDS = ['寻迹寻迹', '寻迹', '喂寻迹', '懒羊羊', '花花', '乐乐', 'Xunji Xunji', 'Xunji', 'Hey Xunji', 'Lazy Sheep', 'Huahua', 'Lele'];
+  var REMOVED_WAKE_WORDS = ['Xunji Xunji', 'Xunji', 'Hey Xunji'];
   function withDefaultWakeWords(list) {
     var arr = Array.isArray(list) ? list.filter(function (w) { return REMOVED_WAKE_WORDS.indexOf(w) < 0; }) : [];
     DEFAULT_PREF.soundWakeWords.forEach(function (w) { if (arr.indexOf(w) < 0) arr.push(w); });
