@@ -6,7 +6,7 @@
   'use strict';
 
   /* ---------------- 常量 ---------------- */
-  var APP_VERSION = '2.99.7';
+  var APP_VERSION = '2.99.8';
   var DB_KEY = 'organizer_local_v2';
   var PREF_KEY = 'organizer_pref_v2';
   var HISTORY_KEY = 'organizer_search_history_v2';
@@ -28,6 +28,10 @@
   var DEFAULT_MAP_POINT = { lat: 39.9087, lng: 116.3975 };
 
   var APP_VERSION_CHANGELOG = [
+    { version: '2.99.8', date: '2026-12-03', title: '删除划掉的你好寻迹别名', items: [
+      '删除划掉的 Hello Xunji 英文别名，保留中文你好寻迹和其他唤醒词',
+      '版本号更新到 2.99.8'
+    ] },
     { version: '2.99.7', date: '2026-12-03', title: '修正唤醒词删除范围', items: [
       '只删除划掉的英文别名唤醒词，保留寻迹、小寻、喂寻迹、懒羊羊、花花、乐乐、寻迹寻迹和你好寻迹',
       '旧数据仅清理被划掉的英文别名',
@@ -569,6 +573,10 @@
   ];
 
   var CHANGELOG_EN = {
+    '2.99.8': { title: 'Remove crossed-out Hello Xunji alias', items: [
+      'Removed the crossed-out Hello Xunji alias while keeping the Chinese wake word and all others',
+      'Version updated to 2.99.8'
+    ] },
     '2.99.7': { title: 'Corrected wake word removal', items: [
       'Only the crossed-out English aliases were removed; Chinese wake words are kept',
       'Saved data now cleans only those English aliases',
@@ -1956,7 +1964,7 @@
     try { return localStorage.getItem(TUTORIAL_KEY) === '1'; } catch (e) { return false; }
   }
   function saveTutorialDone() { try { localStorage.setItem(TUTORIAL_KEY, state.tutorialDone ? '1' : '0'); } catch (e) {} }
-  var REMOVED_WAKE_WORDS = ['Xunji Xunji', 'Xunji', 'Hey Xunji'];
+  var REMOVED_WAKE_WORDS = ['Xunji Xunji', 'Xunji', 'Hey Xunji', 'Hello Xunji'];
   function withDefaultWakeWords(list) {
     var arr = Array.isArray(list) ? list.filter(function (w) { return REMOVED_WAKE_WORDS.indexOf(w) < 0; }) : [];
     DEFAULT_PREF.soundWakeWords.forEach(function (w) { if (arr.indexOf(w) < 0) arr.push(w); });
