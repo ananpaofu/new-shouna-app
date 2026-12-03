@@ -6,7 +6,7 @@
   'use strict';
 
   /* ---------------- 常量 ---------------- */
-  var APP_VERSION = '2.99.5';
+  var APP_VERSION = '2.99.6';
   var DB_KEY = 'organizer_local_v2';
   var PREF_KEY = 'organizer_pref_v2';
   var HISTORY_KEY = 'organizer_search_history_v2';
@@ -28,6 +28,13 @@
   var DEFAULT_MAP_POINT = { lat: 39.9087, lng: 116.3975 };
 
   var APP_VERSION_CHANGELOG = [
+    { version: '2.99.6', date: '2026-12-03', title: '唤醒词与登录页调整', items: [
+      '删除常用唤醒词中的寻迹寻迹、懒羊羊、花花、乐乐、寻迹和喂寻迹，旧数据也会自动清理',
+      '声音自定义页新建输入框的按钮改为删除，底部保存会同时保存新建内容',
+      '登录页在登录并继续下方新增忘记密码入口',
+      '忘记密码会清除本机账号并进入注册页',
+      '版本号更新到 2.99.6'
+    ] },
     { version: '2.99.5', date: '2026-12-02', title: '恢复跳转高德导航', items: [
       '物品导航恢复为打开高德地图导航到物品当前位置',
       '移除 App 内导航提示条和导航控制按钮',
@@ -557,6 +564,13 @@
   ];
 
   var CHANGELOG_EN = {
+    '2.99.6': { title: 'Wake words and login page update', items: [
+      'Removed Xunji Xunji, Lazy Sheep, Huahua, Lele, Xunji and Hey Xunji from wake words; old saved data is cleaned too',
+      'The new preset row button is now Delete; the bottom Save also saves new preset text',
+      'Added a Forgot password link below Sign in on the login page',
+      'Forgot password clears the local account and opens registration',
+      'Version updated to 2.99.6'
+    ] },
     '2.99.5': { title: 'Restored Amap navigation jump', items: [
       'Item navigation opens Amap again to navigate to the item location',
       'Removed the in-app navigation banner and controls',
@@ -1230,7 +1244,7 @@
     soundItemNames: [],
     soundItems: {},
     soundWakeWord: '寻迹',
-    soundWakeWords: ['寻迹寻迹', '寻迹', '小寻', '喂寻迹', '懒羊羊', '花花', '乐乐', 'Xunji Xunji', 'Xunji', 'Hey Xunji', 'Hello Xunji'],
+    soundWakeWords: ['小寻', '你好寻迹'],
     soundReplies: ['我在这里，{物品}，请来找我', '来了，请稍等', '我马上到'],
     soundVoice: 'default',
     soundWelcome: '你好，寻迹已就绪',
@@ -1670,7 +1684,8 @@
     '懒羊羊': 'Lazy Sheep', '花花': 'Huahua', '乐乐': 'Lele',
     '小寻': 'Xiao Xun', '喂寻迹': 'Hey Xunji', '我在这里，{物品}，请来找我': 'I am here, {item}, come find me',
     '通用设置：新物品默认使用': 'General: used by new items by default', '繁體中文': 'Traditional Chinese',
-    '我在': 'I am here', '寻迹寻迹': 'Xunji Xunji',
+    '请先输入要删除的内容': 'Enter the item to delete first', '忘记密码？': 'Forgot password?', '已清除本机账号，请重新注册': 'Local account cleared. Please sign up again.',
+    '我在': 'I am here', '寻迹寻迹': 'Xunji Xunji', '你好寻迹': 'Hello Xunji',
     '说“寻迹寻迹”唤醒，再说“帮我找手机”': 'Say "Xunji Xunji" to wake, then "Find my phone"',
     '选择图标': 'Choose icon',
     '剩余': 'Remaining', '退出': 'Exit', '全览': 'Overview',
@@ -1931,8 +1946,9 @@
     try { return localStorage.getItem(TUTORIAL_KEY) === '1'; } catch (e) { return false; }
   }
   function saveTutorialDone() { try { localStorage.setItem(TUTORIAL_KEY, state.tutorialDone ? '1' : '0'); } catch (e) {} }
+  var REMOVED_WAKE_WORDS = ['寻迹寻迹', '寻迹', '喂寻迹', '懒羊羊', '花花', '乐乐', 'Xunji Xunji', 'Xunji', 'Hey Xunji', 'Lazy Sheep', 'Huahua', 'Lele'];
   function withDefaultWakeWords(list) {
-    var arr = Array.isArray(list) ? list.slice() : [];
+    var arr = Array.isArray(list) ? list.filter(function (w) { return REMOVED_WAKE_WORDS.indexOf(w) < 0; }) : [];
     DEFAULT_PREF.soundWakeWords.forEach(function (w) { if (arr.indexOf(w) < 0) arr.push(w); });
     return arr;
   }
@@ -2807,6 +2823,7 @@
         '<div class="auth-field"><label>' + tr('密码') + '</label><input id="auth-pass" class="form-input" type="password" placeholder="' + tr('请输入密码') + '"></div>' +
         (reg ? '<div class="auth-field"><label>' + tr('确认密码') + '</label><input id="auth-pass2" class="form-input" type="password" placeholder="' + tr('请再次输入密码') + '"></div>' : '') +
         '<button class="btn btn-primary auth-submit" data-action="auth-submit">' + tr(reg ? '注册并进入' : '登录并继续') + '</button>' +
+        '<button class="auth-forgot" data-action="forgot-password">' + tr('忘记密码？') + '</button>' +
       '</div>' +
     '</div>';
   }
@@ -4403,6 +4420,21 @@
     var input = $('#sound-setting-value');
     if (!input) return;
     var v = String(input.value || '').trim();
+    var newInput = $('#sound-new-preset-input');
+    var nv = newInput ? String(newInput.value || '').trim() : '';
+    if (nv) {
+      var listKey = soundListField(state.soundSettingKey);
+      if (listKey) {
+        var list = soundSettingList(state.soundSettingKey).slice();
+        if (list.indexOf(nv) < 0) list.push(nv);
+        var scope = soundScopePref(state.soundScopeItem, true);
+        if (scope) scope[listKey] = list;
+        else state.pref[listKey] = list;
+        v = nv;
+        input.value = nv;
+        state.soundAddingPreset = false;
+      }
+    }
     if (!v) return;
     var field = soundField(state.soundSettingKey);
     if (field) saveSoundOption(field, v);
@@ -4511,7 +4543,7 @@
         : '';
       var newPreset = canAddPreset && state.soundAddingPreset
         ? '<div class="sound-new-preset"><input class="form-input" id="sound-new-preset-input" placeholder="' + tr('请输入新内容') + '">' +
-          '<button class="btn btn-primary" data-action="sound-add-preset-save">' + tr('保存') + '</button>' +
+          '<button class="btn btn-primary" data-action="sound-delete-preset">' + tr('删除') + '</button>' +
           '<button class="btn" data-action="sound-add-preset-cancel">' + tr('取消') + '</button></div>'
         : '';
       editor = '<label class="form-label">' + tr(key === 'wake' ? '唤醒词' : (key === 'reply' ? '回复内容' : (key === 'welcome' ? '欢迎语音' : '退出语音'))) + '</label>' +
@@ -5512,6 +5544,21 @@
         render();
         toast('已新建并保存');
         break;
+      case 'sound-delete-preset':
+        var delInput = $('#sound-new-preset-input');
+        var delValue = delInput ? String(delInput.value || '').trim() : '';
+        if (!delValue) { toast('请先输入要删除的内容'); break; }
+        var delListKey = soundListField(state.soundSettingKey);
+        if (!delListKey) break;
+        var delList = soundSettingList(state.soundSettingKey).filter(function (v) { return v !== delValue; });
+        var delScope = soundScopePref(state.soundScopeItem, true);
+        if (delScope) delScope[delListKey] = delList;
+        else state.pref[delListKey] = delList;
+        state.soundAddingPreset = false;
+        savePref();
+        render();
+        toast('已删除');
+        break;
       case 'sound-add-preset-cancel':
         state.soundAddingPreset = false;
         render();
@@ -5747,6 +5794,13 @@
       case 'auth-mode':
         state.authMode = el.getAttribute('data-mode') === 'register' ? 'register' : 'login';
         render();
+        break;
+      case 'forgot-password':
+        try { localStorage.removeItem(AUTH_KEY); } catch (e) {}
+        state.auth = null;
+        state.authMode = 'register';
+        render();
+        toast('已清除本机账号，请重新注册');
         break;
       case 'auth-submit':
         var regMode = state.authMode === 'register';
