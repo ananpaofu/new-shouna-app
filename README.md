@@ -86,18 +86,30 @@ node scripts/generate-config.mjs
 
 如未配置 Key 或脚本加载失败，地图区域会显示中文错误提示，不影响其他页面功能。
 
+### 地图模块说明
+
+- 地图底层为高德 JS API 2.0 真实瓦片，支持拖动、滚轮/双指缩放、普通地图与卫星图切换。
+- `AMap.Geolocation` 获取高精度位置，蓝色圆点表示当前位置，半透明圆圈表示定位精度；「刷新位置」重新定位，「◎」回到当前位置。
+- 物品只有填写了 `lat` / `lng` 才会在地图上生成独立标记；点击标记可查看名称、图片、存放位置、备注和经纬度。没有经纬度的物品不会被编造位置，可在「物品导航」列表中点该物品手动补充。
+- 选中物品后用 `AMap.DirectionWalking` 规划真实步行路线，显示距离、时间与起终点标记；位置变化会自动重算，可点「结束导航」退出。
+- 修改默认中心：`AMAP_DEFAULT_LNG` / `AMAP_DEFAULT_LAT` / `AMAP_DEFAULT_ZOOM`，然后重新执行 `node scripts/generate-config.mjs`。
+- 添加固定地点标记：`AMAP_PLACES_JSON=[{"name":"家","lng":120.15507,"lat":30.274085,"detail":"说明"}]`，然后重新生成配置。
+- 本地开发若出现 `INVALID_USER_DOMAIN`，需在高德控制台把 `localhost` 加入域名白名单；正式域名同样需要加入白名单。
+
 官方文档：https://lbs.amap.com/api/javascript-api-v2/summary
 
 ## 本地运行
 
-直接用浏览器打开 `index.html` 即可。若需要 PWA / Service Worker 的完整行为，可用本地服务器：
+直接用浏览器打开 `index.html` 即可。若需要 PWA / Service Worker 的完整行为，建议用项目自带的零依赖 Node 服务器：
 
 ```bash
-# Python
-python -m http.server 8000
+npm start
+```
 
-# 或 Node.js
-npx serve .
+然后访问 `http://localhost:8000`。也可使用 Python：
+
+```bash
+python -m http.server 8000
 ```
 
 然后访问 `http://localhost:8000`。
@@ -125,8 +137,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "C:\Users\Xieta\Desktop\Trac
 
 | 文件 | 说明 |
 |------|------|
-| `index.html` | 入口页面，只加载纯前端逻辑和本地地图脚本 |
-| `leaflet.js` / `leaflet.css` | 本地 Leaflet 地图库，避免外部 CDN 被拦截导致地图加载失败 |
+| `index.html` | 入口页面，加载配置、高德 JS API 2.0 和纯前端逻辑 |
+| `config.js` / `config.example.js` | 高德 JS API Key、安全密钥、中心点、缩放和自定义地点配置 |
+| `.env.example` / `scripts/generate-config.mjs` | 环境变量模板和 `config.js` 生成脚本 |
+| `scripts/serve.mjs` | 零依赖本地静态服务器 |
+| `leaflet.js` / `leaflet.css` | 本地 Leaflet 地图库，高德加载失败时的备用地图 |
 | `mobile.css` | 黑白极简样式、底部导航、侧栏、弹窗、表单 |
 | `mobile.js` | 全部页面与本地存储逻辑 |
 | `sw.js` | Service Worker 离线缓存 |

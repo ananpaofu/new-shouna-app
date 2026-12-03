@@ -1,0 +1,10 @@
+{
+  "name": "xunji-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "寻迹单机本地版 PWA",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "config": "node scripts/generate-config.mjs"
+  }
+}

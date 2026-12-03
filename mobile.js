@@ -1710,12 +1710,20 @@
     '高德路线规划失败，请检查网络': 'Amap route planning failed; check your network',
     '设备号': 'Device ID', '我到物品距离': 'Distance to item', '我的位置': 'My location', '地点': 'Place',
     '高德地图加载失败': 'Amap failed to load', '请检查网络或高德地图 Key 配置': 'Check your network or Amap key configuration',
+    '请检查网络、高德 Key 配置，或把当前域名加入高德控制台的域名白名单': 'Check your network and Amap key, or add this domain to the Amap console whitelist',
     '尚未配置高德地图 Key': 'Amap key is not configured', '高德地图脚本加载失败': 'Amap script failed to load',
     '本地导航路线': 'Local navigation', '正在规划真实路线…': 'Planning the real route…', '全程': 'Total', '约': 'about',
     '公里': ' km', '米': ' m', '分钟': ' min',
     '路线已显示在地图上': 'Route is shown on the map', '正在规划真实路线': 'Planning the real route…', '已关闭本地导航': 'Local navigation closed',
     '在本地地图查看导航路线': 'View the route on the local map', '已在本地地图标出到物品的路线': 'Route to the item is marked on the local map',
     '请先获取我的位置': 'Get your location first',
+    '回到当前位置': 'Back to my location', '已回到当前位置': 'Back at your location', '定位精度': 'Accuracy',
+    '存放位置': 'Storage place', '备注': 'Note', '设为导航目的地': 'Set as destination',
+    '选择导航物品': 'Choose an item', '缺少经纬度，点击补充位置信息': 'No coordinates yet. Tap to add them',
+    '补充位置信息': 'Add location', '步行导航到物品': 'Walk to this item', '暂无物品': 'No items yet',
+    '使用设备实时位置步行导航': 'Walk to the live device position', '已绑定物品': 'Bound item',
+    '结束导航': 'End navigation', '已结束导航': 'Navigation ended', '起点': 'Start',
+    '当前没有经纬度。请从高德地图查询该地点的经纬度后手动填写，系统不会自动生成坐标。': 'No coordinates yet. Look up the place on Amap and enter them manually; coordinates are never generated automatically.',
     '呼叫手机': 'Call my phone', '正在识别…': 'Recognizing…', '，置信度 ': ' (confidence ',
     '模型加载失败，已使用本地识别': 'Model unavailable; used local recognition',
     '来了，请稍等': 'Coming, please wait', '我马上到': 'I am on my way',
@@ -1795,6 +1803,10 @@
     mapProvider: 'amap',
     localNavigating: false,
     routeInfo: null,
+    navItemId: null,
+    myGeoAccuracy: null,
+    amapGeo: null,
+    amapGeoWatch: null,
     leaflet: { small: {}, full: {} },
     leaveAlertEnabled: (function () { try { return localStorage.getItem(LEAVE_ALERT_KEY) === '1'; } catch (e) { return false; } })(),
     leaveAlertTriggered: false,
@@ -3216,31 +3228,78 @@
     var label = state.myGeoStatus === 'denied' ? '重新开启定位' : '开启我的定位';
     return '<button class="location-permit-btn" data-action="request-my-location">' + label + '</button>';
   }
-  function showMyDistance(silent) {
-    if (!navigator.geolocation) {
-      state.myGeoStatus = 'error';
-      render();
-      if (!silent) toast('当前浏览器不支持获取位置');
-      return;
+  function loadAmapGeo(cb) {
+    if (typeof AMap === 'undefined') { cb(); return; }
+    if (AMap.Geolocation) { cb(); return; }
+    if (AMap.plugin) AMap.plugin('AMap.Geolocation', cb); else cb();
+  }
+  function ensureAmapGeo() {
+    if (state.amapGeo) return state.amapGeo;
+    if (typeof AMap === 'undefined' || !AMap.Geolocation) return null;
+    state.amapGeo = new AMap.Geolocation({
+      enableHighAccuracy: true, timeout: 15000, maximumAge: 0,
+      showButton: false, showMarker: false, panToLocation: false,
+      zoomToAccuracy: false, needAddress: false
+    });
+    return state.amapGeo;
+  }
+  function applyLocatedPoint(lat, lng, accuracy, silent) {
+    var p = validPoint(lat, lng);
+    if (!p) return false;
+    state.myPos = { lat: p.lat, lng: p.lng };
+    state.myGeoAccuracy = Math.max(0, Number(accuracy) || 0);
+    state.myGeoStatus = 'granted';
+    state.locatingMe = false;
+    var f = state.locatorFix;
+    if (f && validPoint(f.lat, f.lng)) state.locatorDistance = distanceMeters(p.lat, p.lng, f.lat, f.lng);
+    state.leaveAlertTriggered = !!(state.leaveAlertEnabled && state.locatorDistance != null && state.locatorDistance > 60);
+    render();
+    if (state.localNavigating) refreshRouteForAll();
+    if (!silent) toast(state.locatorDistance != null ? '我到物品约 ' + distanceText(state.locatorDistance) : '已获取我的位置');
+    return true;
+  }
+  function startAmapLocationWatch() {
+    if (state.amapGeoWatch != null || !state.amapGeo) return;
+    try {
+      state.amapGeoWatch = state.amapGeo.watchPosition(function (status, result) {
+        if (status === 'complete' && result && result.position) {
+          applyLocatedPoint(result.position.lat, result.position.lng, result.accuracy, true);
+        }
+      });
+    } catch (e) {}
+  }
+  function stopAmapLocationWatch() {
+    if (state.amapGeo && state.amapGeoWatch != null) {
+      try { state.amapGeo.clearWatch(state.amapGeoWatch); } catch (e) {}
     }
+    state.amapGeoWatch = null;
+  }
+  function showMyDistance(silent) {
     state.locatingMe = true;
     state.myGeoStatus = 'requesting';
     render();
-    navigator.geolocation.getCurrentPosition(function (pos) {
-      var lat = pos.coords.latitude, lng = pos.coords.longitude;
-      var f = state.locatorFix;
-      state.myPos = { lat: lat, lng: lng };
-      state.locatorDistance = f && f.lat && f.lng ? distanceMeters(lat, lng, f.lat, f.lng) : null;
-      state.locatingMe = false;
-      state.myGeoStatus = 'granted';
-      render();
-      if (!silent) toast(state.locatorDistance != null ? '我到物品约 ' + distanceText(state.locatorDistance) : '已获取我的位置');
-    }, function (err) {
-      state.locatingMe = false;
-      state.myGeoStatus = err && err.code === 1 ? 'denied' : 'error';
-      render();
-      if (!silent) toast(err && err.code === 1 ? '请允许浏览器获取位置' : '无法获取当前位置，请开启手机定位');
-    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+    loadAmapGeo(function () {
+      var geo = ensureAmapGeo();
+      if (!geo) {
+        state.locatingMe = false;
+        state.myGeoStatus = 'error';
+        render();
+        if (!silent) toast('高德定位插件未加载，请检查网络');
+        return;
+      }
+      geo.getCurrentPosition(function (status, result) {
+        if (status === 'complete' && result && result.position) {
+          applyLocatedPoint(result.position.lat, result.position.lng, result.accuracy, silent);
+          if (state.localNavigating) startAmapLocationWatch();
+          return;
+        }
+        state.locatingMe = false;
+        var msg = String((result && result.message) || '');
+        state.myGeoStatus = /permission|denied|拒绝|授权/i.test(msg) ? 'denied' : 'error';
+        render();
+        if (!silent) toast(state.myGeoStatus === 'denied' ? '定位权限被拒绝，请在浏览器设置中允许' : '定位失败，请开启手机定位服务后重试');
+      });
+    });
   }
   function updateLeaveAlertPosition(pos) {
     var lat = pos.coords.latitude, lng = pos.coords.longitude;
@@ -3329,6 +3388,128 @@
   }
   function mapPhoneMarkerHTML() {
     return '<div class="map-phone-pin"><span class="map-phone-photo">📱</span></div>';
+  }
+  function validPoint(lat, lng) {
+    var la = Number(lat), ln = Number(lng);
+    if (!isFinite(la) || !isFinite(ln)) return null;
+    if (la < -90 || la > 90 || ln < -180 || ln > 180) return null;
+    if (la === 0 && ln === 0) return null;
+    return { lat: la, lng: ln };
+  }
+  function itemPoint(item) {
+    if (!item) return null;
+    var direct = validPoint(item.lat, item.lng);
+    if (direct) return direct;
+    return item.position ? validPoint(item.position.lat, item.position.lng) : null;
+  }
+  function navTarget() {
+    if (state.navItemId) {
+      var item = findItem(state.navItemId);
+      var p = itemPoint(item);
+      if (p) {
+        return {
+          point: p,
+          item: item,
+          name: item.name || tr('物品'),
+          image: item.image || (item.images && item.images[0]) || ''
+        };
+      }
+    }
+    var f = state.locatorFix;
+    var dp = f && validPoint(f.lat, f.lng);
+    if (dp) {
+      var b = state.deviceBind || {};
+      return { point: dp, item: null, name: b.itemName || tr('物品'), image: b.photo || '' };
+    }
+    return null;
+  }
+  function amapUserDotHTML() {
+    return '<div class="amap-user-dot"><span></span></div>';
+  }
+  function amapItemMarkerHTML(item) {
+    var img = item.image || (item.images && item.images[0]) || '';
+    var icon = img ? '<img src="' + escapeHTML(img) + '" alt="">' : escapeHTML(item.emoji || '📦');
+    return '<div class="amap-item-pin"><span class="amap-item-photo">' + icon + '</span>' +
+      '<span class="amap-item-label">' + escapeHTML(item.name || tr('物品')) + '</span></div>';
+  }
+  function itemInfoLines(item) {
+    var lines = [];
+    if (item.location) lines.push(tr('存放位置') + '：' + item.location);
+    if (item.note) lines.push(tr('备注') + '：' + item.note);
+    var p = itemPoint(item);
+    if (p) lines.push(tr('纬度') + '：' + p.lat.toFixed(6) + '　' + tr('经度') + '：' + p.lng.toFixed(6));
+    return lines;
+  }
+  function bindAmapItemInfo(marker, holder, item) {
+    if (!marker || marker.__infoBound) return;
+    marker.__infoBound = true;
+    marker.on('click', function () {
+      var pos = marker.getPosition && marker.getPosition();
+      if (!pos) return;
+      var img = item.image || (item.images && item.images[0]) || '';
+      var photo = img ? '<img class="amap-info-photo" src="' + escapeHTML(img) + '" alt="">' : '';
+      var content = '<div class="amap-info">' + photo + '<b>' + escapeHTML(item.name || tr('物品')) + '</b>' +
+        itemInfoLines(item).map(function (line) { return '<span>' + escapeHTML(line) + '</span>'; }).join('') +
+        '<button class="amap-info-nav" data-action="select-nav-item" data-id="' + escapeHTML(item.id) + '">' + tr('设为导航目的地') + '</button></div>';
+      var info = new AMap.InfoWindow({ content: content, offset: new AMap.Pixel(0, -36), closeButton: true });
+      info.open(holder.map, pos);
+    });
+  }
+  function syncAmapLocationObjects(holder) {
+    if (!holder || !holder.map) return;
+    var up = userMapPoint();
+    if (!up) {
+      if (holder.userCircle) { try { holder.map.remove(holder.userCircle); } catch (e) {} holder.userCircle = null; }
+      if (holder.userMarker) { try { holder.map.remove(holder.userMarker); } catch (e) {} holder.userMarker = null; }
+      return;
+    }
+    var pos = [up.lng, up.lat];
+    if (!holder.userMarker) {
+      holder.userMarker = new AMap.Marker({ position: pos, content: amapUserDotHTML(), anchor: 'center', zIndex: 950, interactive: true });
+      holder.map.add(holder.userMarker);
+      bindAmapMarkerInfo(holder.userMarker, holder, tr('我的位置'), function (p) {
+        var lines = [tr('纬度') + '：' + p.lat.toFixed(6), tr('经度') + '：' + p.lng.toFixed(6)];
+        if (state.myGeoAccuracy) lines.push(tr('定位精度') + '：约 ' + Math.round(state.myGeoAccuracy) + tr('米'));
+        return lines;
+      });
+    } else {
+      holder.userMarker.setPosition(pos);
+    }
+    var acc = Number(state.myGeoAccuracy);
+    if (acc > 0 && acc < 10000 && AMap.Circle) {
+      if (!holder.userCircle) {
+        holder.userCircle = new AMap.Circle({
+          center: pos, radius: acc, fillColor: '#3b82f6', fillOpacity: 0.12,
+          strokeColor: '#3b82f6', strokeOpacity: 0.45, strokeWeight: 1, zIndex: 400
+        });
+        holder.map.add(holder.userCircle);
+      } else {
+        holder.userCircle.setCenter(pos);
+        holder.userCircle.setRadius(acc);
+      }
+    } else if (holder.userCircle) {
+      try { holder.map.remove(holder.userCircle); } catch (e) {}
+      holder.userCircle = null;
+    }
+  }
+  function syncAmapItemMarkers(holder) {
+    if (!holder || !holder.map) return;
+    var items = getItems().filter(function (it) { return !it.trashed && itemPoint(it); });
+    var sig = items.map(function (it) { return [it.id, it.lat, it.lng, it.name, it.image].join(':'); }).join('|');
+    if (holder.itemMarkerSig === sig) return;
+    (holder.itemMarkers || []).forEach(function (m) { try { holder.map.remove(m); } catch (e) {} });
+    holder.itemMarkers = [];
+    holder.itemMarkerSig = sig;
+    items.forEach(function (item) {
+      var p = itemPoint(item);
+      var marker = new AMap.Marker({
+        position: [p.lng, p.lat], content: amapItemMarkerHTML(item),
+        anchor: 'bottom-center', zIndex: 800, interactive: true
+      });
+      holder.map.add(marker);
+      bindAmapItemInfo(marker, holder, item);
+      holder.itemMarkers.push(marker);
+    });
   }
   function mapLayerSwitchHTML() {
     return '<div class="map-layer-switch">' +
@@ -3766,7 +3947,7 @@
     el.setAttribute('data-amap-error', '1');
     var box = document.createElement('div');
     box.className = 'map-load-error';
-    box.innerHTML = '<b>' + tr('高德地图加载失败') + '</b><span>' + escapeHTML(tr(window.__AMAP_LOAD_ERROR__ || '请检查网络或高德地图 Key 配置')) + '</span>';
+    box.innerHTML = '<b>' + tr('高德地图加载失败') + '</b><span>' + escapeHTML(tr(window.__AMAP_LOAD_ERROR__ || '请检查网络、高德 Key 配置，或把当前域名加入高德控制台的域名白名单')) + '</span>';
     el.appendChild(box);
   }
   function addConfiguredAmapPlaces(holder) {
@@ -3808,7 +3989,6 @@
   function syncLeafletMap(id) {
     var el = document.getElementById(id);
     if (!el) return;
-    cleanMapLabels(el);
     var checkKey = id === 'leaflet-map' ? 'small' : 'full';
     var checkHolder = state.leaflet[checkKey];
     if (checkHolder && checkHolder.provider === 'leaflet' && checkHolder.map) {
@@ -3844,7 +4024,6 @@
     var deviceBase = deviceMapPoint(hasFix, f);
     var p = mapCoords(deviceBase.lat, deviceBase.lng, 'amap');
     var coordKey = hasFix ? (p.lat + ',' + p.lng) : 'default';
-    var up = userMapPoint();
     var content = '<div class="amap-item-marker">' + mapItemBadgeHTML() + '</div>';
     if (!holder.map) {
       holder.provider = 'amap';
@@ -3869,16 +4048,6 @@
         });
       }
       holder.coordKey = coordKey;
-      if (up) {
-        holder.userMarker = new AMap.Marker({ position: [up.lng, up.lat], content: mapPhoneMarkerHTML(), anchor: 'bottom-center', zIndex: 900, interactive: true });
-        holder.map.add(holder.userMarker);
-        bindAmapMarkerInfo(holder.userMarker, holder, tr('我的位置'), function (pos) {
-          return [
-            tr('纬度') + '：' + (pos.lat != null ? pos.lat.toFixed(6) : ''),
-            tr('经度') + '：' + (pos.lng != null ? pos.lng.toFixed(6) : '')
-          ];
-        });
-      }
       applyMapLayerFor(key);
     } else {
       holder.map.resize();
@@ -3898,32 +4067,20 @@
           });
         }
       }
-      if (up) {
-        if (holder.userMarker) holder.userMarker.setPosition([up.lng, up.lat]);
-        else {
-          holder.userMarker = new AMap.Marker({ position: [up.lng, up.lat], content: mapPhoneMarkerHTML(), anchor: 'bottom-center', zIndex: 900, interactive: true });
-          holder.map.add(holder.userMarker);
-          bindAmapMarkerInfo(holder.userMarker, holder, tr('我的位置'), function (pos) {
-            return [
-              tr('纬度') + '：' + (pos.lat != null ? pos.lat.toFixed(6) : ''),
-              tr('经度') + '：' + (pos.lng != null ? pos.lng.toFixed(6) : '')
-            ];
-          });
-        }
-      } else if (holder.userMarker) {
-        holder.map.remove(holder.userMarker);
-        holder.userMarker = null;
-      }
       if (holder.coordKey !== coordKey) {
         holder.coordKey = coordKey;
         holder.map.setCenter(mapCenter);
       }
     }
-    if (up && holder.userMarker && holder.map && holder.map.add) {
-      setTimeout(function () { try { holder.map.add(holder.userMarker); } catch (e) {} }, 300);
-    }
+    syncAmapLocationObjects(holder);
+    syncAmapItemMarkers(holder);
     addConfiguredAmapPlaces(holder);
     updateLocalNavigation(key);
+  }
+  function clearRouteEndpoints(holder) {
+    if (!holder) return;
+    (holder.endMarkers || []).forEach(function (m) { try { holder.map && holder.map.remove(m); } catch (e) {} });
+    holder.endMarkers = [];
   }
   function clearLocalRouteLines(holder) {
     if (!holder) return;
@@ -3931,11 +4088,27 @@
     lines.forEach(function (line) { try { holder.map && holder.map.remove(line); } catch (e) {} });
     holder.routeLines = [];
     holder.routeLine = null;
+    clearRouteEndpoints(holder);
   }
-  function drawLocalRouteLines(holder, paths, token, info) {
+  function drawRouteEndpoints(holder, from, to, name) {
+    clearRouteEndpoints(holder);
+    if (!holder.map) return;
+    var start = new AMap.Marker({
+      position: [from.lng, from.lat], title: tr('起点'),
+      content: '<div class="route-end start">' + tr('起点') + '</div>',
+      anchor: 'bottom-center', zIndex: 700
+    });
+    var end = new AMap.Marker({
+      position: [to.lng, to.lat], title: name,
+      content: '<div class="route-end end">' + escapeHTML(name) + '</div>',
+      anchor: 'bottom-center', zIndex: 700
+    });
+    holder.map.add([start, end]);
+    holder.endMarkers = [start, end];
+  }
+  function drawLocalRouteLines(holder, paths, token) {
     if (token !== holder.routeToken || !state.localNavigating) return;
     clearLocalRouteLines(holder);
-    if (info) state.routeInfo = info;
     paths.forEach(function (path) {
       if (!path || path.length < 2) return;
       var line = new AMap.Polyline({
@@ -3951,9 +4124,22 @@
       holder.routeLines.push(line);
     });
     var fits = holder.routeLines.slice();
-    if (holder.marker) fits.push(holder.marker);
     if (holder.userMarker) fits.push(holder.userMarker);
+    (holder.endMarkers || []).forEach(function (m) { fits.push(m); });
     try { holder.map.setFitView(fits, false, [56, 56, 96, 56]); } catch (e) {}
+  }
+  function refreshRouteBar() {
+    Array.prototype.forEach.call(document.querySelectorAll('.route-bar'), function (bar) {
+      var wrap = document.createElement('div');
+      wrap.innerHTML = routeBarHTML();
+      if (wrap.firstChild && bar.parentNode) bar.parentNode.replaceChild(wrap.firstChild, bar);
+    });
+  }
+  function refreshRouteForAll() {
+    ['small', 'full'].forEach(function (key) {
+      var h = state.leaflet[key];
+      if (h && h.map) { h.routeKey = ''; updateLocalNavigation(key); }
+    });
   }
   function updateLocalNavigation(key) {
     var holder = state.leaflet && state.leaflet[key];
@@ -3963,14 +4149,16 @@
       holder.routeKey = '';
       return;
     }
-    var f = state.locatorFix;
+    var target = navTarget();
     var u = state.myPos;
-    if (!f || !f.lat || !f.lng || !u || !u.lat || !u.lng || typeof AMap === 'undefined' || !AMap.Polyline) return;
-    var devBase = deviceMapPoint(true, f);
-    var dev = mapCoords(devBase.lat, devBase.lng, 'amap');
+    if (!target || !u || typeof AMap === 'undefined' || !AMap.Polyline) {
+      clearLocalRouteLines(holder);
+      holder.routeKey = '';
+      return;
+    }
     var from = mapCoords(u.lat, u.lng, 'amap');
-    var driving = Math.abs(Number(state.locatorDistance) || 0) > 3000;
-    var routeKey = [from.lng, from.lat, dev.lng, dev.lat, driving ? 'drive' : 'walk'].join('|');
+    var to = mapCoords(target.point.lat, target.point.lng, 'amap');
+    var routeKey = [from.lng, from.lat, to.lng, to.lat, 'walk'].join('|');
     if (holder.routeKey === routeKey && holder.routeLines && holder.routeLines.length) return;
     holder.routeKey = routeKey;
     holder.routeToken = (holder.routeToken || 0) + 1;
@@ -3980,16 +4168,16 @@
       if (token !== holder.routeToken || !state.localNavigating) return;
       clearLocalRouteLines(holder);
       holder.routeKey = '';
-      toast('高德路线规划失败，请检查网络');
+      toast('高德步行路线规划失败，请检查网络');
+      refreshRouteBar();
     };
-    var pluginName = driving ? 'AMap.DirectionDriving' : 'AMap.DirectionWalking';
     var run = function () {
       if (token !== holder.routeToken || !state.localNavigating) return;
-      var DirClass = AMap[pluginName.replace('AMap.', '')];
-      if (!DirClass) { fail(); return; }
+      var Walking = AMap.DirectionWalking;
+      if (!Walking) { fail(); return; }
       try {
-        var dir = new DirClass({});
-        dir.search([from.lng, from.lat], [dev.lng, dev.lat], function (status, result) {
+        var dir = new Walking({});
+        dir.search([from.lng, from.lat], [to.lng, to.lat], function (status, result) {
           if (status === 'complete' && result && result.routes && result.routes[0] && result.routes[0].steps) {
             var paths = [];
             result.routes[0].steps.forEach(function (step) {
@@ -4008,6 +4196,8 @@
                 })
               };
               drawLocalRouteLines(holder, paths, token);
+              drawRouteEndpoints(holder, from, to, target.name);
+              refreshRouteBar();
               return;
             }
           }
@@ -4015,7 +4205,7 @@
         });
       } catch (e) { fail(); }
     };
-    if (AMap.plugin) AMap.plugin([pluginName], run); else run();
+    if (AMap.plugin) AMap.plugin('AMap.DirectionWalking', run); else run();
   }
   function clearDeviceBinding() {
     state.deviceBind = null;
@@ -4029,9 +4219,12 @@
     state.locatorAutoTried = false;
     state.locatorDistance = null;
     state.localNavigating = false;
+    state.navItemId = null;
     state.routeInfo = null;
+    stopAmapLocationWatch();
     state.locatingMe = false;
     state.myPos = null;
+    state.myGeoAccuracy = null;
     state.myGeoStatus = 'idle';
     state.myGeoAutoTried = false;
     state.link.mapExpanded = false;
@@ -4081,6 +4274,18 @@
       '<div class="nav-meta">' + (info ? tr('剩余') + ' ' + formatRouteDistance(info.distance) + '<br>' + formatRouteDuration(info.duration) : '') + '</div>' +
       '</div>';
   }
+  function routeBarHTML() {
+    if (!state.localNavigating) return '';
+    var info = state.routeInfo;
+    var target = navTarget();
+    var name = target ? target.name : tr('物品');
+    var meta = info ? formatRouteDistance(info.distance) + ' · ' + formatRouteDuration(info.duration) : tr('正在规划真实路线…');
+    return '<div class="route-bar">' +
+      '<span class="route-bar-icon">🧭</span>' +
+      '<span class="route-bar-main"><b>' + escapeHTML(name) + '</b><span>' + escapeHTML(meta) + '</span></span>' +
+      '<button data-action="nav-overview">' + tr('全览') + '</button>' +
+      '<button class="route-stop" data-action="stop-local-nav">' + tr('结束导航') + '</button></div>';
+  }
   function routePanelHTML(id) {
     if (!state.localNavigating) return '';
     var panelId = id || 'route-panel';
@@ -4114,7 +4319,8 @@
   }
   function linkHTML() {
     var zeroDistance = state.locatorDistance === 0;
-    var mapInner = '<div class="leaflet-map' + (zeroDistance ? ' map-zero' : '') + '" id="leaflet-map"></div>' + mapLayerSwitchHTML();
+    var mapInner = '<div class="leaflet-map' + (zeroDistance ? ' map-zero' : '') + '" id="leaflet-map"></div>' + mapLayerSwitchHTML() +
+      '<button class="map-locate-btn" data-action="locate-me" aria-label="' + tr('回到当前位置') + '">◎</button>';
     return '<div class="page link-page">' +
       '<div class="link-map-full">' +
         mapInner +
@@ -4122,6 +4328,7 @@
           '<button class="map-primary" data-action="refresh-locator">' + tr('刷新位置') + '</button>' +
           '<button class="map-ghost" data-action="item-navigation">' + tr('物品导航') + '</button>' +
         '</div>' +
+        routeBarHTML() +
         '<div class="map-status">' + escapeHTML(locationStatusText()) + locationActionHTML() + '</div>' +
         '<button class="device-drawer-handle" data-action="open-device-sheet">' +
           '<span class="drawer-grab"></span><span>' + tr('设备') + '</span><span class="drawer-arrow">›</span>' +
@@ -5039,14 +5246,44 @@
         '<span class="map-full-status">' + escapeHTML(locationStatusText()) + '</span>' +
         '<button data-action="close-overlay">✕ ' + tr('关闭') + '</button></div>' +
         '<div class="leaflet-map map-full-canvas" id="leaflet-map-full"></div>' + mapLayerSwitchHTML() +
-        '</div>';
+        '<button class="map-locate-btn" data-action="locate-me" aria-label="' + tr('回到当前位置') + '">◎</button>' +
+        routeBarHTML() + '</div>';
     }
     if (o.type === 'itemNav') {
-      var navName = (state.deviceBind && state.deviceBind.itemName) || '物品';
-      return sheetShell(tr('选择导航物品'),
-        '<div class="sheet-list"><div class="sheet-row nav-item-row" data-action="navigate-item">' +
-          '<span class="row-emoji">🧭</span><span class="row-main">' + escapeHTML(navName) +
-          '<span class="row-sub">' + tr('打开') + mapProviderLabel(state.mapProvider) + tr('导航到物品当前位置') + '</span></span></div></div>');
+      var navRows = getItems().filter(function (it) { return !it.trashed; }).map(function (it) {
+        var p = itemPoint(it);
+        var img = it.image || (it.images && it.images[0]) || '';
+        var icon = img ? '<img src="' + escapeHTML(img) + '" alt="">' : escapeHTML(it.emoji || '📦');
+        if (p) {
+          var active = state.navItemId === it.id && state.localNavigating;
+          return '<div class="sheet-row nav-item-row' + (active ? ' selected' : '') + '" data-action="select-nav-item" data-id="' + escapeHTML(it.id) + '">' +
+            '<span class="row-emoji">' + icon + '</span><span class="row-main">' + escapeHTML(it.name || tr('物品')) +
+            '<span class="row-sub">' + escapeHTML(it.location || tr('步行导航到物品')) + '</span></span>' +
+            (active ? '<span class="row-check">✓</span>' : '') + '</div>';
+        }
+        return '<div class="sheet-row nav-item-row missing" data-action="supply-item-coord" data-id="' + escapeHTML(it.id) + '">' +
+          '<span class="row-emoji">' + icon + '</span><span class="row-main">' + escapeHTML(it.name || tr('物品')) +
+          '<span class="row-sub">' + tr('缺少经纬度，点击补充位置信息') + '</span></span><span class="row-check">＋</span></div>';
+      });
+      var devFix = state.locatorFix && validPoint(state.locatorFix.lat, state.locatorFix.lng);
+      if (devFix) {
+        var devActive = !state.navItemId && state.localNavigating;
+        navRows.unshift('<div class="sheet-row nav-item-row' + (devActive ? ' selected' : '') + '" data-action="select-device-nav">' +
+          '<span class="row-emoji">📍</span><span class="row-main">' + escapeHTML((state.deviceBind && state.deviceBind.itemName) || tr('已绑定物品')) +
+          '<span class="row-sub">' + tr('使用设备实时位置步行导航') + '</span></span>' + (devActive ? '<span class="row-check">✓</span>' : '') + '</div>');
+      }
+      return sheetShell(tr('选择导航物品'), '<div class="sheet-list">' + (navRows.join('') || '<div class="sheet-tip">' + tr('暂无物品') + '</div>') + '</div>');
+    }
+    if (o.type === 'itemCoord') {
+      var coordItem = findItem(o.id);
+      return sheetShell(tr('补充位置信息'),
+        '<p class="sheet-tip">' + escapeHTML((coordItem && coordItem.name) || tr('物品')) +
+        tr('：当前没有经纬度。请从高德地图查询该地点的经纬度后手动填写，系统不会自动生成坐标。') + '</p>' +
+        '<div class="coord-form">' +
+        '<label>' + tr('纬度') + '<input id="coord-lat" type="number" step="0.000001" placeholder="30.274085"></label>' +
+        '<label>' + tr('经度') + '<input id="coord-lng" type="number" step="0.000001" placeholder="120.155070"></label></div>' +
+        '<div class="coord-foot"><button class="btn" data-action="close-overlay">' + tr('取消') + '</button>' +
+        '<button class="btn btn-primary" data-action="save-item-coord" data-id="' + escapeHTML(o.id) + '">' + tr('保存') + '</button></div>');
     }
     if (o.type === 'photoView') {
       return '<div class="sheet-mask show" data-action="close-overlay"></div>' +
@@ -5769,28 +6006,75 @@
         renderOverlay();
         break;
       case 'item-navigation': state.overlay = { type: 'itemNav' }; renderOverlay(); break;
-      case 'navigate-item':
+      case 'select-nav-item':
+        var chosenId = el.getAttribute('data-id');
+        var chosenItem = findItem(chosenId);
+        if (!itemPoint(chosenItem)) { toast('该物品缺少位置信息，请先补充经纬度'); break; }
+        state.navItemId = chosenId;
+        state.localNavigating = true;
+        state.routeInfo = null;
         state.overlay = null;
         renderOverlay();
-        var navURL = locatorMapURL(state.mapProvider);
-        if (!navURL) { toast('请先刷新设备位置'); break; }
-        if (typeof window !== 'undefined' && window.location) window.location.href = navURL;
+        render();
+        if (!state.myPos) toast('请先刷新位置，获取你的当前位置');
+        else { startAmapLocationWatch(); refreshRouteForAll(); }
+        break;
+      case 'select-device-nav':
+        state.navItemId = null;
+        state.localNavigating = true;
+        state.routeInfo = null;
+        state.overlay = null;
+        renderOverlay();
+        render();
+        if (!state.myPos) toast('请先刷新位置，获取你的当前位置');
+        else { startAmapLocationWatch(); refreshRouteForAll(); }
+        break;
+      case 'supply-item-coord':
+        state.overlay = { type: 'itemCoord', id: el.getAttribute('data-id') };
+        renderOverlay();
+        break;
+      case 'save-item-coord':
+        var saveId = el.getAttribute('data-id');
+        var saveItem = findItem(saveId);
+        var savedPoint = validPoint(($('#coord-lat') || {}).value, ($('#coord-lng') || {}).value);
+        if (!saveItem) break;
+        if (!savedPoint) { toast('请输入有效的经纬度'); break; }
+        saveItem.lat = savedPoint.lat;
+        saveItem.lng = savedPoint.lng;
+        upsertItem(saveItem);
+        state.overlay = { type: 'itemNav' };
+        renderOverlay();
+        render();
+        toast('位置信息已保存');
+        break;
+      case 'locate-me':
+        var locatePoint = userMapPoint();
+        if (!locatePoint) { toast('请先刷新位置'); break; }
+        var locateHolder = state.leaflet.small;
+        if (locateHolder && locateHolder.map) {
+          locateHolder.map.setCenter([locatePoint.lng, locatePoint.lat]);
+          locateHolder.map.setZoom(17);
+          toast('已回到当前位置');
+        }
         break;
       case 'stop-local-nav':
         state.localNavigating = false;
+        state.navItemId = null;
         state.routeInfo = null;
+        stopAmapLocationWatch();
         state.overlay = null;
         render();
-        toast('已关闭本地导航');
+        toast('已结束导航');
         break;
       case 'nav-overview':
-        var navHolder = state.leaflet && state.leaflet.full;
-        if (navHolder && navHolder.map && navHolder.routeLines && navHolder.routeLines.length) {
-          var fits = navHolder.routeLines.slice();
-          if (navHolder.marker) fits.push(navHolder.marker);
-          if (navHolder.userMarker) fits.push(navHolder.userMarker);
-          try { navHolder.map.setFitView(fits, false, [56, 56, 96, 56]); } catch (e) {}
-        }
+        ['small', 'full'].forEach(function (k) {
+          var h = state.leaflet[k];
+          if (!h || !h.map || !h.routeLines || !h.routeLines.length) return;
+          var fits = h.routeLines.slice();
+          (h.endMarkers || []).forEach(function (m) { fits.push(m); });
+          if (h.userMarker) fits.push(h.userMarker);
+          try { h.map.setFitView(fits, false, [56, 56, 96, 56]); } catch (e) {}
+        });
         break;
       case 'switch-map-layer':
         state.mapLayerKind = el.getAttribute('data-layer') === 'satellite' ? 'satellite' : 'road';
