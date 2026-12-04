@@ -94,7 +94,26 @@ node scripts/generate-config.mjs
 - 选中物品后用 `AMap.DirectionWalking` 规划真实步行路线，显示距离、时间与起终点标记；位置变化会自动重算，可点「结束导航」退出。
 - 修改默认中心：`AMAP_DEFAULT_LNG` / `AMAP_DEFAULT_LAT` / `AMAP_DEFAULT_ZOOM`，然后重新执行 `node scripts/generate-config.mjs`。
 - 添加固定地点标记：`AMAP_PLACES_JSON=[{"name":"家","lng":120.15507,"lat":30.274085,"detail":"说明"}]`，然后重新生成配置。
-- 本地开发若出现 `INVALID_USER_DOMAIN`，需在高德控制台把 `localhost` 加入域名白名单；正式域名同样需要加入白名单。
+- 本地开发若出现 `INVALID_USER_DOMAIN`，说明当前域名不在高德白名单中，按下面步骤添加即可。
+
+### 高德域名白名单
+
+在高德控制台 `console.amap.com` → **应用管理** → **我的应用** → 打开当前应用 → Key 设置 → 服务平台选 **Web端(JS API)** → **域名白名单**，逐行填入：
+
+```text
+ananpaofu.github.io
+bunny-1823.github.io
+localhost
+```
+
+填写规则：
+
+- 只填域名，不要写 `https://`、`/`、路径或端口；GitHub Pages 的项目路径 `/new-shouna-app/` 不属于白名单。
+- 两个 GitHub Pages 域名共用了同一个 Key，所以都要加；`localhost` 用于本地开发。
+- 一行一个域名，保存后通常 5–10 分钟生效。
+- 改动白名单**不需要改代码、不需要重新发布**；只有换 Key 才需要改 `.env` 并重新生成 `config.js`。
+
+如果以后新增域名（例如自定义域名），在同一处再加一行即可。
 
 官方文档：https://lbs.amap.com/api/javascript-api-v2/summary
 
