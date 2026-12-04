@@ -125,7 +125,7 @@ bunny-1823.github.io
 npm start
 ```
 
-然后访问 `http://localhost:8000`。也可使用 Python：
+然后访问 `http://localhost:8000`。如果电脑没有配置 `npm` 命令，直接双击项目里的 `start-local.bat`，它会用已安装的 Node 启动同一个服务器。也可使用 Python：
 
 ```bash
 python -m http.server 8000
