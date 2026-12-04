@@ -8,12 +8,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="寻迹" />
-  <link rel="manifest" href="manifest.webmanifest?v=2.99.9" />
-  <link rel="apple-touch-icon" href="icon-192.png?v=2.99.9" />
-  <link rel="apple-touch-icon-precomposed" href="icon-192.png?v=2.99.9" />
-  <link rel="icon" type="image/png" href="icon-192.png?v=2.99.9" />
+  <link rel="manifest" href="manifest.webmanifest?v=2.99.10" />
+  <link rel="apple-touch-icon" href="icon-192.png?v=2.99.10" />
+  <link rel="apple-touch-icon-precomposed" href="icon-192.png?v=2.99.10" />
+  <link rel="icon" type="image/png" href="icon-192.png?v=2.99.10" />
   <link rel="stylesheet" href="leaflet.css?v=1.9.4" />
-  <link rel="stylesheet" href="mobile.css?v=map-upgrade-2" />
+  <link rel="stylesheet" href="mobile.css?v=map-upgrade-3" />
   <title>寻迹 · 收纳清单</title>
 </head>
 <body>
@@ -33,9 +33,9 @@
 
   <!-- 仅保留纯前端逻辑：无任何后端 / 社交 / 云端 SDK -->
   <script src="leaflet.js?v=1.9.4"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js?v=2.99.9"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js?v=2.99.9"></script>
-  <script src="config.js?v=map-upgrade-2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js?v=2.99.10"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js?v=2.99.10"></script>
+  <script src="config.js?v=map-upgrade-3"></script>
   <script>
     (function () {
       if (!/^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname)) return;
@@ -78,7 +78,7 @@
         window.__AMAP_LOAD_ERROR__ = '尚未配置高德地图 Key';
         return;
       }
-      var plugins = Array.isArray(cfg.plugins) && cfg.plugins.length ? cfg.plugins.join(',') : 'AMap.Scale,AMap.ToolBar,AMap.Geolocation,AMap.Walking';
+      var plugins = Array.isArray(cfg.plugins) && cfg.plugins.length ? cfg.plugins.join(',') : 'AMap.Scale,AMap.ToolBar,AMap.Geolocation,AMap.Walking,AMap.Driving,AMap.Riding';
       var query = 'v=2.0&key=' + encodeURIComponent(key) + '&plugin=' + plugins + '&t=' + Date.now();
       var isLocal = /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
       var src = isLocal ? './__amap_proxy?' + query : 'https://webapi.amap.com/maps?' + query;
@@ -86,7 +86,7 @@
         '" onerror="window.__AMAP_LOAD_ERROR__=\'高德地图脚本加载失败\'"><\/script>');
     })();
   </script>
-  <script src="mobile.js?v=map-upgrade-2"></script>
+  <script src="mobile.js?v=map-upgrade-3"></script>
   <script>
     // PWA 安装事件捕获（供「安装到桌面」按钮调用）
     window.__organizerInstallPrompt = null;
@@ -99,7 +99,7 @@
     });
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=map-upgrade-2', { updateViaCache: 'none' }).then(function (reg) {
+        navigator.serviceWorker.register('./sw.js?v=map-upgrade-3', { updateViaCache: 'none' }).then(function (reg) {
           if (reg && typeof reg.update === 'function') reg.update();
           if (reg) reg.addEventListener('updatefound', function () {
             var nw = reg.installing;

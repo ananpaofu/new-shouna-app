@@ -883,6 +883,11 @@ body.map-full-open .app-header, body.map-full-open .app-view, body.map-full-open
 .route-bar-main span { font-size: 11px; color: var(--green); }
 .route-bar button { flex: 0 0 auto; padding: 5px 8px; border-radius: 7px; background: var(--bg-soft); color: var(--ink-2); font-size: 11px; }
 .route-bar button.route-stop { background: #e85555; color: #fff; }
+.route-bar-head { display: flex; align-items: center; gap: 8px; }
+.route-bar-modes { display: flex; gap: 6px; margin-top: 8px; }
+.route-bar-modes button { flex: 0 0 auto; min-width: 46px; }
+.route-bar-modes button.active { background: var(--green); color: #fff; }
+.route-bar-modes button.route-live { margin-left: auto; background: #2f7cf6; color: #fff; font-weight: 700; }
 .map-full-overlay .route-bar { bottom: 12px; }
 .map-locate-btn { position: absolute; right: 10px; top: 54px; z-index: 1000; width: 34px; height: 34px; border-radius: 50%;
   background: var(--bg); border: 1px solid var(--line); box-shadow: var(--shadow); color: var(--green); font-size: 18px; line-height: 1; }

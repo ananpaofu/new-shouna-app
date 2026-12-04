@@ -18,6 +18,7 @@
   var LEAVE_ALERT_KEY = 'organizer_leave_alert_v1';
   var MAP_PROVIDER_KEY = 'organizer_map_provider_v1';
   var AUTH_KEY = 'organizer_auth_v1';
+  var PASSWORD_KEY = 'organizer_password_v1';
   var TUTORIAL_KEY = 'organizer_tutorial_v1';
   var DEFAULT_LOCATOR_LINK = 'https://vipapi.18gps.net//CheTT/CheTTgetPosition.aspx?id=7c730550-a968-49ab-a054-4578cd7a571c&lang=cn';
   var DEFAULT_LOCATOR_API = 'https://twilight-butterfly-f2a8.xieta1371.workers.dev';
@@ -1733,7 +1734,13 @@
     '清除搜索': 'Clear search', '找到': 'Found', '自定义 ·': 'Custom ·',
     '按状态快速查看物品': 'Quickly filter items by status',
     '欢迎使用寻迹，所有数据仅保存在本机': 'Welcome to Xunji. All data stays on this device.',
-    '绑定后地图按你手机当前位置规划到物品位置的路线，并可全屏查看；距离按当前位置计算。当前支持高德 / 腾讯地图；直接打开导航不需要额外密钥，如果要内嵌或调用对应路线 API，才需要申请密钥。': 'After binding, the map plans a route from your phone to the item and supports fullscreen view. Distance is calculated from your current location. Amap and Tencent Maps are supported; opening navigation needs no key, while embedded maps or routing APIs require one.'
+    '绑定后地图按你手机当前位置规划到物品位置的路线，并可全屏查看；距离按当前位置计算。当前支持高德 / 腾讯地图；直接打开导航不需要额外密钥，如果要内嵌或调用对应路线 API，才需要申请密钥。': 'After binding, the map plans a route from your phone to the item and supports fullscreen view. Distance is calculated from your current location. Amap and Tencent Maps are supported; opening navigation needs no key, while embedded maps or routing APIs require one.',
+    '确认新密码': 'Confirm new password', '返回登录': 'Back to sign in', '密码至少6位': 'Password must be at least 6 characters',
+    '新密码已设置': 'New password saved', '原密码不正确': 'Current password is incorrect', '密码不正确': 'Incorrect password',
+    '步行': 'Walk', '驾车': 'Drive', '骑行': 'Ride', '实时导航': 'Live navigation',
+    '开始实时导航': 'Start live navigation', '路线模式': 'Route mode', '请先刷新位置': 'Refresh your location first',
+    '高德步行导航已打开': 'Amap walking navigation opened', '高德驾车导航已打开': 'Amap driving navigation opened',
+    '高德骑行导航已打开': 'Amap cycling navigation opened', '正在规划真实路线…': 'Planning the real route…'
   });
 
   /* ---------------- 状态 ---------------- */
@@ -1763,6 +1770,8 @@
     tutorialDone: false,
     auth: null,
     authMode: 'login',
+    passwordMode: 'change',
+    passwordAccount: '',
     pref: null,
     folders: [],
     alertDismissed: '',
@@ -1803,6 +1812,7 @@
     mapProvider: 'amap',
     localNavigating: false,
     routeInfo: null,
+    navMode: 'walk',
     navItemId: null,
     myGeoAccuracy: null,
     amapGeo: null,
@@ -1975,6 +1985,25 @@
     } catch (e) { return null; }
   }
   function saveAuth() { try { localStorage.setItem(AUTH_KEY, JSON.stringify(state.auth)); } catch (e) {} }
+  function passwordHash(text) {
+    var s = 'xunji|' + String(text || '');
+    var h1 = 5381, h2 = 52711;
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      h1 = ((h1 << 5) + h1 + c) >>> 0;
+      h2 = ((h2 << 5) + h2 + c) >>> 0;
+    }
+    return h1.toString(36) + '-' + h2.toString(36);
+  }
+  function loadPasswords() {
+    try { return JSON.parse(localStorage.getItem(PASSWORD_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function savePasswords(map) { try { localStorage.setItem(PASSWORD_KEY, JSON.stringify(map)); } catch (e) {} }
+  function accountKey(user) { return String(user || '').trim().toLowerCase(); }
+  function validAccount(user) {
+    var s = String(user || '').trim();
+    return /^1[3-9]\d{9}$/.test(s) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+  }
   function loadTutorialDone() {
     try { return localStorage.getItem(TUTORIAL_KEY) === '1'; } catch (e) { return false; }
   }
@@ -2772,13 +2801,17 @@
 
   /* ---------------- 修改密码 ---------------- */
   function passwordHTML() {
+    var reset = state.passwordMode === 'reset';
+    var accountField = reset
+      ? '<div class="form-row"><div class="form-label">' + tr('手机号或邮箱') + '</div><input class="form-input" id="pw-user" placeholder="' + tr('请输入手机号或邮箱') + '" value="' + escapeHTML(state.passwordAccount || '') + '"></div>'
+      : '<div class="form-row"><div class="form-label">' + tr('原密码') + '</div><input class="form-input" id="pw-old" type="password" placeholder="' + tr('请输入原密码') + '"></div>';
     return '<div class="page">' +
-      '<div class="form-group">' +
-        '<div class="form-row"><div class="form-label">' + tr('原密码') + '</div><input class="form-input" id="pw-old" type="password" placeholder="' + tr('请输入原密码') + '"></div>' +
+      '<div class="form-group">' + accountField +
         '<div class="form-row"><div class="form-label">' + tr('新密码') + '</div><input class="form-input" id="pw-new" type="password" placeholder="' + tr('请输入新密码') + '"></div>' +
         '<div class="form-row"><div class="form-label">' + tr('确认密码') + '</div><input class="form-input" id="pw-confirm" type="password" placeholder="' + tr('请再次输入新密码') + '"></div>' +
       '</div>' +
-      '<div class="form-actions"><button class="btn btn-primary" data-action="save-password">' + tr('保存') + '</button></div>' +
+      '<div class="form-actions"><button class="btn btn-primary" data-action="save-password">' + tr(reset ? '确认新密码' : '保存') + '</button></div>' +
+      (reset ? '<div class="form-actions"><button class="btn" data-action="back-to-login">' + tr('返回登录') + '</button></div>' : '') +
     '</div>';
   }
 
@@ -3158,6 +3191,23 @@
   function mapCoords(lat, lng, provider) {
     return wgs84ToGcj02(lat, lng);
   }
+  function gcj02ToBd09(lat, lng) {
+    var x = Number(lng) || 0, y = Number(lat) || 0;
+    if (outOfChina(x, y)) return { lat: y, lng: x };
+    var pi = Math.PI, ee = 0.00669342162296594323, a = 6378245.0;
+    var dLat = transformLat(x - 105.0, y - 35.0);
+    var dLng = transformLng(x - 105.0, y - 35.0);
+    var radLat = y / 180.0 * pi;
+    var magic = Math.sin(radLat);
+    magic = 1 - ee * magic * magic;
+    var sqrtMagic = Math.sqrt(magic);
+    dLat = dLat * 180.0 / ((a * (1 - ee)) / (magic * sqrtMagic) * pi);
+    dLng = dLng * 180.0 / (a / sqrtMagic * Math.cos(radLat) * pi);
+    var mgLat = y + dLat, mgLng = x + dLng;
+    var z = Math.sqrt(mgLng * mgLng + mgLat * mgLat) + 0.00002 * Math.sin(mgLat * pi * 3000.0 / 180.0);
+    var theta = Math.atan2(mgLat, mgLng) + 0.000003 * Math.cos(mgLng * pi * 3000.0 / 180.0);
+    return { lat: z * Math.sin(theta) + 0.006, lng: z * Math.cos(theta) + 0.0085 };
+  }
   function baiduJSCoords(lat, lng) {
     var gcj = wgs84ToGcj02(lat, lng);
     var x = gcj.lng, y = gcj.lat;
@@ -3176,12 +3226,10 @@
     if (!f || !f.lat || !f.lng) return '';
     var name = encodeURIComponent((state.deviceBind && state.deviceBind.itemName) || ('物品 · ' + (f.device || '')));
     var to = mapCoords(f.lat, f.lng, 'amap');
-    var from = state.myPos && state.myPos.lat && state.myPos.lng
-      ? (function () {
-          var p = mapCoords(state.myPos.lat, state.myPos.lng, 'amap');
-          return 'from=' + p.lng + ',' + p.lat + ',' + encodeURIComponent('我的位置') + '&';
-        })()
-      : '';
+    var from = (function () {
+      var p = myAmapPoint();
+      return p ? 'from=' + p.lng + ',' + p.lat + ',' + encodeURIComponent('我的位置') + '&' : '';
+    })();
     return 'https://uri.amap.com/navigation?' + from + 'to=' + to.lng + ',' + to.lat + ',' + name +
       '&mode=car&policy=1&src=organizer&callnative=' + (embed ? '0' : '1');
   }
@@ -3190,7 +3238,7 @@
     if (!f || !f.lat || !f.lng) return '';
     var name = encodeURIComponent((state.deviceBind && state.deviceBind.itemName) || '物品');
     var p = mapCoords(f.lat, f.lng, kind);
-    var me = state.myPos && state.myPos.lat && state.myPos.lng ? mapCoords(state.myPos.lat, state.myPos.lng, kind) : null;
+    var me = kind === 'baidu' ? userBaiduPoint() : myAmapPoint();
     if (kind === 'baidu') {
       return 'https://api.map.baidu.com/direction?origin=' +
         (me ? me.lat + ',' + me.lng : '') + '&destination=' + p.lat + ',' + p.lng +
@@ -3243,10 +3291,10 @@
     });
     return state.amapGeo;
   }
-  function applyLocatedPoint(lat, lng, accuracy, silent) {
+  function applyLocatedPoint(lat, lng, accuracy, silent, coordType) {
     var p = validPoint(lat, lng);
     if (!p) return false;
-    state.myPos = { lat: p.lat, lng: p.lng };
+    state.myPos = { lat: p.lat, lng: p.lng, coordType: coordType === 'wgs84' ? 'wgs84' : 'gcj02' };
     state.myGeoAccuracy = Math.max(0, Number(accuracy) || 0);
     state.myGeoStatus = 'granted';
     state.locatingMe = false;
@@ -3274,37 +3322,49 @@
     }
     state.amapGeoWatch = null;
   }
+  function fallbackBrowserLocation(silent) {
+    if (!navigator.geolocation) {
+      state.locatingMe = false;
+      state.myGeoStatus = 'error';
+      render();
+      if (!silent) toast('当前浏览器不支持定位');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      applyLocatedPoint(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy, silent, 'wgs84');
+      if (state.localNavigating) startAmapLocationWatch();
+    }, function (err) {
+      state.locatingMe = false;
+      state.myGeoStatus = err && err.code === 1 ? 'denied' : 'error';
+      render();
+      if (!silent) toast(state.myGeoStatus === 'denied' ? '定位权限被拒绝，请在浏览器设置中允许' : '定位失败，请开启手机定位服务后重试');
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+  }
   function showMyDistance(silent) {
     state.locatingMe = true;
     state.myGeoStatus = 'requesting';
     render();
     loadAmapGeo(function () {
       var geo = ensureAmapGeo();
-      if (!geo) {
-        state.locatingMe = false;
-        state.myGeoStatus = 'error';
-        render();
-        if (!silent) toast('高德定位插件未加载，请检查网络');
-        return;
+      if (!geo) { fallbackBrowserLocation(silent); return; }
+      try {
+        geo.getCurrentPosition(function (status, result) {
+          if (status === 'complete' && result && result.position) {
+            applyLocatedPoint(result.position.lat, result.position.lng, result.accuracy, silent);
+            if (state.localNavigating) startAmapLocationWatch();
+            return;
+          }
+          fallbackBrowserLocation(silent);
+        });
+      } catch (e) {
+        fallbackBrowserLocation(silent);
       }
-      geo.getCurrentPosition(function (status, result) {
-        if (status === 'complete' && result && result.position) {
-          applyLocatedPoint(result.position.lat, result.position.lng, result.accuracy, silent);
-          if (state.localNavigating) startAmapLocationWatch();
-          return;
-        }
-        state.locatingMe = false;
-        var msg = String((result && result.message) || '');
-        state.myGeoStatus = /permission|denied|拒绝|授权/i.test(msg) ? 'denied' : 'error';
-        render();
-        if (!silent) toast(state.myGeoStatus === 'denied' ? '定位权限被拒绝，请在浏览器设置中允许' : '定位失败，请开启手机定位服务后重试');
-      });
     });
   }
   function updateLeaveAlertPosition(pos) {
     var lat = pos.coords.latitude, lng = pos.coords.longitude;
     var f = state.locatorFix;
-    state.myPos = { lat: lat, lng: lng };
+    state.myPos = { lat: lat, lng: lng, coordType: 'wgs84' };
     state.myGeoStatus = 'granted';
     state.locatingMe = false;
     state.locatorDistance = f && f.lat && f.lng ? distanceMeters(lat, lng, f.lat, f.lng) : state.locatorDistance;
@@ -3411,7 +3471,8 @@
           point: p,
           item: item,
           name: item.name || tr('物品'),
-          image: item.image || (item.images && item.images[0]) || ''
+          image: item.image || (item.images && item.images[0]) || '',
+          coordType: item.coordType || 'gcj02'
         };
       }
     }
@@ -3419,7 +3480,7 @@
     var dp = f && validPoint(f.lat, f.lng);
     if (dp) {
       var b = state.deviceBind || {};
-      return { point: dp, item: null, name: b.itemName || tr('物品'), image: b.photo || '' };
+      return { point: dp, item: null, name: b.itemName || tr('物品'), image: b.photo || '', coordType: 'wgs84' };
     }
     return null;
   }
@@ -3507,7 +3568,7 @@
         anchor: 'bottom-center', zIndex: 800, interactive: true
       });
       holder.map.add(marker);
-      bindAmapItemInfo(marker, holder, item);
+      marker.setClickable && marker.setClickable(false);
       holder.itemMarkers.push(marker);
     });
   }
@@ -3516,15 +3577,15 @@
       '<button data-action="switch-map-layer" data-layer="road" class="' + (state.mapLayerKind === 'road' ? 'active' : '') + '">' + tr('地图') + '</button>' +
       '<button data-action="switch-map-layer" data-layer="satellite" class="' + (state.mapLayerKind === 'satellite' ? 'active' : '') + '">' + tr('卫星') + '</button></div>';
   }
-  function userMapPoint() {
+  function myAmapPoint() {
     var m = state.myPos;
     if (!m || !m.lat || !m.lng) return null;
-    return mapCoords(m.lat, m.lng, 'amap');
+    return m.coordType === 'gcj02' ? { lat: Number(m.lat), lng: Number(m.lng) } : mapCoords(m.lat, m.lng, 'amap');
   }
+  function userMapPoint() { return myAmapPoint(); }
   function userBaiduPoint() {
-    var m = state.myPos;
-    if (!m || !m.lat || !m.lng) return null;
-    return baiduJSCoords(m.lat, m.lng);
+    var p = myAmapPoint();
+    return p ? gcj02ToBd09(p.lat, p.lng) : null;
   }
   function fallbackTileURL(satellite) {
     return satellite
@@ -3835,7 +3896,7 @@
     var f = state.locatorFix;
     var hasFix = !!(f && f.lat && f.lng);
     var centerBase = mapCenterPoint(hasFix, f);
-    var cp = mapCoords(centerBase.lat, centerBase.lng, 'amap');
+    var cp = myAmapPoint() || mapCoords(centerBase.lat, centerBase.lng, 'amap');
     var deviceBase = deviceMapPoint(hasFix, f);
     var p = mapCoords(deviceBase.lat, deviceBase.lng, 'amap');
     var coordKey = hasFix ? (p.lat + ',' + p.lng) : 'default';
@@ -4014,7 +4075,7 @@
     var f = state.locatorFix;
     var hasFix = !!(f && f.lat && f.lng);
     var centerBase = mapCenterPoint(hasFix, f);
-    var cp = mapCoords(centerBase.lat, centerBase.lng, 'amap');
+    var cp = myAmapPoint() || mapCoords(centerBase.lat, centerBase.lng, 'amap');
     var amapCfg = window.__AMAP_CONFIG__ || {};
     var cfgCenter = amapCfg.defaultCenter && Number(amapCfg.defaultCenter.lng) && Number(amapCfg.defaultCenter.lat)
       ? [Number(amapCfg.defaultCenter.lng), Number(amapCfg.defaultCenter.lat)]
@@ -4128,6 +4189,11 @@
     (holder.endMarkers || []).forEach(function (m) { fits.push(m); });
     try { holder.map.setFitView(fits, false, [56, 56, 96, 56]); } catch (e) {}
   }
+  var NAV_MODES = {
+    walk: { label: '步行', plugin: 'AMap.Walking', cls: 'Walking', uri: 'walk', toast: '高德步行导航已打开' },
+    drive: { label: '驾车', plugin: 'AMap.Driving', cls: 'Driving', uri: 'car', toast: '高德驾车导航已打开' },
+    ride: { label: '骑行', plugin: 'AMap.Riding', cls: 'Riding', uri: 'ride', toast: '高德骑行导航已打开' }
+  };
   function refreshRouteBar() {
     Array.prototype.forEach.call(document.querySelectorAll('.route-bar'), function (bar) {
       var wrap = document.createElement('div');
@@ -4156,9 +4222,13 @@
       holder.routeKey = '';
       return;
     }
-    var from = mapCoords(u.lat, u.lng, 'amap');
-    var to = mapCoords(target.point.lat, target.point.lng, 'amap');
-    var routeKey = [from.lng, from.lat, to.lng, to.lat, 'walk'].join('|');
+    var from = myAmapPoint();
+    if (!from) return;
+    var to = target.coordType === 'gcj02'
+      ? { lat: Number(target.point.lat), lng: Number(target.point.lng) }
+      : mapCoords(target.point.lat, target.point.lng, 'amap');
+    var mode = NAV_MODES[state.navMode] ? state.navMode : 'walk';
+    var routeKey = [from.lng, from.lat, to.lng, to.lat, mode].join('|');
     if (holder.routeKey === routeKey && holder.routeLines && holder.routeLines.length) return;
     holder.routeKey = routeKey;
     holder.routeToken = (holder.routeToken || 0) + 1;
@@ -4168,15 +4238,15 @@
       if (token !== holder.routeToken || !state.localNavigating) return;
       clearLocalRouteLines(holder);
       holder.routeKey = '';
-      toast('高德步行路线规划失败，请检查网络');
+      toast('高德' + NAV_MODES[mode].label + '路线规划失败，请检查网络');
       refreshRouteBar();
     };
     var run = function () {
       if (token !== holder.routeToken || !state.localNavigating) return;
-      var Walking = AMap.Walking;
-      if (!Walking) { fail(); return; }
+      var ModeClass = AMap[NAV_MODES[mode].cls];
+      if (!ModeClass) { fail(); return; }
       try {
-        var dir = new Walking({});
+        var dir = new ModeClass({});
         dir.search([from.lng, from.lat], [to.lng, to.lat], function (status, result) {
           if (status === 'complete' && result && result.routes && result.routes[0] && result.routes[0].steps) {
             var paths = [];
@@ -4190,9 +4260,9 @@
               var route = result.routes[0];
               state.routeInfo = {
                 distance: route.distance,
-                duration: route.duration,
+                duration: route.duration != null ? route.duration : route.time,
                 steps: (route.steps || []).map(function (s) {
-                  return { instruction: s.instruction || '', distance: s.distance, duration: s.duration };
+                  return { instruction: s.instruction || '', distance: s.distance, duration: s.duration != null ? s.duration : s.time };
                 })
               };
               drawLocalRouteLines(holder, paths, token);
@@ -4205,7 +4275,26 @@
         });
       } catch (e) { fail(); }
     };
-    if (AMap.plugin) AMap.plugin('AMap.Walking', run); else run();
+    if (AMap.plugin) AMap.plugin(NAV_MODES[mode].plugin, run); else run();
+  }
+  function amapLiveNavURL() {
+    var me = myAmapPoint();
+    var target = navTarget();
+    if (!me || !target) return '';
+    var t = target.coordType === 'gcj02'
+      ? { lat: Number(target.point.lat), lng: Number(target.point.lng) }
+      : mapCoords(target.point.lat, target.point.lng, 'amap');
+    var mode = NAV_MODES[state.navMode] ? state.navMode : 'walk';
+    return 'https://uri.amap.com/navigation?from=' + me.lng + ',' + me.lat + ',' + encodeURIComponent('我的位置') +
+      '&to=' + t.lng + ',' + t.lat + ',' + encodeURIComponent(target.name || tr('物品')) +
+      '&mode=' + NAV_MODES[mode].uri + '&src=organizer&callnative=1';
+  }
+  function openAmapLiveNav() {
+    var url = amapLiveNavURL();
+    if (!url) { toast('请先刷新位置并选择物品'); return; }
+    var mode = NAV_MODES[state.navMode] ? state.navMode : 'walk';
+    if (typeof window !== 'undefined' && window.location) window.location.href = url;
+    toast(NAV_MODES[mode].toast);
   }
   function clearDeviceBinding() {
     state.deviceBind = null;
@@ -4280,11 +4369,17 @@
     var target = navTarget();
     var name = target ? target.name : tr('物品');
     var meta = info ? formatRouteDistance(info.distance) + ' · ' + formatRouteDuration(info.duration) : tr('正在规划真实路线…');
+    var mode = NAV_MODES[state.navMode] ? state.navMode : 'walk';
+    var modeButtons = ['walk', 'drive', 'ride'].map(function (key) {
+      return '<button data-action="set-nav-mode" data-mode="' + key + '" class="' + (key === mode ? 'active' : '') + '">' + tr(NAV_MODES[key].label) + '</button>';
+    }).join('');
     return '<div class="route-bar">' +
-      '<span class="route-bar-icon">🧭</span>' +
+      '<div class="route-bar-head"><span class="route-bar-icon">🧭</span>' +
       '<span class="route-bar-main"><b>' + escapeHTML(name) + '</b><span>' + escapeHTML(meta) + '</span></span>' +
       '<button data-action="nav-overview">' + tr('全览') + '</button>' +
-      '<button class="route-stop" data-action="stop-local-nav">' + tr('结束导航') + '</button></div>';
+      '<button class="route-stop" data-action="stop-local-nav">' + tr('结束导航') + '</button></div>' +
+      '<div class="route-bar-modes">' + modeButtons +
+      '<button class="route-live" data-action="amap-live-nav">' + tr('实时导航') + '</button></div></div>';
   }
   function routePanelHTML(id) {
     if (!state.localNavigating) return '';
@@ -5945,7 +6040,7 @@
       case 'go-me': openView('me'); break;
       case 'go-link': openView('link'); break;
       case 'go-tutorial': startCoach(); break;
-      case 'go-password': openView('password'); break;
+      case 'go-password': state.passwordMode = 'change'; state.passwordAccount = (state.auth && state.auth.user) || ''; openView('password'); break;
       case 'go-achievement': openView('achievement'); break;
       case 'edit-profile':
         state.overlay = { type: 'input', title: tr(el.getAttribute('data-title') || '编辑'), field: el.getAttribute('data-key'), value: el.getAttribute('data-value') || '' };
@@ -6066,6 +6161,16 @@
         render();
         toast('已结束导航');
         break;
+      case 'set-nav-mode':
+        var requestedMode = el.getAttribute('data-mode');
+        if (!NAV_MODES[requestedMode]) break;
+        state.navMode = requestedMode;
+        state.routeInfo = null;
+        refreshRouteBar();
+        refreshRouteForAll();
+        toast('已切换为' + NAV_MODES[requestedMode].label + '路线');
+        break;
+      case 'amap-live-nav': openAmapLiveNav(); break;
       case 'nav-overview':
         ['small', 'full'].forEach(function (k) {
           var h = state.leaflet[k];
@@ -6161,10 +6266,41 @@
         if (state.overlay && state.overlay.value) { state.pref.notifyTime = state.overlay.value; savePref(); }
         state.overlay = null; render(); toast('已保存'); break;
       case 'save-password':
-        var oldPw = $('#pw-old'), newPw = $('#pw-new'), confirmPw = $('#pw-confirm');
-        if (!oldPw || !newPw || !confirmPw || !newPw.value) { toast('请填写新密码'); break; }
+        var newPw = $('#pw-new'), confirmPw = $('#pw-confirm');
+        if (!newPw || !confirmPw || !newPw.value) { toast('请填写新密码'); break; }
+        if (String(newPw.value).length < 6) { toast('密码至少6位'); break; }
         if (newPw.value !== confirmPw.value) { toast('两次新密码不一致'); break; }
-        toast('密码已更新'); goBack(); break;
+        var pwMap = loadPasswords();
+        if (state.passwordMode === 'reset') {
+          var resetUser = $('#pw-user') ? String($('#pw-user').value || '').trim() : '';
+          if (!validAccount(resetUser)) { toast('请输入手机号或邮箱'); break; }
+          pwMap[accountKey(resetUser)] = passwordHash(newPw.value);
+          savePasswords(pwMap);
+          state.auth = { user: resetUser, time: Date.now() };
+          saveAuth();
+          state.passwordMode = 'change';
+          state.passwordAccount = '';
+          if (state.tutorialDone) { state.view = 'link'; render(); }
+          else startCoach();
+          toast('新密码已设置');
+          break;
+        }
+        var changeAccount = state.auth && state.auth.user;
+        var storedHash = pwMap[accountKey(changeAccount)];
+        var oldPw = $('#pw-old');
+        if (storedHash && (!oldPw || passwordHash(oldPw.value) !== storedHash)) { toast('原密码不正确'); break; }
+        pwMap[accountKey(changeAccount)] = passwordHash(newPw.value);
+        savePasswords(pwMap);
+        toast('密码已更新');
+        goBack();
+        break;
+      case 'back-to-login':
+        state.passwordMode = 'change';
+        state.passwordAccount = '';
+        state.view = 'auth';
+        state.authMode = 'login';
+        render();
+        break;
       case 'coach-next':
       case 'tutorial-next':
         if (state.tutorialStep < tutorialSteps().length - 1) setCoachStep(state.tutorialStep + 1);
@@ -6181,11 +6317,10 @@
         render();
         break;
       case 'forgot-password':
-        try { localStorage.removeItem(AUTH_KEY); } catch (e) {}
-        state.auth = null;
-        state.authMode = 'register';
+        state.passwordMode = 'reset';
+        state.passwordAccount = $('#auth-user') ? String($('#auth-user').value || '').trim() : (state.auth && state.auth.user) || '';
+        state.view = 'password';
         render();
-        toast('已清除本机账号，请重新注册');
         break;
       case 'auth-submit':
         var regMode = state.authMode === 'register';
@@ -6199,6 +6334,10 @@
         if (regMode) {
           var authPass2 = $('#auth-pass2') ? String($('#auth-pass2').value || '') : '';
           if (authPass !== authPass2) { toast('两次密码不一致'); break; }
+          if (authPass.length < 6) { toast('密码至少6位'); break; }
+          var regPwMap = loadPasswords();
+          regPwMap[accountKey(authUser)] = passwordHash(authPass);
+          savePasswords(regPwMap);
           state.auth = { user: authUser, time: Date.now() };
           state.tutorialDone = false;
           saveAuth();
@@ -6206,6 +6345,10 @@
           toast('注册成功');
           startCoach();
         } else {
+          var loginPwMap = loadPasswords();
+          var loginHash = loginPwMap[accountKey(authUser)];
+          if (loginHash && loginHash !== passwordHash(authPass)) { toast('密码不正确'); break; }
+          if (!loginHash) { loginPwMap[accountKey(authUser)] = passwordHash(authPass); savePasswords(loginPwMap); }
           state.auth = state.auth && state.auth.user === authUser ? state.auth : { user: authUser, time: Date.now() };
           saveAuth();
           toast('登录成功');
