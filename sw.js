@@ -1,5 +1,5 @@
 /* 收纳小管家 · Service Worker（缓存优先，支持离线打开） */
-const CACHE = 'organizer-map-upgrade-1';
+const CACHE = 'organizer-map-upgrade-2';
 const ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,7 @@ const ASSETS = [
   './leaflet.js',
   './mobile.css',
   './mobile.js',
-  './config.js?v=map-upgrade-1',
+  './config.js?v=map-upgrade-2',
   './manifest.webmanifest?v=2.99.9',
   './icon-192.png?v=2.99.9',
   './icon-512.png?v=2.99.9'

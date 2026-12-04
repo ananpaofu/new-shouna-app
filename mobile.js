@@ -4173,7 +4173,7 @@
     };
     var run = function () {
       if (token !== holder.routeToken || !state.localNavigating) return;
-      var Walking = AMap.DirectionWalking;
+      var Walking = AMap.Walking;
       if (!Walking) { fail(); return; }
       try {
         var dir = new Walking({});
@@ -4205,7 +4205,7 @@
         });
       } catch (e) { fail(); }
     };
-    if (AMap.plugin) AMap.plugin('AMap.DirectionWalking', run); else run();
+    if (AMap.plugin) AMap.plugin('AMap.Walking', run); else run();
   }
   function clearDeviceBinding() {
     state.deviceBind = null;

@@ -18,7 +18,7 @@ if (fs.existsSync(envPath)) {
 
 const key = process.env.AMAP_JS_KEY || env.AMAP_JS_KEY || '';
 const securityCode = process.env.AMAP_JS_SECURITY_CODE || env.AMAP_JS_SECURITY_CODE || '';
-const plugins = (process.env.AMAP_JS_PLUGINS || env.AMAP_JS_PLUGINS || 'AMap.Scale,AMap.ToolBar,AMap.Geolocation,AMap.DirectionWalking')
+const plugins = (process.env.AMAP_JS_PLUGINS || env.AMAP_JS_PLUGINS || 'AMap.Scale,AMap.ToolBar,AMap.Geolocation,AMap.Walking')
   .split(',')
   .map((item) => item.trim())
   .filter(Boolean);
