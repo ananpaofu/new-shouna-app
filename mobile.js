@@ -6,7 +6,7 @@
   'use strict';
 
   /* ---------------- 常量 ---------------- */
-  var APP_VERSION = '2.99.13';
+  var APP_VERSION = '2.99.14';
   var DB_KEY = 'organizer_local_v2';
   var PREF_KEY = 'organizer_pref_v2';
   var HISTORY_KEY = 'organizer_search_history_v2';
@@ -29,6 +29,12 @@
   var DEFAULT_MAP_POINT = { lat: 39.9087, lng: 116.3975 };
 
   var APP_VERSION_CHANGELOG = [
+    { version: '2.99.14', date: '2026-12-07', title: '导航细节调整', items: [
+      '删除设备绿色按钮右侧的小箭头',
+      '放大并水平垂直居中全览图标，增加导航顶部两个卡片之间的间距',
+      '底部栏改为高德式：默认显示剩余公里和预计到达时间，移动地图后显示继续导航，全览可切换为取消全览',
+      '语音播报增加提示音反馈，圆形按钮图标居中对齐'
+    ] },
     { version: '2.99.13', date: '2026-12-07', title: '导航界面与联动页优化', items: [
       '联动页地图铺满到灰色分隔线，去掉设备栏上方的白色留白，设备抽屉按钮改为绿色',
       '修复路线起点与手机定位图标重叠的问题，只保留终点标记',
@@ -1772,7 +1778,8 @@
     '路线全览': 'Route overview', '导航目标': 'Destination',
     '已行走(m)': 'Walked (m)', '已用时': 'Elapsed', '退出': 'Exit', '继续导航': 'Resume',
     '朝向': 'Heading', '北': 'N', '东北': 'NE', '东': 'E', '东南': 'SE',
-    '南': 'S', '西南': 'SW', '西': 'W', '西北': 'NW'
+    '南': 'S', '西南': 'SW', '西': 'W', '西北': 'NW',
+    '预计': 'ETA ', '到达': ' arrival', '取消全览': 'Exit overview'
   });
 
   /* ---------------- 状态 ---------------- */
@@ -1860,6 +1867,7 @@
     guideSpokenStep: -1,
     guideVoiceStage: -1,
     navFollowing: true,
+    navOverview: false,
     navHeading: 0,
     navHeadingWatch: null,
     navStartedAt: 0,
@@ -4375,6 +4383,26 @@
     var seconds = guidanceRemainingSeconds();
     return seconds ? formatRouteDuration(seconds) : '';
   }
+  function playNavBeep() {
+    try {
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      var ctx = new AudioCtx();
+      if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
+      var start = ctx.currentTime + 0.02;
+      [0, 0.18].forEach(function (offset, i) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(i ? 1046 : 784, start + offset);
+        gain.gain.setValueAtTime(0.0001, start + offset);
+        gain.gain.exponentialRampToValueAtTime(0.5, start + offset + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + offset + 0.16);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(start + offset); osc.stop(start + offset + 0.18);
+      });
+    } catch (e) {}
+  }
   function speakNavigation(text) {
     if (!state.guideVoiceOn) return;
     try {
@@ -4384,9 +4412,13 @@
         u.lang = 'zh-CN';
         u.volume = 1;
         u.rate = 1;
+        var voice = voiceForTone('zh-CN');
+        if (voice) u.voice = voice;
         window.speechSynthesis.speak(u);
+        return;
       }
     } catch (e) {}
+    playNavBeep();
   }
   function updateGuidanceVoice() {
     if (!state.guiding || !state.guideVoiceOn) return;
@@ -4453,14 +4485,25 @@
         '<div class="nav-full-stat"><b>' + guidanceETAText() + '</b><span>' + tr('预计到达') + '</span></div>' +
       '</div>' +
       '<div class="nav-full-tools">' +
-        '<button class="nav-full-tool' + (state.navFollowing ? ' active' : '') + '" data-action="nav-recenter" aria-label="' + tr('回到当前位置') + '">◎</button>' +
-        '<button class="nav-full-tool" data-action="nav-overview" aria-label="' + tr('路线全览') + '">⤢</button>' +
+        '<button class="nav-full-tool' + (state.navFollowing && !state.navOverview ? ' active' : '') + '" data-action="nav-recenter" aria-label="' + tr('回到当前位置') + '">' +
+          '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>' +
+        '<button class="nav-full-tool' + (state.navOverview ? ' active' : '') + '" data-action="nav-overview" aria-label="' + tr('路线全览') + '">' +
+          '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button>' +
       '</div>' +
       '<div class="nav-full-goal">' + escapeHTML(tr('导航目标') + ' · ' + name + ' · ' + tr('朝向') + dirName) + '</div>' +
       '<div class="nav-full-bottom">' +
         '<button class="nav-full-exit" data-action="end-guidance">' + tr('退出') + '</button>' +
-        '<button class="nav-full-continue' + (state.navFollowing ? ' active' : '') + '" data-action="nav-recenter">' + tr('继续导航') + '</button>' +
-        '<button class="nav-full-overview" data-action="nav-overview">' + tr('全览') + '</button>' +
+        (state.navFollowing || state.navOverview
+          ? '<div class="nav-full-summary">' +
+              '<b>' + escapeHTML(state.navOverview
+                ? (guidanceDurationText() || '--')
+                : (formatRouteDistance(state.guideRemaining) + ' ' + (guidanceDurationText() || '--'))) + '</b>' +
+              '<span>' + escapeHTML(state.navOverview
+                ? (formatRouteDistance(state.guideRemaining) + ' · ' + tr('预计') + guidanceETAText() + tr('到达'))
+                : (tr('预计') + guidanceETAText() + tr('到达'))) + '</span></div>'
+          : '<button class="nav-full-continue" data-action="nav-recenter">' + tr('继续导航') + '</button>') +
+        '<button class="nav-full-overview' + (state.navOverview ? ' active' : '') + '" data-action="nav-overview">' +
+          (state.navOverview ? tr('取消全览') : tr('全览')) + '</button>' +
       '</div>';
   }
   function navFullHTML() {
@@ -4586,6 +4629,7 @@
     state.guideLastStep = -1;
     state.guideLastReplan = 0;
     state.navFollowing = true;
+    state.navOverview = false;
     state.navStartedAt = Date.now();
     state.overlay = { type: 'navFull' };
     startAmapLocationWatch();
@@ -4616,6 +4660,7 @@
     state.guideSpokenStep = -1;
     state.guideVoiceStage = -1;
     state.navStartedAt = 0;
+    state.navOverview = false;
     stopHeadingWatch();
     clearNavStraightLine();
     ['small', 'full'].forEach(function (key) {
@@ -4894,7 +4939,7 @@
         '</div>' +
         '<div class="map-status">' + escapeHTML(locationStatusText()) + locationActionHTML() + '</div>' +
         '<button class="device-drawer-handle" data-action="open-device-sheet">' +
-          '<span class="drawer-grab"></span><span>' + tr('设备') + '</span><span class="drawer-arrow">›</span>' +
+          '<span class="drawer-grab"></span><span>' + tr('设备') + '</span>' +
         '</button>' +
       '</div>' +
     '</div>';
@@ -6587,6 +6632,7 @@
           try { h.map.setCenter([locatePoint.lng, locatePoint.lat]); h.map.setZoom(17); } catch (e) {}
         });
         state.navFollowing = true;
+        state.navOverview = false;
         refreshNavFullHUD();
         toast('已回到当前位置');
         break;
@@ -6627,10 +6673,24 @@
         if (!state.guideVoiceOn) { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} }
         refreshNavFullHUD();
         toast(state.guideVoiceOn ? '语音播报已开启' : '语音播报已关闭');
+        if (state.guideVoiceOn) speakNavigation(tr('语音播报已开启'));
+        else playNavBeep();
         break;
       case 'nav-overview':
-        state.navFollowing = false;
+        state.navOverview = !state.navOverview;
+        state.navFollowing = !state.navOverview;
         refreshNavFullHUD();
+        if (!state.navOverview) {
+          var backPoint = userMapPoint();
+          if (backPoint) {
+            ['small', 'full'].forEach(function (k) {
+              var h = state.leaflet[k];
+              if (!h || !h.map) return;
+              try { h.map.setCenter([backPoint.lng, backPoint.lat]); h.map.setZoom(17); } catch (e) {}
+            });
+          }
+          break;
+        }
         ['small', 'full'].forEach(function (k) {
           var h = state.leaflet[k];
           if (!h || !h.map || !h.routeLines || !h.routeLines.length) return;

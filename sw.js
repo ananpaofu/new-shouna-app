@@ -1,5 +1,5 @@
 /* 收纳小管家 · Service Worker（缓存优先，支持离线打开） */
-const CACHE = 'organizer-map-upgrade-6';
+const CACHE = 'organizer-map-upgrade-7';
 const ASSETS = [
   './',
   './index.html',
@@ -7,10 +7,10 @@ const ASSETS = [
   './leaflet.js',
   './mobile.css',
   './mobile.js',
-  './config.js?v=map-upgrade-6',
-  './manifest.webmanifest?v=2.99.13',
-  './icon-192.png?v=2.99.13',
-  './icon-512.png?v=2.99.13'
+  './config.js?v=map-upgrade-7',
+  './manifest.webmanifest?v=2.99.14',
+  './icon-192.png?v=2.99.14',
+  './icon-512.png?v=2.99.14'
 ];
 
 self.addEventListener('install', function (e) {
