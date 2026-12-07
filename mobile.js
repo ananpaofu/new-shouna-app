@@ -6,7 +6,7 @@
   'use strict';
 
   /* ---------------- 常量 ---------------- */
-  var APP_VERSION = '2.99.12';
+  var APP_VERSION = '2.99.13';
   var DB_KEY = 'organizer_local_v2';
   var PREF_KEY = 'organizer_pref_v2';
   var HISTORY_KEY = 'organizer_search_history_v2';
@@ -29,6 +29,14 @@
   var DEFAULT_MAP_POINT = { lat: 39.9087, lng: 116.3975 };
 
   var APP_VERSION_CHANGELOG = [
+    { version: '2.99.13', date: '2026-12-07', title: '导航界面与联动页优化', items: [
+      '联动页地图铺满到灰色分隔线，去掉设备栏上方的白色留白，设备抽屉按钮改为绿色',
+      '修复路线起点与手机定位图标重叠的问题，只保留终点标记',
+      '修复导航结束后地图无法再次打开的问题，关闭全屏地图时会重建小地图',
+      '导航页改为白色卡片布局与绿色按钮，新增随电子罗盘旋转的方位扇形和箭头',
+      '导航地图支持双指旋转、缩放和拖动查看，拖动后停止自动跟随，可点继续导航回到当前位置',
+      '导航时显示当前位置到目的地的红色直线，并显示已行走距离、已用时、剩余距离和预计到达时间'
+    ] },
     { version: '2.99.12', date: '2026-12-07', title: '全屏实时导航界面', items: [
       '物品导航改为直接进入全屏路线规划页，目标固定为已绑定设备，不再显示本地收纳物品列表',
       '新增全屏导航界面：大转向箭头、多少米后转向、剩余距离/时间、预计到达时间',
@@ -1761,7 +1769,10 @@
     '设备暂无定位数据，请先刷新设备位置': 'No location from the device. Refresh its location first.',
     '已结束导航': 'Navigation ended', '您已到达目的地': 'You have arrived at your destination',
     '正在获取我的位置…': 'Getting your location…', '已回到当前位置': 'Back to your location',
-    '路线全览': 'Route overview', '导航目标': 'Destination'
+    '路线全览': 'Route overview', '导航目标': 'Destination',
+    '已行走(m)': 'Walked (m)', '已用时': 'Elapsed', '退出': 'Exit', '继续导航': 'Resume',
+    '朝向': 'Heading', '北': 'N', '东北': 'NE', '东': 'E', '东南': 'SE',
+    '南': 'S', '西南': 'SW', '西': 'W', '西北': 'NW'
   });
 
   /* ---------------- 状态 ---------------- */
@@ -1849,6 +1860,9 @@
     guideSpokenStep: -1,
     guideVoiceStage: -1,
     navFollowing: true,
+    navHeading: 0,
+    navHeadingWatch: null,
+    navStartedAt: 0,
     myGeoAccuracy: null,
     amapGeo: null,
     amapGeoWatch: null,
@@ -2566,7 +2580,8 @@
       applyI18n(node);
       fixRenderedText(node);
     });
-    if (state.view === 'link') syncLeafletMap('leaflet-map');
+    var mapOverlayNow = !!state.overlay && ['mapFull', 'navPlan', 'navFull'].indexOf(state.overlay.type) >= 0;
+    if (state.view === 'link' && !mapOverlayNow) syncLeafletMap('leaflet-map');
     if (state.view === 'link' && state.deviceBind && state.deviceVerified && !state.locatorAutoTried && !state.locatorFix && !state.locatorLoading) {
       state.locatorAutoTried = true;
       setTimeout(refreshLocator, 0);
@@ -3363,6 +3378,10 @@
     }
     if (navigator.geolocation && state.navBrowserWatch == null) {
       state.navBrowserWatch = navigator.geolocation.watchPosition(function (pos) {
+        if (state.guiding && pos.coords.heading != null && isFinite(pos.coords.heading)) {
+          state.navHeading = ((pos.coords.heading % 360) + 360) % 360;
+          updateHeadingVisual();
+        }
         applyLocatedPoint(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy, true, 'wgs84');
       }, function () {}, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
     }
@@ -3538,7 +3557,13 @@
     return { point: dp, item: null, name: b.itemName || tr('物品'), image: b.photo || '', coordType: 'wgs84' };
   }
   function amapUserDotHTML() {
-    return '<div class="amap-user-dot"><span></span></div>';
+    if (!state.guiding) return '<div class="amap-user-dot"><span></span></div>';
+    var deg = Math.round(state.navHeading || 0);
+    return '<div class="amap-user-dot nav-user-dot" style="--nav-heading:' + deg + 'deg">' +
+      '<div class="nav-heading-fan"></div>' +
+      '<span class="nav-dir n">北</span><span class="nav-dir e">东</span>' +
+      '<span class="nav-dir s">南</span><span class="nav-dir w">西</span>' +
+      '<i class="nav-user-arrow"></i></div>';
   }
   function amapItemMarkerHTML(item) {
     var img = item.image || (item.images && item.images[0]) || '';
@@ -4147,8 +4172,22 @@
         zoom: cfgZoom > 0 ? cfgZoom : (key === 'small' ? 17 : 16),
         viewMode: '2D',
         resizeEnable: true,
+        dragEnable: true,
+        zoomEnable: true,
+        rotateEnable: true,
         mapStyle: 'amap://styles/normal'
       });
+      if (holder.map.on) {
+        holder.map.on('dragend', function () {
+          if (state.guiding && state.navFollowing) {
+            state.navFollowing = false;
+            refreshNavFullHUD();
+          }
+        });
+      }
+      setTimeout(function () {
+        if (holder.provider === 'amap' && holder.map && typeof holder.map.resize === 'function') holder.map.resize();
+      }, 60);
       if (hasFix) {
         holder.marker = new AMap.Marker({ position: [p.lng, p.lat], content: content, anchor: 'bottom-center', zIndex: 1000, interactive: true });
         holder.map.add(holder.marker);
@@ -4207,18 +4246,13 @@
   function drawRouteEndpoints(holder, from, to, name) {
     clearRouteEndpoints(holder);
     if (!holder.map) return;
-    var start = new AMap.Marker({
-      position: [from.lng, from.lat], title: tr('起点'),
-      content: '<div class="route-end start">' + tr('起点') + '</div>',
-      anchor: 'bottom-center', zIndex: 700
-    });
     var end = new AMap.Marker({
       position: [to.lng, to.lat], title: name,
       content: '<div class="route-end end">' + escapeHTML(name) + '</div>',
       anchor: 'bottom-center', zIndex: 700
     });
-    holder.map.add([start, end]);
-    holder.endMarkers = [start, end];
+    holder.map.add(end);
+    holder.endMarkers = [end];
   }
   function drawLocalRouteLines(holder, paths, token) {
     if (token !== holder.routeToken || !state.localNavigating) return;
@@ -4394,29 +4428,39 @@
     var maneuver = guideManeuver(instruction);
     var distance = state.guideNextDistance || 0;
     var nextText = distance > 0 ? formatRouteDistance(distance) + tr('后') : tr('即将到达');
+    var mode = NAV_MODES[state.navMode] ? state.navMode : 'walk';
+    var modeIcon = mode === 'drive' ? '🚗' : (mode === 'ride' ? '🚴' : '🚶');
+    var elapsed = state.navStartedAt ? Math.max(0, Math.floor((Date.now() - state.navStartedAt) / 1000)) : 0;
+    var elapsedText = ('0' + Math.floor(elapsed / 60)).slice(-2) + ':' + ('0' + (elapsed % 60)).slice(-2);
+    var walked = Math.round(state.guideTraveled || 0);
     var target = navTarget();
     var name = target ? target.name : tr('物品');
-    var mode = NAV_MODES[state.navMode] ? NAV_MODES[state.navMode].label : tr('步行');
+    var heading = Math.round(state.navHeading || 0);
+    var dirName = heading >= 337.5 || heading < 22.5 ? tr('北') : heading < 67.5 ? tr('东北') :
+      heading < 112.5 ? tr('东') : heading < 157.5 ? tr('东南') : heading < 202.5 ? tr('南') :
+      heading < 247.5 ? tr('西南') : heading < 292.5 ? tr('西') : tr('西北');
     return '<div class="nav-full-top">' +
-        '<div class="nav-full-arrow">' + maneuver.arrow + '</div>' +
-        '<div class="nav-full-turn">' +
-          '<div class="nav-full-next">' + escapeHTML(nextText) + '</div>' +
-          '<div class="nav-full-action">' + escapeHTML(maneuver.label) + '</div>' +
-          '<div class="nav-full-street">' + escapeHTML(instruction) + '</div>' +
-        '</div></div>' +
+        '<div class="nav-full-mode">' + modeIcon + '</div>' +
+        '<div class="nav-full-turn"><b>' + escapeHTML(nextText + ' ' + maneuver.label) + '</b>' +
+          '<span>' + escapeHTML(instruction) + '</span></div>' +
+        '<button class="nav-full-mute" data-action="toggle-guide-voice" aria-label="' + tr('语音开关') + '">' +
+          (state.guideVoiceOn ? '🔊' : '🔇') + '</button>' +
+      '</div>' +
+      '<div class="nav-full-stats">' +
+        '<div class="nav-full-stat"><b>' + walked + '</b><span>' + tr('已行走(m)') + '</span></div>' +
+        '<div class="nav-full-stat"><b>' + elapsedText + '</b><span>' + tr('已用时') + '</span></div>' +
+        '<div class="nav-full-stat"><b>' + formatRouteDistance(state.guideRemaining) + '</b><span>' + tr('剩余距离') + '</span></div>' +
+        '<div class="nav-full-stat"><b>' + guidanceETAText() + '</b><span>' + tr('预计到达') + '</span></div>' +
+      '</div>' +
       '<div class="nav-full-tools">' +
-        '<button class="nav-full-tool' + (state.guideVoiceOn ? ' active' : '') + '" data-action="toggle-guide-voice" aria-label="' + tr('语音开关') + '">' + (state.guideVoiceOn ? '🔊' : '🔇') + '</button>' +
         '<button class="nav-full-tool' + (state.navFollowing ? ' active' : '') + '" data-action="nav-recenter" aria-label="' + tr('回到当前位置') + '">◎</button>' +
         '<button class="nav-full-tool" data-action="nav-overview" aria-label="' + tr('路线全览') + '">⤢</button>' +
       '</div>' +
+      '<div class="nav-full-goal">' + escapeHTML(tr('导航目标') + ' · ' + name + ' · ' + tr('朝向') + dirName) + '</div>' +
       '<div class="nav-full-bottom">' +
-        '<div class="nav-full-stats">' +
-          '<div class="nav-full-stat"><b>' + formatRouteDistance(state.guideRemaining) + '</b><span>' + tr('剩余距离') + '</span></div>' +
-          '<div class="nav-full-stat"><b>' + (guidanceDurationText() || '--') + '</b><span>' + tr('剩余时间') + '</span></div>' +
-          '<div class="nav-full-stat"><b>' + guidanceETAText() + '</b><span>' + tr('预计到达') + '</span></div>' +
-        '</div>' +
-        '<div class="nav-full-goal">' + escapeHTML(mode + ' · ' + tr('导航目标') + ' · ' + name) + '</div>' +
-        '<button class="nav-full-end" data-action="end-guidance">' + tr('结束导航') + '</button>' +
+        '<button class="nav-full-exit" data-action="end-guidance">' + tr('退出') + '</button>' +
+        '<button class="nav-full-continue' + (state.navFollowing ? ' active' : '') + '" data-action="nav-recenter">' + tr('继续导航') + '</button>' +
+        '<button class="nav-full-overview" data-action="nav-overview">' + tr('全览') + '</button>' +
       '</div>';
   }
   function navFullHTML() {
@@ -4478,6 +4522,58 @@
       }
     });
   }
+  function startHeadingWatch() {
+    if (state.navHeadingWatch) return;
+    function onOrient(e) {
+      var h = null;
+      if (e && typeof e.webkitCompassHeading === 'number') h = e.webkitCompassHeading;
+      else if (e && typeof e.alpha === 'number') h = 360 - e.alpha;
+      if (h == null || !isFinite(h)) return;
+      state.navHeading = ((h % 360) + 360) % 360;
+      updateHeadingVisual();
+    }
+    try { window.addEventListener('deviceorientation', onOrient, true); state.navHeadingWatch = onOrient; } catch (e) {}
+  }
+  function stopHeadingWatch() {
+    if (!state.navHeadingWatch) return;
+    try { window.removeEventListener('deviceorientation', state.navHeadingWatch, true); } catch (e) {}
+    state.navHeadingWatch = null;
+  }
+  function updateHeadingVisual() {
+    var deg = Math.round(state.navHeading || 0) + 'deg';
+    Array.prototype.forEach.call(document.querySelectorAll('.nav-user-dot'), function (dot) {
+      dot.style.setProperty('--nav-heading', deg);
+    });
+  }
+  function clearNavStraightLine() {
+    ['small', 'full'].forEach(function (key) {
+      var h = state.leaflet[key];
+      if (h && h.navStraight && h.map) { try { h.map.remove(h.navStraight); } catch (e) {} }
+      if (h) h.navStraight = null;
+    });
+  }
+  function updateNavStraightLine() {
+    if (!state.guiding) return;
+    var me = myAmapPoint();
+    var target = navTarget();
+    if (!me || !target || typeof AMap === 'undefined' || !AMap.Polyline) return;
+    var t = target.coordType === 'gcj02'
+      ? { lat: Number(target.point.lat), lng: Number(target.point.lng) }
+      : mapCoords(target.point.lat, target.point.lng, 'amap');
+    ['small', 'full'].forEach(function (key) {
+      var h = state.leaflet[key];
+      if (!h || !h.map || h.provider !== 'amap') return;
+      if (h.navStraight) { try { h.map.remove(h.navStraight); } catch (e) {} h.navStraight = null; }
+      try {
+        h.navStraight = new AMap.Polyline({
+          path: [[me.lng, me.lat], [t.lng, t.lat]],
+          strokeColor: '#e85555', strokeWeight: 3, strokeOpacity: 0.85,
+          strokeStyle: 'dashed', zIndex: 450
+        });
+        h.map.add(h.navStraight);
+      } catch (e) {}
+    });
+  }
   function startGuidance() {
     if (!state.routeInfo || !state.myPos) { toast('请先刷新位置并规划路线'); return; }
     rebuildGuideSegments();
@@ -4490,17 +4586,21 @@
     state.guideLastStep = -1;
     state.guideLastReplan = 0;
     state.navFollowing = true;
+    state.navStartedAt = Date.now();
     state.overlay = { type: 'navFull' };
     startAmapLocationWatch();
+    startHeadingWatch();
     updateGuidanceFromLocation();
     if (state.guideTimer == null) {
       state.guideTimer = setInterval(function () {
         updateGuidanceFromLocation();
         refreshGuidanceHUD();
+        updateNavStraightLine();
         centerGuidanceMap();
       }, 1000);
     }
     render();
+    setTimeout(updateNavStraightLine, 120);
     speakNavigation(tr('开始导航') + tr('前方') + formatRouteDistance(state.guideNextDistance || 0) + guideManeuver(state.guideInstruction).label);
   }
   function stopGuidance(doRender) {
@@ -4515,6 +4615,15 @@
     state.guideLastStep = -1;
     state.guideSpokenStep = -1;
     state.guideVoiceStage = -1;
+    state.navStartedAt = 0;
+    stopHeadingWatch();
+    clearNavStraightLine();
+    ['small', 'full'].forEach(function (key) {
+      var h = state.leaflet[key];
+      if (h && h.userMarker && h.userMarker.setContent) {
+        try { h.userMarker.setContent('<div class="amap-user-dot"><span></span></div>'); } catch (e) {}
+      }
+    });
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
     if (doRender) render();
   }
@@ -6863,6 +6972,7 @@
         state.overlay = null; render(); break;
       case 'save-form': saveForm(); break;
       case 'close-overlay':
+        var closingMapOverlay = !!state.overlay && ['mapFull', 'navPlan', 'navFull'].indexOf(state.overlay.type) >= 0;
         if (state.overlay && (state.overlay.type === 'navPlan' || state.overlay.type === 'navFull')) {
           stopGuidance(false);
           state.localNavigating = false;
@@ -6871,7 +6981,7 @@
           stopAmapLocationWatch();
         }
         state.overlay = null;
-        renderOverlay();
+        if (closingMapOverlay) render(); else renderOverlay();
         break;
       case 'clear-search': state.searchQuery = ''; render(); break;
       case 'clear-search-history': state.searchHistory = []; saveSearchHistory(); render(); toast('已清空搜索历史'); break;
