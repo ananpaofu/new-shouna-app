@@ -6,7 +6,7 @@
   'use strict';
 
   /* ---------------- 常量 ---------------- */
-  var APP_VERSION = '2.99.14';
+  var APP_VERSION = '2.99.15';
   var DB_KEY = 'organizer_local_v2';
   var PREF_KEY = 'organizer_pref_v2';
   var HISTORY_KEY = 'organizer_search_history_v2';
@@ -29,6 +29,10 @@
   var DEFAULT_MAP_POINT = { lat: 39.9087, lng: 116.3975 };
 
   var APP_VERSION_CHANGELOG = [
+    { version: '2.99.15', date: '2026-12-07', title: '地图清晰度优化', items: [
+      '定位精度圈仅在误差不超过150米且精度较高时显示，并大幅降低填充透明度，避免地图上出现大片糊状覆盖',
+      '联动页地图增加饱和度与对比度，画面更清晰'
+    ] },
     { version: '2.99.14', date: '2026-12-07', title: '导航细节调整', items: [
       '删除设备绿色按钮右侧的小箭头',
       '放大并水平垂直居中全览图标，增加导航顶部两个卡片之间的间距',
@@ -3623,11 +3627,11 @@
       holder.userMarker.setPosition(pos);
     }
     var acc = Number(state.myGeoAccuracy);
-    if (acc > 0 && acc < 10000 && AMap.Circle) {
+    if (acc > 0 && acc <= 150 && AMap.Circle) {
       if (!holder.userCircle) {
         holder.userCircle = new AMap.Circle({
-          center: pos, radius: acc, fillColor: '#3b82f6', fillOpacity: 0.12,
-          strokeColor: '#3b82f6', strokeOpacity: 0.45, strokeWeight: 1, zIndex: 400
+          center: pos, radius: acc, fillColor: '#3b82f6', fillOpacity: 0.05,
+          strokeColor: '#3b82f6', strokeOpacity: 0.25, strokeWeight: 1, zIndex: 400
         });
         holder.map.add(holder.userCircle);
       } else {
