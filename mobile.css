@@ -1262,3 +1262,20 @@ input[type='time'], input[type='date'] { accent-color: var(--green); color-schem
 .call-popup-close { width: 30px; height: 30px; border-radius: 9px; background: rgba(255,255,255,.14); color: #fff; font-size: 14px; flex: 0 0 30px; }
 @keyframes callPopupIn { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
 @keyframes callRing { 0% { transform: scale(.82); opacity: .7; } 100% { transform: scale(1.35); opacity: 0; } }
+
+
+/* ---------------- 蓝牙语音播报 ---------------- */
+.bt-card { margin-top: 12px; }
+.bt-status { font-size: 13px; line-height: 1.5; color: var(--ink-3); text-align: left; padding: 8px 10px; background: var(--bg-soft); border-radius: 8px; }
+.bt-status.on { color: var(--green); background: rgba(31,157,85,.08); }
+.bt-btn-row { display: flex; gap: 8px; margin-top: 4px; }
+.bt-btn-row .link-btn { flex: 1; margin: 0; }
+.bt-no-support { font-size: 12px; line-height: 1.6; color: var(--ink-3); background: #fff6e5; border: 1px solid #ffe0a3; border-radius: 8px; padding: 10px; }
+.bt-tip { font-size: 11px; line-height: 1.5; color: var(--ink-4); margin-top: 4px; }
+.bt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+.bt-play-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 66px; padding: 8px 4px; border: 1px solid rgba(31,157,85,.22); border-radius: 10px; background: var(--bg-soft); color: var(--ink); cursor: pointer; }
+.bt-play-btn:disabled { opacity: .45; cursor: not-allowed; }
+.bt-play-icon { font-size: 20px; line-height: 1; }
+.bt-play-name { font-size: 11px; color: var(--ink); white-space: nowrap; }
+.bt-play-code { font-size: 10px; color: var(--ink-4); }
+.bt-play-btn:active:not(:disabled) { background: rgba(31,157,85,.12); }
