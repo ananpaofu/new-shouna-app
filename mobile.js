@@ -6,7 +6,7 @@
   'use strict';
 
   /* ---------------- 常量 ---------------- */
-  var APP_VERSION = '2.99.16';
+  var APP_VERSION = '2.99.17';
   var DB_KEY = 'organizer_local_v2';
   var PREF_KEY = 'organizer_pref_v2';
   var HISTORY_KEY = 'organizer_search_history_v2';
@@ -29,7 +29,10 @@
   var DEFAULT_MAP_POINT = { lat: 39.9087, lng: 116.3975 };
 
   var APP_VERSION_CHANGELOG = [
-    { version: '2.99.16', date: '2026-12-08', title: '蓝牙语音播报', items: [
+    { version: '2.99.17', date: '2026-12-08', title: '修复蓝牙搜索', items: [
+      '改为列出所有附近蓝牙设备，解决 JDY-08 因广播包不含服务 UUID 而被过滤、搜索不到设备的问题'
+    ] },
+    { version: '2.99.17', date: '2026-12-08', title: '蓝牙语音播报', items: [
       '声音页面新增蓝牙语音播报：安卓 Chrome 可直接连接 JDY-08 模块，点按按钮播放对应提示音',
       '支持 9 条指令：花花唤醒 / 找钥匙 / 懒羊羊 / 记录位置 / 播报清单 / 花花再见 / 乐乐唤醒 / 乐乐再见 / 懒羊羊再见'
     ] },
@@ -5466,7 +5469,7 @@
         '<span class="bt-play-code">0x' + c.code + '</span></button>';
     }).join('') + '</div>';
     return head + '<div class="bt-btn-row">' + btn + '</div>' + grid +
-      '<div class="bt-tip">' + tr('连接后点按按钮即可让 ASRPRO 播放对应提示音；首次连接需在弹窗中选择 JDY-08 设备。') + '</div></div>';
+      '<div class="bt-tip">' + tr('首次连接时，在弹窗列表中选择 JDY-08（名称可能显示为 JDY-08 或一串地址）；若列表为空，请先断开其他蓝牙调试 App 与模块的连接，并给模块重新上电。连接后点按按钮即可播报。') + '</div></div>';
   }
   function btSetStatus(text) {
     state.bt.status = String(text || '');
@@ -5489,7 +5492,7 @@
     btSetStatus('正在搜索蓝牙设备…');
     try {
       var device = await navigator.bluetooth.requestDevice({
-        filters: [{ services: [BT_SERVICE_UUID] }],
+        acceptAllDevices: true,
         optionalServices: [BT_SERVICE_UUID]
       });
       b.device = device;
