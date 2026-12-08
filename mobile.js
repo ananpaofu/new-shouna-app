@@ -6,7 +6,7 @@
   'use strict';
 
   /* ---------------- 常量 ---------------- */
-  var APP_VERSION = '2.99.15';
+  var APP_VERSION = '2.99.16';
   var DB_KEY = 'organizer_local_v2';
   var PREF_KEY = 'organizer_pref_v2';
   var HISTORY_KEY = 'organizer_search_history_v2';
@@ -29,6 +29,10 @@
   var DEFAULT_MAP_POINT = { lat: 39.9087, lng: 116.3975 };
 
   var APP_VERSION_CHANGELOG = [
+    { version: '2.99.16', date: '2026-12-08', title: '蓝牙语音播报', items: [
+      '声音页面新增蓝牙语音播报：安卓 Chrome 可直接连接 JDY-08 模块，点按按钮播放对应提示音',
+      '支持 9 条指令：花花唤醒 / 找钥匙 / 懒羊羊 / 记录位置 / 播报清单 / 花花再见 / 乐乐唤醒 / 乐乐再见 / 懒羊羊再见'
+    ] },
     { version: '2.99.15', date: '2026-12-07', title: '地图清晰度优化', items: [
       '定位精度圈仅在误差不超过150米且精度较高时显示，并大幅降低填充透明度，避免地图上出现大片糊状覆盖',
       '联动页地图增加饱和度与对比度，画面更清晰'
@@ -1820,6 +1824,7 @@
     alertDismissed: '',
     alertDeletedIds: [],
     viewStack: [],
+    bt: { device: null, server: null, characteristic: null, connected: false, connecting: false, status: '' },
     homeQuery: '',
     homeFocused: false,
     categoryFrom: '',
@@ -5057,6 +5062,7 @@
         '<div class="sound-status" id="sound-status">' + tr('说“寻迹寻迹”唤醒，再说“帮我找手机”') + '</div>' +
       '</div>' +
       savedRows +
+      btCardHTML() +
     '</div>';
   }
   function saveCallItem() {
@@ -5423,6 +5429,116 @@
       '<div class="sound-settings">' + grid + editor +
       '<div class="sound-btn-row"><button class="link-btn" data-action="save-sound-setting">' + tr('保存') + '</button>' +
       '<button class="link-btn ghost" data-action="preview-sound-setting">' + tr('试听') + '</button></div></div></div>';
+  }
+
+  /* ---------------- 蓝牙语音播报 ---------------- */
+  var BT_SERVICE_UUID = '0000ffe0-0000-1000-8000-00805f9b34fb';
+  var BT_CHAR_UUID = '0000ffe1-0000-1000-8000-00805f9b34fb';
+  var BT_COMMANDS = [
+    { code: '41', name: '花花唤醒', icon: '🌸' },
+    { code: '42', name: '找钥匙', icon: '🔑' },
+    { code: '43', name: '懒羊羊唤醒', icon: '🐑' },
+    { code: '44', name: '记录位置', icon: '📍' },
+    { code: '45', name: '播报清单', icon: '📋' },
+    { code: '46', name: '花花再见', icon: '👋' },
+    { code: '47', name: '你好乐乐', icon: '🎈' },
+    { code: '48', name: '乐乐再见', icon: '🌙' },
+    { code: '49', name: '懒羊羊再见', icon: '💤' }
+  ];
+  function btSupported() {
+    return !!(navigator.bluetooth && navigator.bluetooth.requestDevice);
+  }
+  function btCardHTML() {
+    var b = state.bt;
+    var status = b.status || (b.connected ? '已连接：' + ((b.device && b.device.name) || '蓝牙设备') : '未连接');
+    var head = '<div class="link-card sound-card bt-card">' +
+      '<div class="sound-card-title">📡 ' + tr('蓝牙语音播报') + '</div>' +
+      '<div class="bt-status' + (b.connected ? ' on' : '') + '">' + escapeHTML(status) + '</div>';
+    if (!btSupported()) {
+      return head + '<div class="bt-no-support">' + tr('当前浏览器不支持 Web Bluetooth，请使用安卓 Chrome / Edge 或电脑版 Chrome 打开本页。iPhone Safari 与微信内置浏览器暂不支持。') + '</div></div>';
+    }
+    var btn = b.connected
+      ? '<button class="link-btn ghost" data-action="bt-disconnect">' + tr('断开蓝牙') + '</button>'
+      : '<button class="link-btn" data-action="bt-connect"' + (b.connecting ? ' disabled' : '') + '>' + tr(b.connecting ? '正在连接…' : '连接蓝牙模块') + '</button>';
+    var grid = '<div class="bt-grid">' + BT_COMMANDS.map(function (c) {
+      return '<button class="bt-play-btn" data-action="bt-play" data-code="' + c.code + '"' + (b.connected ? '' : ' disabled') + '>' +
+        '<span class="bt-play-icon">' + c.icon + '</span><span class="bt-play-name">' + tr(c.name) + '</span>' +
+        '<span class="bt-play-code">0x' + c.code + '</span></button>';
+    }).join('') + '</div>';
+    return head + '<div class="bt-btn-row">' + btn + '</div>' + grid +
+      '<div class="bt-tip">' + tr('连接后点按按钮即可让 ASRPRO 播放对应提示音；首次连接需在弹窗中选择 JDY-08 设备。') + '</div></div>';
+  }
+  function btSetStatus(text) {
+    state.bt.status = String(text || '');
+    if (state.view === 'sound') render();
+  }
+  function onBtDisconnected() {
+    var b = state.bt;
+    b.connected = false;
+    b.device = null;
+    b.server = null;
+    b.characteristic = null;
+    b.connecting = false;
+    btSetStatus('蓝牙已断开');
+  }
+  async function btConnect() {
+    if (!btSupported()) { toast('当前浏览器不支持蓝牙，请使用安卓 Chrome'); return; }
+    var b = state.bt;
+    if (b.connecting || b.connected) return;
+    b.connecting = true;
+    btSetStatus('正在搜索蓝牙设备…');
+    try {
+      var device = await navigator.bluetooth.requestDevice({
+        filters: [{ services: [BT_SERVICE_UUID] }],
+        optionalServices: [BT_SERVICE_UUID]
+      });
+      b.device = device;
+      btSetStatus('正在连接 ' + (device.name || '设备') + '…');
+      device.addEventListener('gattserverdisconnected', onBtDisconnected);
+      var server = await device.gatt.connect();
+      b.server = server;
+      btSetStatus('正在发现服务…');
+      var service = await server.getPrimaryService(BT_SERVICE_UUID);
+      var characteristic = await service.getCharacteristic(BT_CHAR_UUID);
+      b.characteristic = characteristic;
+      if (characteristic.startNotifications) {
+        try { await characteristic.startNotifications(); } catch (e) {}
+      }
+      b.connected = true;
+      b.connecting = false;
+      btSetStatus('已连接：' + (device.name || 'JDY-08'));
+      toast('蓝牙连接成功');
+    } catch (err) {
+      b.connecting = false;
+      b.connected = false;
+      var msg = (err && err.message) ? err.message : String(err || '未知错误');
+      if (/user chose to cancel|No device selected|cancel/i.test(msg)) msg = '已取消选择设备';
+      btSetStatus('连接失败：' + msg);
+      toast('蓝牙连接失败：' + msg);
+    }
+  }
+  function btDisconnect() {
+    var b = state.bt;
+    try { if (b.device && b.device.gatt && b.device.gatt.connected) b.device.gatt.disconnect(); } catch (e) {}
+    onBtDisconnected();
+    toast('已断开蓝牙');
+  }
+  async function btPlay(code) {
+    var b = state.bt;
+    if (!b.connected || !b.characteristic) { toast('请先连接蓝牙模块'); return; }
+    if (!/^[0-9A-Fa-f]{2}$/.test(String(code || ''))) { toast('指令格式错误'); return; }
+    try {
+      var bytes = new Uint8Array([parseInt(code, 16)]);
+      if (b.characteristic.writeValueWithoutResponse) await b.characteristic.writeValueWithoutResponse(bytes);
+      else await b.characteristic.writeValue(bytes);
+      var name = (BT_COMMANDS.filter(function (c) { return c.code === String(code).toUpperCase(); })[0] || {}).name || '指令';
+      btSetStatus('已发送：' + name + ' (0x' + String(code).toUpperCase() + ')');
+      toast('已发送播报指令');
+    } catch (err) {
+      var msg = (err && err.message) ? err.message : String(err || '未知错误');
+      btSetStatus('发送失败：' + msg);
+      toast('发送失败：' + msg);
+    }
   }
 
   function soundSettingsPageHTML() {
@@ -6537,6 +6653,9 @@
       case 'go-tutorial': startCoach(); break;
       case 'go-password': state.passwordMode = 'change'; state.passwordAccount = (state.auth && state.auth.user) || ''; openView('password'); break;
       case 'go-achievement': openView('achievement'); break;
+      case 'bt-connect': btConnect(); break;
+      case 'bt-disconnect': btDisconnect(); break;
+      case 'bt-play': btPlay(el.getAttribute('data-code')); break;
       case 'edit-profile':
         state.overlay = { type: 'input', title: tr(el.getAttribute('data-title') || '编辑'), field: el.getAttribute('data-key'), value: el.getAttribute('data-value') || '' };
         renderOverlay(); break;
