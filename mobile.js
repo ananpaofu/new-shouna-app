@@ -6,7 +6,7 @@
   'use strict';
 
   /* ---------------- 常量 ---------------- */
-  var APP_VERSION = '2.99.18';
+  var APP_VERSION = '2.99.19';
   var DB_KEY = 'organizer_local_v2';
   var PREF_KEY = 'organizer_pref_v2';
   var HISTORY_KEY = 'organizer_search_history_v2';
@@ -29,6 +29,10 @@
   var DEFAULT_MAP_POINT = { lat: 39.9087, lng: 116.3975 };
 
   var APP_VERSION_CHANGELOG = [
+    { version: '2.99.19', date: '2026-12-09', title: '设备在线状态显示', items: [
+      '在线标记移到设备名称右侧，在线时绿色、离线时灰色',
+      '根据设备最新上报时间自动判断在线或离线状态（10 分钟内为在线）'
+    ] },
     { version: '2.99.18', date: '2026-12-09', title: '引导框与设备面板排版优化', items: [
       '新手引导最后一步底部导航高亮框与顶部面板左右对齐，并上移露出完整底边线框',
       '所有弹层标题（设备、声音自定义、排序规则等）统一加大字号',
@@ -1391,7 +1395,7 @@
       '新密码': '新密碼', '确认密码': '確認密碼', '下一步': '下一步', '开始使用': '開始使用',
       '我的实时位置': '我的即時位置', '下拉展开地图 ›': '下拉展開地圖 ›', '收起地图 ›': '收起地圖 ›',
       '你在这里': '你在這裡', '用高德地图打开': '用高德地圖開啟', '地图方案': '地圖方案',
-      '设备': '設備', '添加设备': '新增設備', '在线': '線上', '电量': '電量', '信号强度': '訊號強度',
+      '设备': '設備', '添加设备': '新增設備', '在线': '線上', '离线': '離線', '电量': '電量', '信号强度': '訊號強度',
       '物品': '物品', '尚未绑定设备': '尚未綁定設備', '纬度': '緯度', '经度': '經度',
       '定位时间：': '定位時間：', '上报时间：': '上報時間：', '我到物品距离：约 ': '我到物品距離：約 ',
       '移动中': '移動中', '静止': '靜止', '新建物品': '新建物品', '未命名': '未命名',
@@ -1551,7 +1555,7 @@
       '新密码': 'New password', '确认密码': 'Confirm password', '下一步': 'Next', '开始使用': 'Get started',
       '我的实时位置': 'My location', '下拉展开地图 ›': 'Expand map ›', '收起地图 ›': 'Collapse map ›',
       '你在这里': 'You are here', '用高德地图打开': 'Open in Amap', '地图方案': 'Map options',
-      '设备': 'Devices', '添加设备': 'Add device', '在线': 'Online', '电量': 'Battery', '信号强度': 'Signal',
+      '设备': 'Devices', '添加设备': 'Add device', '在线': 'Online', '离线': 'Offline', '电量': 'Battery', '信号强度': 'Signal',
       '物品': 'Item', '尚未绑定设备': 'No device bound', '纬度': 'Latitude', '经度': 'Longitude',
       '定位时间：': 'Located at: ', '上报时间：': 'Reported at: ', '我到物品距离：约 ': 'Distance to item: about ',
       '移动中': 'Moving', '静止': 'Still', '新建物品': 'New item', '未命名': 'Unnamed',
@@ -4859,6 +4863,14 @@
     if (isFinite(n)) return '电量 ' + Math.max(0, Math.min(100, Math.round(n))) + '%';
     return '电量 ' + String(raw);
   }
+  function deviceOnlineInfo() {
+    var f = state.locatorFix;
+    if (!f) return { online: false, label: tr('离线') };
+    var ts = Number(f.reportTime || f.time);
+    if (!isFinite(ts) || ts <= 0) return { online: false, label: tr('离线') };
+    var age = Date.now() - (ts < 1e12 ? ts * 1000 : ts);
+    return age <= 10 * 60 * 1000 ? { online: true, label: tr('在线') } : { online: false, label: tr('离线') };
+  }
   function formatRouteDistance(m) {
     var n = Math.max(0, Math.round(Number(m) || 0));
     return n >= 1000 ? (n / 1000).toFixed(1) + tr('公里') : n + tr('米');
@@ -4979,6 +4991,8 @@
       ? '<img src="' + escapeHTML(bind.photo) + '" alt="">'
       : escapeHTML(state.link.icon || '🐱');
     var deviceSelected = !!(state.deleteMode && state.selectedDevices[bind.deviceNo]);
+    var onlineInfo = deviceOnlineInfo();
+    var onlineBadge = '<span class="online' + (onlineInfo.online ? '' : ' offline') + '">' + escapeHTML(onlineInfo.label) + '</span>';
     var motion = state.locatorFix && (Number(state.locatorFix.speed) || 0) > 0 ? '移动中' : '静止';
     var mapInfo = !bound ? '<div class="muted small">' + tr('绑定设备后显示实时位置') + '</div>' :
       (state.locatorLoading ? tr('正在读取位置…') :
@@ -5000,8 +5014,8 @@
         '<div class="device-top">' +
           (state.deleteMode ? '<span class="device-select-circle' + (deviceSelected ? ' selected' : '') + '" data-action="toggle-device-select"></span>' : '') +
           '<div class="device-icon" data-action="pick-device-icon">' + deviceIcon + '</div>' +
-          '<div class="device-main"><div class="bold">' + escapeHTML(deviceName) + '</div><div class="muted small">' + escapeHTML(deviceSub) + '</div></div>' +
-          '<span class="battery-chip">🔋 ' + deviceBatteryText() + '</span><span class="online">在线</span></div>' +
+          '<div class="device-main"><div class="device-title-row"><div class="bold">' + escapeHTML(deviceName) + '</div>' + onlineBadge + '</div><div class="muted small">' + escapeHTML(deviceSub) + '</div></div>' +
+          '<span class="battery-chip">🔋 ' + deviceBatteryText() + '</span></div>' +
         '<div class="device-actions">' +
           '<button data-action="find-me">查找位置</button>' +
           '<button data-action="pick-device-icon">选择图案</button>' +
