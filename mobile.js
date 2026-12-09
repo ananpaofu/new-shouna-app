@@ -6,7 +6,7 @@
   'use strict';
 
   /* ---------------- 常量 ---------------- */
-  var APP_VERSION = '2.99.17';
+  var APP_VERSION = '2.99.18';
   var DB_KEY = 'organizer_local_v2';
   var PREF_KEY = 'organizer_pref_v2';
   var HISTORY_KEY = 'organizer_search_history_v2';
@@ -29,6 +29,11 @@
   var DEFAULT_MAP_POINT = { lat: 39.9087, lng: 116.3975 };
 
   var APP_VERSION_CHANGELOG = [
+    { version: '2.99.18', date: '2026-12-09', title: '引导框与设备面板排版优化', items: [
+      '新手引导最后一步底部导航高亮框与顶部面板左右对齐，并上移露出完整底边线框',
+      '所有弹层标题（设备、声音自定义、排序规则等）统一加大字号',
+      '设备面板中设备名称加大，设备编号与「已绑定」保持同一行不再换行'
+    ] },
     { version: '2.99.17', date: '2026-12-08', title: '修复蓝牙搜索', items: [
       '改为列出所有附近蓝牙设备，解决 JDY-08 因广播包不含服务 UUID 而被过滤、搜索不到设备的问题'
     ] },
@@ -2831,10 +2836,19 @@
     var target = s && s.target ? document.querySelector(s.target) : null;
     var r = target ? target.getBoundingClientRect() : { left: sr.left + 16, top: sr.top + 72, width: sr.width - 32, height: 120 };
     var pad = 6;
-    spot.style.left = Math.max(4, r.left - sr.left - pad) + 'px';
-    spot.style.top = Math.max(4, r.top - sr.top - pad) + 'px';
-    spot.style.width = Math.min(sr.width - 8, r.width + pad * 2) + 'px';
-    spot.style.height = Math.min(sr.height - 8, r.height + pad * 2) + 'px';
+    var left = Math.max(4, r.left - sr.left - pad);
+    var top = Math.max(4, r.top - sr.top - pad);
+    var width = Math.min(sr.width - 8, r.width + pad * 2);
+    var height = Math.min(sr.height - 8, r.height + pad * 2);
+    if (s && s.target === '.bottom-nav') {
+      left = 12;
+      width = Math.max(40, sr.width - 24);
+      height = Math.max(20, sr.height - 12 - top);
+    }
+    spot.style.left = left + 'px';
+    spot.style.top = top + 'px';
+    spot.style.width = width + 'px';
+    spot.style.height = height + 'px';
     var panel = $('.coach-panel');
     if (panel) {
       if (r.top - sr.top > sr.height * 0.55) panel.classList.add('top');
