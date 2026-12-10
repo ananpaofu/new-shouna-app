@@ -6,7 +6,7 @@
   'use strict';
 
   /* ---------------- 常量 ---------------- */
-  var APP_VERSION = '2.99.19';
+  var APP_VERSION = '2.99.20';
   var DB_KEY = 'organizer_local_v2';
   var PREF_KEY = 'organizer_pref_v2';
   var HISTORY_KEY = 'organizer_search_history_v2';
@@ -29,7 +29,10 @@
   var DEFAULT_MAP_POINT = { lat: 39.9087, lng: 116.3975 };
 
   var APP_VERSION_CHANGELOG = [
-    { version: '2.99.19', date: '2026-12-09', title: '设备在线状态显示', items: [
+    { version: '2.99.20', date: '2026-12-10', title: '定位地图优化', items: [
+      '首次获取手机定位后地图自动居中到当前位置，不再停留在设备/默认位置'
+    ] },
+    { version: '2.99.20', date: '2026-12-09', title: '设备在线状态显示', items: [
       '在线标记移到设备名称右侧，在线时绿色、离线时灰色',
       '根据设备最新上报时间自动判断在线或离线状态（10 分钟内为在线）'
     ] },
@@ -1836,6 +1839,7 @@
     alertDismissed: '',
     alertDeletedIds: [],
     viewStack: [],
+    autoCenteredOnMe: false,
     bt: { device: null, server: null, characteristic: null, connected: false, connecting: false, status: '' },
     homeQuery: '',
     homeFocused: false,
@@ -3400,6 +3404,17 @@
     } else {
       render();
       if (state.localNavigating) refreshRouteForAll();
+    }
+    if (!state.autoCenteredOnMe && !state.guiding && !state.localNavigating) {
+      state.autoCenteredOnMe = true;
+      var me = myAmapPoint();
+      if (me) {
+        ['small', 'full'].forEach(function (k) {
+          var h = state.leaflet[k];
+          if (!h || !h.map) return;
+          try { h.map.setCenter([me.lng, me.lat]); } catch (e) {}
+        });
+      }
     }
     if (!silent) toast(state.locatorDistance != null ? '我到物品约 ' + distanceText(state.locatorDistance) : '已获取我的位置');
     return true;
