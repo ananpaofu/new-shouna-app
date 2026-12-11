@@ -6,7 +6,7 @@
   'use strict';
 
   /* ---------------- 常量 ---------------- */
-  var APP_VERSION = '2.99.20';
+  var APP_VERSION = '2.99.21';
   var DB_KEY = 'organizer_local_v2';
   var PREF_KEY = 'organizer_pref_v2';
   var HISTORY_KEY = 'organizer_search_history_v2';
@@ -20,7 +20,8 @@
   var AUTH_KEY = 'organizer_auth_v1';
   var PASSWORD_KEY = 'organizer_password_v1';
   var TUTORIAL_KEY = 'organizer_tutorial_v1';
-  var DEFAULT_LOCATOR_LINK = 'https://vipapi.18gps.net//CheTT/CheTTgetPosition.aspx?id=7c730550-a968-49ab-a054-4578cd7a571c&lang=cn';
+  var DEFAULT_LOCATOR_LINK = 'https://vipapi.18gps.net//CheTT/CheTTgetPosition.aspx?id=2bf0e41e-fd9a-49d6-a697-8978ef5572db&lang=cn';
+  var OLD_LOCATOR_ID = '7c730550-a968-49ab-a054-4578cd7a571c';
   var DEFAULT_LOCATOR_API = 'https://twilight-butterfly-f2a8.xieta1371.workers.dev';
   var LOCATOR_DIRECT_OBJ = '482db427-68d2-4d53-85cb-3c55fd4dfa81';
   var DEFAULT_DEVICE_NO = '672305585540';
@@ -29,7 +30,10 @@
   var DEFAULT_MAP_POINT = { lat: 39.9087, lng: 116.3975 };
 
   var APP_VERSION_CHANGELOG = [
-    { version: '2.99.20', date: '2026-12-10', title: '定位地图优化', items: [
+    { version: '2.99.21', date: '2026-12-11', title: '定位链接更新', items: [
+      '更新失效的设备定位分享链接，并自动清除旧链接缓存，确保设备位置正常显示'
+    ] },
+    { version: '2.99.21', date: '2026-12-10', title: '定位地图优化', items: [
       '首次获取手机定位后地图自动居中到当前位置，不再停留在设备/默认位置'
     ] },
     { version: '2.99.20', date: '2026-12-09', title: '设备在线状态显示', items: [
@@ -3062,6 +3066,11 @@
   }
   function loadLocatorLink() {
     try { state.locatorShare = normalizeLocatorLink(localStorage.getItem(LOCATOR_KEY)) || ''; } catch (e) { state.locatorShare = ''; }
+    /* 旧分享链接已失效：检测到旧ID则清除，改用新默认链接 */
+    if (state.locatorShare && state.locatorShare.indexOf(OLD_LOCATOR_ID) >= 0) {
+      state.locatorShare = '';
+      try { localStorage.removeItem(LOCATOR_KEY); } catch (e) {}
+    }
     if (!state.locatorShare) state.locatorShare = normalizeLocatorLink(DEFAULT_LOCATOR_LINK);
     state.locatorApi = DEFAULT_LOCATOR_API;
   }
