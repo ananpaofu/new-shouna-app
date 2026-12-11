@@ -1,5 +1,5 @@
 /* 收纳小管家 · Service Worker（缓存优先，支持离线打开） */
-const CACHE = 'organizer-bt-2.99.20';
+const CACHE = 'organizer-bt-2.99.21';
 const ASSETS = [
   './',
   './index.html',
@@ -7,10 +7,10 @@ const ASSETS = [
   './leaflet.js',
   './mobile.css',
   './mobile.js',
-  './config.js?v=bt-2.99.20',
-  './manifest.webmanifest?v=2.99.20',
-  './icon-192.png?v=2.99.20',
-  './icon-512.png?v=2.99.20'
+  './config.js?v=bt-2.99.21',
+  './manifest.webmanifest?v=2.99.21',
+  './icon-192.png?v=2.99.21',
+  './icon-512.png?v=2.99.21'
 ];
 
 self.addEventListener('install', function (e) {
